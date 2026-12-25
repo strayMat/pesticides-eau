@@ -4,6 +4,8 @@
 
 Étude des effets des pesticides sur la santé des nouveau-nés en milieu rural : construction des données d'exposition.
 
+Documentation : <https://straymat.github.io/pesticides-eau/>
+
 ## Installation
 
 ```bash
