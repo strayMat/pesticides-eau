@@ -113,6 +113,14 @@ Choix :
 - **Eaux brutes** : les seuils DME sont calculés comme indicateurs sur les captages ; ils ne constituent pas un bilan de conformité de l'eau distribuée. Le seuil eaux brutes de 2 µg/L est conservé dans `n_prel_sup_2`.
 - **Totaux par prélèvement** : les sommes réglementaires de 0,5/5 µg/L ne sont pas présentes dans cette table agrégée par substance et nécessiteront une table complémentaire.
 
+## Documentation
+
+```bash
+make docs
+```
+
+La documentation Sphinx utilise le thème PyData et une galerie dans `docs/gallery.md`. La carte PNG et sa version HTML interactive sont conservées dans `docs/_static`. Le workflow `.github/workflows/documentation.yml` construit uniquement la documentation, sans déploiement.
+
 ## Vérification
 
 ```bash
