@@ -54,7 +54,7 @@ def _table_2025(raw_dir: Path, output: Path) -> None:
 def test_carte_substance_cli(raw_dir: Path, tmp_path: Path) -> None:
     table = tmp_path / "table.parquet"
     communes = tmp_path / "communes.geojson"
-    output = tmp_path / "carte.html"
+    output = tmp_path / "carte.png"
     _table_2025(raw_dir, table)
     _communes_geojson(communes)
 
@@ -74,11 +74,39 @@ def test_carte_substance_cli(raw_dir: Path, tmp_path: Path) -> None:
         ],
     )
     assert result.exit_code == 0, result.output
-    html = output.read_text(encoding="utf-8")
-    assert "Atrazine (ATRZ)" in html
-    assert "Amb\\u00e9rieux (01001)" in html
-    assert "Ajaccio (2A004)" in html
-    assert "aucune analyse de ATRZ en 2025" in html
+    assert output.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+    figure, _ = build_substance_figure(table, communes, "ATRZ", 2025)
+    ax = figure.axes[0]
+    assert "Atrazine (ATRZ)" in figure._suptitle.get_text()
+    assert len(ax.collections) == 1
+    assert len(ax.collections[0].get_paths()) == 3
+
+
+def test_carte_substance_refuse_html(raw_dir: Path, tmp_path: Path) -> None:
+    table = tmp_path / "table.parquet"
+    communes = tmp_path / "communes.geojson"
+    output = tmp_path / "carte.html"
+    _table_2025(raw_dir, table)
+    _communes_geojson(communes)
+
+    result = CliRunner().invoke(
+        cli,
+        [
+            "carte-substance",
+            "ATRZ",
+            "--annee",
+            "2025",
+            "--input",
+            str(table),
+            "--communes",
+            str(communes),
+            "--output",
+            str(output),
+        ],
+    )
+    assert result.exit_code == 1
+    assert "Le format de sortie doit être PNG" in result.output
+    assert not output.exists()
 
 
 def test_carte_substance_sans_quantification(raw_dir: Path, tmp_path: Path) -> None:
@@ -99,7 +127,7 @@ def test_carte_substance_sans_quantification(raw_dir: Path, tmp_path: Path) -> N
             "--communes",
             str(communes),
             "--output",
-            str(tmp_path / "carte.html"),
+            str(tmp_path / "carte.png"),
         ],
     )
     assert result.exit_code == 1
@@ -152,8 +180,9 @@ def test_carte_distinguishes_na_and_zero_quantified(raw_dir: Path, tmp_path: Pat
     frame.to_parquet(table)
 
     figure, _ = build_substance_figure(table, communes, "ATRZ", 2025)
-    trace = figure.data[0]
-    assert list(trace.z) == [1.0, 0.5, 0.0]
-    assert "0 quantifié" in trace.text[1]
-    assert "NA" in trace.text[2]
-    assert list(trace.colorbar.ticktext[:2]) == ["NA", "0 quantifié"]
+    figure.canvas.draw()
+    colors = figure.axes[0].collections[0].get_facecolors()
+    assert len(colors) == 3
+    assert len({tuple(color) for color in colors}) == 3
+    labels = [tick.get_text() for tick in figure.axes[1].get_yticklabels()]
+    assert labels[:2] == ["NA", "0 quantifié"]

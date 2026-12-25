@@ -19,7 +19,7 @@ Point d'entrée unique : `pesticides-eau` (voir `pesticides_eau/cli.py`).
 | Commande | Description | Sortie par défaut |
 |---|---|---|
 | `pesticides-captage` | Pesticides mesurés aux captages (eaux brutes), par commune du captage × année × substance | `data/pesticides_captage_substance.parquet` |
-| `carte-substance SUBSTANCE` | Carte Plotly des communes où le code SISE `SUBSTANCE` est quantifié une année donnée | `data/results/carte_SUBSTANCE_ANNEE.html` |
+| `carte-substance SUBSTANCE` | Carte Matplotlib des communes où le code SISE `SUBSTANCE` est quantifié une année donnée | `data/results/carte_SUBSTANCE_ANNEE.png` |
 
 ### `pesticides-captage` — options
 
@@ -41,6 +41,8 @@ uv run pesticides-eau pesticides-captage --months 202601 --months 202602
 ### Schéma de sortie (`pesticides_captage_substance.parquet`)
 
 Une ligne par **commune du captage × année × substance analysée**, y compris si la substance n'y a jamais été quantifiée. Le schéma est aussi documenté dans `pesticides_eau/constants.py`, à côté de `DEFAULT_OUTPUT`.
+
+La table 2022 utilisée dans les notebooks est versionnée : [`data/pesticides_captage_substance.parquet`](data/pesticides_captage_substance.parquet) (1 950 473 lignes, 3 086 498 octets).
 
 | Colonne | Type | Description |
 |---|---|---|
@@ -72,7 +74,7 @@ Une ligne par **commune du captage × année × substance analysée**, y compris
 
 ```bash
 uv run pesticides-eau carte-substance ADET --annee 2022
-uv run pesticides-eau carte-substance ATRZ --annee 2022 --output data/results/carte_ATRZ_2022.html
+uv run pesticides-eau carte-substance ATRZ --annee 2022 --output data/results/carte_ATRZ_2022.png
 ```
 
 | Option | Défaut | Description |
@@ -81,7 +83,7 @@ uv run pesticides-eau carte-substance ATRZ --annee 2022 --output data/results/ca
 | `--annee` | – | Année à cartographier (obligatoire) |
 | `--input` | `data/pesticides_captage_substance.parquet` | Table produite par `pesticides-captage` |
 | `--communes` | `data/raw/communes.geojson` | Contours communaux, téléchargés si absents |
-| `--output` | `data/results/carte_SUBSTANCE_ANNEE.html` | Carte HTML autonome |
+| `--output` | `data/results/carte_SUBSTANCE_ANNEE.png` | Carte PNG ; toute autre extension est refusée |
 
 La carte couvre la métropole et la Corse. Les communes détectées dans les DROM sont comptées dans le classement mais signalées comme non représentées. Les contours sont simplifiés uniquement pour l'affichage. Source : [France GeoJSON](https://github.com/gregoiredavid/france-geojson), codes INSEE et tracés IGN/Admin Express 2018 sous Licence Ouverte.
 
@@ -90,14 +92,26 @@ La carte couvre la métropole et la Corse. Les communes détectées dans les DRO
 [`notebooks/substances_plus_detectees_2022.py`](notebooks/substances_plus_detectees_2022.py) est un notebook Jupytext qui classe les substances par nombre distinct de communes avec au moins une quantification, puis propose les classements substances actives et métabolites.
 
 ```bash
-uv run jupytext --to ipynb notebooks/substances_plus_detectees_2022.py
+uv run jupytext --to ipynb --execute --run-path . notebooks/substances_plus_detectees_2022.py
 uv run jupyter notebook notebooks/substances_plus_detectees_2022.ipynb
 ```
 
 Résultat du test réel 2022 (**1 950 473 lignes** dans la table) :
 
-- **Atrazine déséthyl (`ADET`)** : substance la plus détectée, avec **1 935 communes** quantifiées ; [carte HTML](data/results/carte_ADET_2022.html) (1 922 communes représentées, 13 hors métropole + Corse) ;
+- **Atrazine déséthyl (`ADET`)** : substance la plus détectée, avec **1 935 communes** quantifiées ; [carte PNG](data/results/carte_ADET_2022.png) (1 922 communes représentées, 13 hors métropole + Corse) ;
 - **Atrazine (`ATRZ`)** : substance active la plus détectée, avec **1 176 communes** quantifiées.
+
+Le notebook génère aussi les cartes PNG d’ADET et des **neuf substances suivantes** du classement général 2022 : ESAMTC, ATRZ, ADETD, CLDZ_MD, MTCESA, MTZCESA, CLDZ_D, DIM1ESA et MTCOXA. Les fichiers sont dans [`data/results/`](data/results/) et dans la galerie de documentation.
+
+## Notebook : comparaison exploratoire avec Dans mon eau
+
+[`notebooks/comparaison_dans_mon_eau.py`](notebooks/comparaison_dans_mon_eau.py) compare notre base CAP 2022 au périmètre DME de l’eau distribuée : couverture des codes SISE, communes quantifiées, taux de quantification et concentrations maximales. Le [notebook `.ipynb` exécuté](notebooks/comparaison_dans_mon_eau.ipynb) contient les tableaux et un graphique Matplotlib visibles directement dans la PR.
+
+**Les périmètres ne sont pas identiques** : notre base couvre les eaux brutes aux captages, tandis que DME couvre les UDI et les communes desservies. Cette comparaison est donc indicative et ne compare pas la conformité sanitaire. La base DuckDB DME v1 n’étant pas lisible publiquement, le notebook utilise les fichiers sources officiels `DIS_*` de son pipeline ; les commandes de téléchargement et d’exécution sont documentées dans le notebook.
+
+```bash
+uv run jupytext --to ipynb --execute --run-path . notebooks/comparaison_dans_mon_eau.py
+```
 
 ## Source et méthodologie
 
@@ -123,7 +137,7 @@ Choix :
 make docs
 ```
 
-La documentation Sphinx utilise le thème PyData et une galerie dans `docs/gallery.md`. La carte PNG et sa version HTML interactive sont conservées dans `docs/_static`. Le workflow `.github/workflows/documentation.yml` construit uniquement la documentation, sans déploiement.
+La documentation Sphinx utilise le thème PyData et une galerie dans `docs/gallery.md`. Seules les cartes PNG sont conservées dans `docs/_static` ; aucune carte HTML n’est générée. Le workflow `.github/workflows/documentation.yml` construit uniquement la documentation, sans déploiement.
 
 ## Vérification
 

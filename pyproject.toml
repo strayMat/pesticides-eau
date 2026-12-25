@@ -18,7 +18,7 @@ dependencies = [
     "ibis-framework[duckdb]>=10.0.0",
     "pyarrow",
     "pandas",
-    "plotly>=5.24.0",
+    "matplotlib>=3.10",
 ]
 
 [project.scripts]
@@ -36,6 +36,7 @@ dev = [
     "mypy>=0.991",
     "ruff>=0.9.2",
     "jupytext",
+    "nbconvert>=7",
     "sphinx>=8.0",
     "pydata-sphinx-theme>=0.16.0",
     "sphinx-design>=0.6.0",
