@@ -32,6 +32,10 @@ clean-build: ## Clean build artifacts
 	@echo "🚀 Removing build artifacts"
 	@uv run python -c "import shutil; import os; shutil.rmtree('dist') if os.path.exists('dist') else None"
 
+.PHONY: docs
+docs: ## Build the HTML documentation with Sphinx
+	@uv run sphinx-build -W --keep-going -b html docs docs/_build/html
+
 .PHONY: jupyter-notebook ## Launches the jupyter notebook server with the correct config
 jupyter-notebook:
 	cd notebooks

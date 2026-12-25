@@ -1,8 +1,10 @@
 """Cartes Plotly des quantifications d'une substance par commune."""
 
 import json
+import math
 import shutil
 import urllib.request
+from collections.abc import Callable
 from pathlib import Path
 
 import ibis
@@ -65,6 +67,52 @@ def load_communes(path: Path) -> dict:
     return {"type": "FeatureCollection", "features": features}
 
 
+ColorScale = list[list[float | str]]
+
+
+def _color_mapping(values: list[float]) -> tuple[Callable[[float], float], ColorScale, list[float], list[str], bool]:
+    """Distingue NA, zéro quantifié et concentrations positives sur une échelle logarithmique."""
+    positive = [value for value in values if value > 0]
+    if not positive:
+        msg = "Au moins une concentration positive est nécessaire pour construire l'échelle."
+        raise ValueError(msg)
+    minimum = min(positive)
+    maximum = max(positive)
+    log_range = math.log10(maximum / minimum) if maximum > minimum else 0.0
+
+    def transform(value: float) -> float:
+        if value < 0:
+            return 0.5
+        if value == 0:
+            return 0.0
+        if log_range == 0:
+            return 1.0
+        return 1.0 + math.log10(value / minimum) / log_range
+
+    def label(position: float) -> str:
+        if position == 0:
+            return "NA"
+        if position == 0.5:
+            return "0 quantifié"
+        if log_range == 0:
+            return f"{minimum:.3g}"
+        value = minimum * 10 ** ((position - 1) * log_range)
+        return f"{value:.3g}"
+
+    colorscale: ColorScale = [
+        [0.0, "#525252"],
+        [0.25, "#9ecae1"],
+        [0.5, "#440154"],
+        [0.625, "#3b528b"],
+        [0.75, "#21918c"],
+        [0.875, "#fd8d3c"],
+        [1.0, "#cb181d"],
+    ]
+    tickvals = [0.0, 0.5, 1.0, 1.25, 1.5, 1.75, 2.0] if log_range else [0.0, 0.5, 1.0]
+    ticktext = [label(position) for position in tickvals]
+    return transform, colorscale, tickvals, ticktext, log_range > 0
+
+
 def build_substance_figure(table_path: Path, communes_path: Path, substance: str, annee: int) -> tuple[go.Figure, int]:
     """Construit la carte et retourne aussi le nombre de communes détectées hors métropole."""
     if not table_path.exists():
@@ -73,15 +121,15 @@ def build_substance_figure(table_path: Path, communes_path: Path, substance: str
     con = ibis.duckdb.connect()
     table = con.read_parquet(table_path)
     code = substance.strip().upper()
-    detected = (
+    analyzed = (
         table.filter(
             _.cdparametresiseeaux == code,
             _.annee == annee,
-            _.n_prelevements_quantifies > 0,
         )
         .execute()
         .set_index("inseecommune", drop=False)
     )
+    detected = analyzed[analyzed.n_prelevements_quantifies > 0]
     if detected.empty:
         msg = f"Aucune quantification de {code} en {annee} dans {table_path}."
         raise ValueError(msg)
@@ -104,12 +152,20 @@ def build_substance_figure(table_path: Path, communes_path: Path, substance: str
                 f"<br>Prélèvements quantifiés : {row.n_prelevements_quantifies} / {row.n_prelevements}"
                 f"<br>Dépassements du seuil de qualité DME : {row.n_depassements}"
             )
+        elif commune in analyzed.index:
+            row = analyzed.loc[commune]
+            z.append(-1.0)
+            hover_text.append(
+                f"{label}<br>0 quantifié — analysé mais non quantifié en {annee}"
+                f"<br>Prélèvements analysés : {row.n_prelevements}"
+            )
         else:
             z.append(0.0)
-            hover_text.append(f"{label}<br>Non quantifié en {annee}")
+            hover_text.append(f"{label}<br>NA — aucune analyse de {code} en {annee}")
 
+    transform, colorscale, tickvals, ticktext, log_scale = _color_mapping(z)
+    z = [transform(value) for value in z]
     name = detected.libminparametre.dropna().iloc[0]
-    max_concentration = float(detected.conc_max.max())
     figure = go.Figure(
         go.Choropleth(
             geojson=geojson,
@@ -117,19 +173,16 @@ def build_substance_figure(table_path: Path, communes_path: Path, substance: str
             featureidkey="properties.code",
             z=z,
             zmin=0,
-            zmax=max_concentration,
+            zmax=2,
             text=hover_text,
             hoverinfo="text",
-            colorscale=[
-                [0.0, "#eeeeee"],
-                [0.000001, "#ffffcc"],
-                [0.25, "#ffeda0"],
-                [0.5, "#fed976"],
-                [0.75, "#fd8d3c"],
-                [1.0, "#800026"],
-            ],
+            colorscale=colorscale,
             marker={"line": {"color": "#ffffff", "width": 0.2}},
-            colorbar={"title": "Conc. max (µg/L)<br>gris = non quantifié"},
+            colorbar={
+                "title": "Conc. max (µg/L)<br>échelle log" if log_scale else "Conc. max (µg/L)",
+                "tickvals": tickvals,
+                "ticktext": ticktext,
+            },
         )
     )
     figure.update_geos(
@@ -143,6 +196,9 @@ def build_substance_figure(table_path: Path, communes_path: Path, substance: str
     if missing:
         subtitle += f" sur {len(detected)} quantifiées ({len(missing)} hors métropole + Corse)"
     subtitle += ", couleur = concentration maximale annuelle"
+    if log_scale:
+        subtitle += " (échelle log)"
+    subtitle += "<br>NA = jamais analysé ; 0 quantifié = analysé sans quantification"
     figure.update_layout(
         title={"text": f"{name} ({code}) — quantifications en {annee}<br><sup>{subtitle}</sup>"},
         width=1200,
