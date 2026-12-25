@@ -3,6 +3,7 @@
 
 # ... except for this one and the map artifacts.
 !.gitignore
+!pesticides_captage_substance.parquet
 !results/
 results/*
 !results/*.html
