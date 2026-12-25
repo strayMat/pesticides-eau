@@ -1,5 +1,7 @@
 # pesticides-eau
 
+[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://straymat.github.io/pesticides-eau/)
+
 Étude des effets des pesticides sur la santé des nouveau-nés en milieu rural : construction des données d'exposition.
 
 ## Installation
