@@ -18,6 +18,7 @@ dependencies = [
     "ibis-framework[duckdb]>=10.0.0",
     "pyarrow",
     "pandas",
+    "plotly>=5.24.0",
 ]
 
 [project.scripts]

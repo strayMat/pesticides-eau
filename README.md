@@ -8,21 +8,94 @@
 make install
 ```
 
-## `pesticides-captage`
+## CLI summary
 
-Construit la table des pesticides mesurés **aux captages** (eaux brutes), agrégée par **commune du captage** et par **année**.
+Point d'entrée unique : `pesticides-eau` (voir `pesticides_eau/cli.py`).
+
+| Commande | Description | Sortie par défaut |
+|---|---|---|
+| `pesticides-captage` | Pesticides mesurés aux captages (eaux brutes), par commune du captage × année × substance | `data/pesticides_captage_substance.parquet` |
+| `carte-substance SUBSTANCE` | Carte Plotly des communes où le code SISE `SUBSTANCE` est quantifié une année donnée | `data/results/carte_SUBSTANCE_ANNEE.html` |
+
+### `pesticides-captage` — options
+
+| Option | Défaut | Description |
+|---|---|---|
+| `--start-year` | `2010` | Première année à inclure (SISE-Eaux publié à partir de 2016) |
+| `--end-year` | `2025` | Dernière année à inclure |
+| `--months` | – | Périodes mensuelles `AAAAMM` (mode test) à la place des archives annuelles |
+| `--raw-dir` | `data/raw` | Dossier des archives extraites |
+| `--offline` | – | Ne rien télécharger, utiliser uniquement `--raw-dir` |
+| `--output` | `data/pesticides_captage_substance.parquet` | Chemin du parquet de sortie |
 
 ```bash
 make pesticides-captage
-# ou
-uv run pesticides-eau pesticides-captage --start-year 2016 --end-year 2025
-# test rapide sur deux archives mensuelles
+uv run pesticides-eau pesticides-captage --start-year 2022 --end-year 2022
 uv run pesticides-eau pesticides-captage --months 202601 --months 202602
 ```
 
-Sortie : `data/pesticides_captage_commune.parquet`.
+### Schéma de sortie (`pesticides_captage_substance.parquet`)
 
-### Source
+Une ligne par **commune du captage × année × substance analysée**, y compris si la substance n'y a jamais été quantifiée. Le schéma est aussi documenté dans `pesticides_eau/constants.py`, à côté de `DEFAULT_OUTPUT`.
+
+| Colonne | Type | Description |
+|---|---|---|
+| `inseecommune` | `string` | Code INSEE de la commune du captage — **clé** |
+| `annee` | `int32` | Année du prélèvement — **clé** |
+| `cdparametresiseeaux` | `string` | Code SISE de la substance — **clé** |
+| `libminparametre` | `string` | Nom de la substance |
+| `casparam` | `string` | Numéro CAS |
+| `categorie_2` | `string` | `sub_active` ou `metabolite` |
+| `categorie_3` | `string` | `pertinent`, `pertinent_par_defaut`, `non_pertinent`, ou nul pour une substance active |
+| `limite_qualite` | `float64` | Seuil de qualité DME applicable cette année (µg/L) |
+| `limite_indicative` | `float64` | Seuil indicatif des métabolites non pertinents (µg/L) |
+| `valeur_sanitaire` | `float64` | Vmax, VST/0,7 ou 0,1/0,7 selon la substance (µg/L) |
+| `n_captages` | `int64` | Captages distincts où la substance a été analysée |
+| `n_captages_eso` | `int64` | Dont eau souterraine (ESO) |
+| `n_captages_esu` | `int64` | Dont eau de surface (ESU) |
+| `n_prelevements` | `int64` | Prélèvements où la substance a été analysée |
+| `n_prelevements_quantifies` | `int64` | Prélèvements où elle a été quantifiée (> 0) |
+| `n_depassements` | `int64` | Prélèvements au-dessus de `limite_qualite` |
+| `ratio_depassements` | `float64` | `n_depassements / n_prelevements` |
+| `n_depassements_indicatifs` | `int64` | Prélèvements au-dessus de `limite_indicative` |
+| `n_sup_valeur_sanitaire` | `int64` | Prélèvements au-dessus de `valeur_sanitaire` |
+| `n_prel_sup_2` | `int64` | Prélèvements au-dessus du seuil eaux brutes de 2 µg/L |
+| `conc_max` | `float64` | Concentration maximale annuelle (µg/L) |
+| `conc_moyenne` | `float64` | Moyenne des valeurs quantifiées (µg/L), nulle si jamais quantifiée |
+| `codes_bss` | `list[string]` | Codes BSS (BRGM) des captages où la substance a été analysée |
+
+### `carte-substance` — options
+
+```bash
+uv run pesticides-eau carte-substance ADET --annee 2022
+uv run pesticides-eau carte-substance ATRZ --annee 2022 --output data/results/carte_ATRZ_2022.html
+```
+
+| Option | Défaut | Description |
+|---|---|---|
+| `SUBSTANCE` | – | Identifiant SISE, converti en majuscules |
+| `--annee` | – | Année à cartographier (obligatoire) |
+| `--input` | `data/pesticides_captage_substance.parquet` | Table produite par `pesticides-captage` |
+| `--communes` | `data/raw/communes.geojson` | Contours communaux, téléchargés si absents |
+| `--output` | `data/results/carte_SUBSTANCE_ANNEE.html` | Carte HTML autonome |
+
+La carte couvre la métropole et la Corse. Les communes détectées dans les DROM sont comptées dans le classement mais signalées comme non représentées. Les contours sont simplifiés uniquement pour l'affichage. Source : [France GeoJSON](https://github.com/gregoiredavid/france-geojson), codes INSEE et tracés IGN/Admin Express 2018 sous Licence Ouverte.
+
+## Notebook : substances les plus détectées
+
+[`notebooks/substances_plus_detectees_2022.py`](notebooks/substances_plus_detectees_2022.py) est un notebook Jupytext qui classe les substances par nombre distinct de communes avec au moins une quantification, puis propose les classements substances actives et métabolites.
+
+```bash
+uv run jupytext --to ipynb notebooks/substances_plus_detectees_2022.py
+uv run jupyter notebook notebooks/substances_plus_detectees_2022.ipynb
+```
+
+Résultat du test réel 2022 (**1 950 473 lignes** dans la table) :
+
+- **Atrazine déséthyl (`ADET`)** : substance la plus détectée, avec **1 935 communes** quantifiées ; [carte HTML](data/results/carte_ADET_2022.html) (1 922 communes représentées, 13 hors métropole + Corse) ;
+- **Atrazine (`ATRZ`)** : substance active la plus détectée, avec **1 176 communes** quantifiées.
+
+## Source et méthodologie
 
 Jeu data.gouv [Résultats du contrôle sanitaire de l'eau du robinet](https://www.data.gouv.fr/datasets/resultats-du-controle-sanitaire-de-leau-du-robinet) (SISE-Eaux, ministère de la Santé / ARS) :
 
@@ -31,28 +104,18 @@ Jeu data.gouv [Résultats du contrôle sanitaire de l'eau du robinet](https://ww
 
 Choix :
 
-- **Commune** = `inseecommune` du prélèvement, c'est-à-dire la commune du point de surveillance du captage. Les coordonnées (`coord_x`, `coord_y`) ne sont pas diffusées pour les captages. Le lien captage → communes desservies n'est pas en open data.
-- **Pesticides** = paramètres du référentiel PAR dont la famille commence par « PESTICIDES » (substances actives), plus les métabolites `LP` (pertinents), `LN` (non pertinents) et `LC` (pertinence non caractérisée). `PESTOT` (total calculé par le laboratoire) est exclu des sommes et reporté à part.
-- **Valeur** = `rsana`, mise à 0 si `rssigne = "<"` (sous la limite de quantification) ; les ng/L sont convertis en µg/L.
+- **Commune** = `inseecommune` du prélèvement, c'est-à-dire la commune du point de surveillance du captage. Les coordonnées ne sont pas diffusées pour les captages et le lien captage → communes desservies n'est pas en open data.
+- **Valeur** = `rsana`, mise à 0 si `rssigne = "<"` ; les ng/L sont convertis en µg/L.
 - **Doublons** : un prélèvement republié dans plusieurs archives mensuelles n'est compté qu'une fois ; pour un même paramètre analysé plusieurs fois, on garde le maximum.
-- **Années** : 2010-2025 ; SISE-Eaux n'est publié qu'à partir de 2016. Avec `--months`, seules les années des mois demandés sont gardées (les archives mensuelles contiennent aussi des prélèvements anciens validés tardivement).
+- **Méthodologie DME** : catégories, limites de qualité, valeurs indicatives et valeurs sanitaires reprises de la [méthodologie « Dans mon eau » v2 du 14 novembre 2025](https://dansmoneau.fr/wp-content/uploads/sites/37/2025/11/methodologie-dme_v2_14112025.pdf), pages 8 à 18. La référence versionnée, sa provenance et sa licence sont dans [`pesticides_eau/data/`](pesticides_eau/data/README.md).
+- **Reclassements annuels** : les changements de pertinence de R471811, ESA/NOA/OXA métolachlore sont appliqués selon l'année, comme dans la méthodologie DME.
+- **Repli PAR** : pour un code absent de la référence DME, `LP` = pertinent, `LN` = non pertinent et `LC` = pertinent par défaut.
+- **Eaux brutes** : les seuils DME sont calculés comme indicateurs sur les captages ; ils ne constituent pas un bilan de conformité de l'eau distribuée. Le seuil eaux brutes de 2 µg/L est conservé dans `n_prel_sup_2`.
+- **Totaux par prélèvement** : les sommes réglementaires de 0,5/5 µg/L ne sont pas présentes dans cette table agrégée par substance et nécessiteront une table complémentaire.
 
-### Colonnes
+## Vérification
 
-| colonne | description |
-|---|---|
-| `inseecommune`, `annee` | clé : code INSEE de la commune du captage et année |
-| `n_captages`, `n_captages_eso`, `n_captages_esu` | captages distincts analysés pour les pesticides : total, eau souterraine, eau de surface |
-| `n_prelevements`, `n_analyses` | prélèvements et couples prélèvement × paramètre analysés |
-| `n_substances_recherchees`, `n_substances_quantifiees` | paramètres distincts recherchés / quantifiés (> 0) |
-| `n_substances_actives_quantifiees`, `n_metabolites_quantifies` | répartition des paramètres quantifiés |
-| `n_prelevements_quantifies` | prélèvements avec au moins un paramètre quantifié |
-| `conc_max_substance` | concentration maximale d'un paramètre (µg/L) |
-| `total_pesticides_max`, `total_pesticides_moyen` | somme par prélèvement (métabolites non pertinents inclus) : max et moyenne (µg/L) |
-| `pestot_labo_max` | max du total calculé par le laboratoire (`PESTOT`) |
-| `n_prel_substance_sup_0_1`, `n_prel_substance_sup_2` | prélèvements avec un paramètre > 0,1 (limite eau distribuée) / > 2 µg/L (limite eaux brutes) |
-| `n_prel_total_sup_0_5`, `n_prel_total_sup_5` | prélèvements dont la somme dépasse 0,5 / 5 µg/L |
-| `substances_quantifiees` | codes SISE des paramètres quantifiés |
-| `codes_bss` | codes BSS (BRGM) des captages souterrains, pour les géolocaliser via ADES / Hub'Eau |
-
-Test sur données réelles (janvier + février 2026) : 1 355 communes, 68 % avec au moins un pesticide quantifié, 65 % avec un code BSS.
+```bash
+make test
+make check
+```

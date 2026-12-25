@@ -1,5 +1,9 @@
 # Ignore all files in this dir...
 *
 
-# ... except for this one.
+# ... except for this one and the map artifacts.
 !.gitignore
+!results/
+results/*
+!results/*.html
+!results/*.png

@@ -1,0 +1,169 @@
+"""Cartes Plotly des quantifications d'une substance par commune."""
+
+import json
+import shutil
+import urllib.request
+from pathlib import Path
+
+import ibis
+import plotly.graph_objects as go
+from ibis import _
+
+from pesticides_eau.constants import COMMUNES_GEOJSON_URL
+
+
+def _simplify_ring(ring: list, tolerance: float = 0.01) -> list:
+    points = [[round(value, 3) for value in point] for point in ring]
+    if len(points) <= 4:
+        return points
+    closed = points[0] == points[-1]
+    candidates = points[:-1] if closed else points
+    simplified = [candidates[0]]
+    for point in candidates[1:]:
+        previous = simplified[-1]
+        distance_squared = (point[0] - previous[0]) ** 2 + (point[1] - previous[1]) ** 2
+        if distance_squared >= tolerance**2:
+            simplified.append(point)
+    simplified.append(simplified[0] if closed else candidates[-1])
+    if len(simplified) < 4 or len({tuple(point) for point in simplified}) < 3:
+        return points
+    return simplified
+
+
+def _simplify_geometry(geometry: dict) -> dict:
+    coordinates = geometry["coordinates"]
+    if geometry["type"] == "Polygon":
+        simplified = [_simplify_ring(ring) for ring in coordinates]
+    elif geometry["type"] == "MultiPolygon":
+        simplified = [[_simplify_ring(ring) for ring in polygon] for polygon in coordinates]
+    else:
+        msg = f"Type de géométrie non pris en charge : {geometry['type']}"
+        raise ValueError(msg)
+    return {"type": geometry["type"], "coordinates": simplified}
+
+
+def load_communes(path: Path) -> dict:
+    """Charge les contours métropole + Corse, avec une précision adaptée à l'affichage national."""
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(COMMUNES_GEOJSON_URL, timeout=120) as response, path.open("wb") as output:  # noqa: S310
+            shutil.copyfileobj(response, output)
+    with path.open(encoding="utf-8") as source:
+        data = json.load(source)
+    features = []
+    for feature in data["features"]:
+        properties = feature["properties"]
+        code = properties["code"]
+        geometry = feature.get("geometry")
+        if code.startswith(("97", "98")) or not geometry or not geometry.get("coordinates"):
+            continue
+        features.append({
+            "type": "Feature",
+            "properties": {"code": code, "nom": properties["nom"]},
+            "geometry": _simplify_geometry(geometry),
+        })
+    return {"type": "FeatureCollection", "features": features}
+
+
+def build_substance_figure(table_path: Path, communes_path: Path, substance: str, annee: int) -> tuple[go.Figure, int]:
+    """Construit la carte et retourne aussi le nombre de communes détectées hors métropole."""
+    if not table_path.exists():
+        msg = f"Table absente : {table_path}. Exécutez d'abord `pesticides-eau pesticides-captage`."
+        raise FileNotFoundError(msg)
+    con = ibis.duckdb.connect()
+    table = con.read_parquet(table_path)
+    code = substance.strip().upper()
+    detected = (
+        table.filter(
+            _.cdparametresiseeaux == code,
+            _.annee == annee,
+            _.n_prelevements_quantifies > 0,
+        )
+        .execute()
+        .set_index("inseecommune", drop=False)
+    )
+    if detected.empty:
+        msg = f"Aucune quantification de {code} en {annee} dans {table_path}."
+        raise ValueError(msg)
+
+    geojson = load_communes(communes_path)
+    features = geojson["features"]
+    feature_codes = {feature["properties"]["code"] for feature in features}
+    missing = sorted(set(detected.index) - feature_codes)
+    z = []
+    hover_text = []
+    for feature in features:
+        properties = feature["properties"]
+        commune = properties["code"]
+        label = f"<b>{properties['nom']} ({commune})</b>"
+        if commune in detected.index:
+            row = detected.loc[commune]
+            z.append(float(row.conc_max))
+            hover_text.append(
+                f"{label}<br>Concentration max : {row.conc_max:.3g} µg/L"
+                f"<br>Prélèvements quantifiés : {row.n_prelevements_quantifies} / {row.n_prelevements}"
+                f"<br>Dépassements du seuil de qualité DME : {row.n_depassements}"
+            )
+        else:
+            z.append(0.0)
+            hover_text.append(f"{label}<br>Non quantifié en {annee}")
+
+    name = detected.libminparametre.dropna().iloc[0]
+    max_concentration = float(detected.conc_max.max())
+    figure = go.Figure(
+        go.Choropleth(
+            geojson=geojson,
+            locations=[feature["properties"]["code"] for feature in features],
+            featureidkey="properties.code",
+            z=z,
+            zmin=0,
+            zmax=max_concentration,
+            text=hover_text,
+            hoverinfo="text",
+            colorscale=[
+                [0.0, "#eeeeee"],
+                [0.000001, "#ffffcc"],
+                [0.25, "#ffeda0"],
+                [0.5, "#fed976"],
+                [0.75, "#fd8d3c"],
+                [1.0, "#800026"],
+            ],
+            marker={"line": {"color": "#ffffff", "width": 0.2}},
+            colorbar={"title": "Conc. max (µg/L)<br>gris = non quantifié"},
+        )
+    )
+    figure.update_geos(
+        visible=False,
+        scope="europe",
+        projection_type="equirectangular",
+        lonaxis_range=[-6, 10],
+        lataxis_range=[41, 52],
+    )
+    subtitle = f"{len(detected) - len(missing)} communes représentées"
+    if missing:
+        subtitle += f" sur {len(detected)} quantifiées ({len(missing)} hors métropole + Corse)"
+    subtitle += ", couleur = concentration maximale annuelle"
+    figure.update_layout(
+        title={"text": f"{name} ({code}) — quantifications en {annee}<br><sup>{subtitle}</sup>"},
+        width=1200,
+        height=900,
+        margin={"l": 20, "r": 20, "t": 100, "b": 20},
+        paper_bgcolor="white",
+    )
+    return figure, len(missing)
+
+
+def write_substance_map(
+    table_path: Path,
+    communes_path: Path,
+    substance: str,
+    annee: int,
+    output: Path,
+) -> int:
+    """Écrit une carte HTML autonome et retourne le nombre de communes non représentées."""
+    figure, missing = build_substance_figure(table_path, communes_path, substance, annee)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    html = figure.to_html(include_plotlyjs=True, full_html=True)
+    cleaned = "\n".join(line.rstrip() for line in html.splitlines())
+    output.write_text(f"{cleaned}\n", encoding="utf-8")
+    return missing

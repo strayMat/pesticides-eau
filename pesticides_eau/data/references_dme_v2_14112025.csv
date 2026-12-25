@@ -1,0 +1,793 @@
+cdparametresiseeaux,libminparametre,casparam,categorie_2,categorie_3,limite_qualite,limite_indicative,valeur_sanitaire
+12345CB,Pentachlorobenzène,608-93-5,metabolite,pertinent_par_defaut,0.1,,0.142
+124TAZ,"1,2,4 Triazole",288-88-0,metabolite,pertinent,0.1,,51
+13DCP,"Dichloropropane-1,3",142-28-9,sub_active,,0.1,,0.142
+245T,"2,4,5-T",93-76-5,sub_active,,0.1,,0.142
+24D,"2,4-D",94-75-7,sub_active,,0.1,,30
+24DB,"2,4-DB",94-82-6,sub_active,,0.1,,0.142
+24DCP,"Dichlorophénol-2,4",120-83-2,metabolite,pertinent_par_defaut,0.1,,0.142
+24DIE,"2,4-D-isopropyl ester",94-11-1,sub_active,,0.1,,0.142
+24DME,"2,4-D-methyl ester",1928-38-7,sub_active,,0.1,,0.142
+26DCB,"2,6 Dichlorobenzamide",2008-58-4,metabolite,pertinent,0.1,,110
+2ANIP,2-amino-N-iso-propylbenzamide,30391-89-0,metabolite,pertinent_par_defaut,0.1,,0.142
+2CP,Chlorophénol-2,95-57-8,metabolite,pertinent_par_defaut,0.1,,0.142
+34DCLA,"3,4-dichloroaniline",95-76-1,metabolite,pertinent_par_defaut,0.1,,0.142
+34DCPA,Propanil,709-98-8,sub_active,,0.1,,0.142
+3HXC,Hydroxycarbofuran-3,16655-82-6,metabolite,pertinent_par_defaut,0.1,,0.142
+3KETCA,3-Ketocarbofuran,16709-30-1,metabolite,pertinent_par_defaut,0.1,,0.142
+44DCBP,"4,4'-Dichlorobenzophenone",90-98-2,metabolite,pertinent_par_defaut,0.1,,0.142
+471811R,Chlorothalonil R471811,,metabolite,non_pertinent,,0.9,
+4C2MPH,Chloro-4 Méthylphénol-2,1570-64-5,sub_active,,0.1,,0.142
+4CP,Chlorophénol-4,106-48-9,metabolite,pertinent_par_defaut,0.1,,0.142
+4ISPRO,4-Isopropylaniline,99-88-7,metabolite,pertinent_par_defaut,0.1,,0.142
+643PYRD,Pyridafol,40020-01-07,sub_active,,0.1,,0.142
+A2H,Atrazine-2-hydroxy,2163-68-0,metabolite,pertinent_par_defaut,0.1,,120
+ABAMECT,Abamectin,71751-41-2,sub_active,,0.1,,0.142
+ABATE,Téméphos,3383-96-8,sub_active,,0.1,,0.142
+ACEQ,Acequinocyl,57960-19-7,sub_active,,0.1,,0.142
+ACET,Acétamiprid,135410-20-7,sub_active,,0.1,,0.142
+ACETOCH,Acétochlore,34256-82-1,sub_active,,0.1,,10
+ACETSAA,SAA Acétochlore,618113-86-3,metabolite,pertinent_par_defaut,0.1,,0.142
+ACIFLUO,Acifluorfen,50594-66-6,sub_active,,0.1,,0.142
+ACNT,Acrinathrine,101007-06-1,sub_active,,0.1,,0.142
+ACP,Acéphate,30560-19-1,sub_active,,0.1,,0.142
+ACYINE,Alphaméthrine,67375-30-8,sub_active,,0.1,,0.142
+AD2H,Atrazine déisopropyl-2-hydroxy,7313-54-4,metabolite,pertinent_par_defaut,0.1,,60
+ADC,Aldicarbe,0116-06-03,sub_active,,0.1,,10
+ADET,Atrazine déséthyl,6190-65-4,metabolite,pertinent_par_defaut,0.1,,60
+ADET2,Atrazine déséthyl-2-hydroxy,19988-24-0,metabolite,pertinent_par_defaut,0.1,,0.142
+ADETD,Atrazine déséthyl déisopropyl,3397-62-4,metabolite,pertinent_par_defaut,0.1,,60
+ADSP,Atrazine-déisopropyl,1007-28-9,metabolite,pertinent_par_defaut,0.1,,60
+ALCL,Alachlore,15972-60-8,sub_active,,0.1,,2
+ALDR,Aldrine,309-00-2,sub_active,,0.03,,0.03
+ALDSN,Aldicarbe sulfoné,1646-88-4,metabolite,pertinent_par_defaut,0.1,,0.142
+ALDSY,Aldicarbe sulfoxyde,1646-87-3,metabolite,pertinent_par_defaut,0.1,,0.142
+ALLYXY,Allyxycarbe,6392-46-7,sub_active,,0.1,,0.142
+AMETO,Ametoctradine,865318-97-4,sub_active,,0.1,,0.142
+AMIDIT,Amidithion,919-76-6,sub_active,,0.1,,0.142
+AMIDOSU,Amidosulfuron,120923-37-7,sub_active,,0.1,,600
+AMINC,Aminocarbe,2032-59-9,sub_active,,0.1,,0.142
+AMINP,Aminopyralid,150114-71-9,sub_active,,0.1,,0.142
+AMIPRM,Amiprofos-methyl,36001-88-4,sub_active,,0.1,,0.142
+AMISUL,Amisulbron,348635-87-0,sub_active,,0.1,,0.142
+AMITZ,Amitraze,33089-61-1,sub_active,,0.1,,0.142
+AMNTZ,Aminotriazole,61-82-5,sub_active,,0.1,,3
+AMPA,AMPA,1066-51-9,metabolite,non_pertinent,,0.9,
+AMTH,Améthryne,0834-12-8,sub_active,,0.1,,216
+ANILO,Anilophos,64249-01-0,sub_active,,0.1,,0.142
+ANTHRAQ,Anthraquinone (pesticide),84-65-1,sub_active,,0.1,,0.5
+ASDM,"2-Aminosulfonyl-N,N-dimethylnicotin",112006-75-4,metabolite,pertinent_par_defaut,0.1,,0.142
+ASM,Acibenzolar s méthyl,135158-54-2,sub_active,,0.1,,0.142
+ASULAME,Asulame,3337-71-1,sub_active,,0.1,,0.142
+ATRATN,Atraton,1610-17-9,sub_active,,0.1,,0.142
+ATRZ,Atrazine,1912-24-9,sub_active,,0.1,,60
+AUSN,"2-[(carbamimidoylcarbamoyl)sulfamoyl]-N,Ndimethylpyridine-3-carboxamid",2307738-55-0,metabolite,pertinent_par_defaut,0.1,,0.142
+AZA,Azadirachtin,11141-17-6,sub_active,,0.1,,0.142
+AZACONA,Azaconazole,60207-31-0,sub_active,,0.1,,0.142
+AZAMETI,Azamétiphos,35575-96-3,sub_active,,0.1,,0.142
+AZIMSUL,Azimsulfuron,120162-55-2,sub_active,,0.1,,0.142
+AZIN,Azinphos méthyl,86-50-0,sub_active,,0.1,,0.142
+AZINE,Azinphos éthyl,2642-71-9,sub_active,,0.1,,0.142
+AZODRIN,Monocrotophos,6923-22-4,sub_active,,0.1,,0.142
+AZOXYST,Azoxystrobine,131860-33-8,sub_active,,0.1,,400
+AZYPRO,Aziprotryne,4658-28-0,sub_active,,0.1,,0.142
+BAM,Benalaxyl-M,98243-83-5,sub_active,,0.1,,0.142
+BANCOL,Bensultap,17606-31-4,sub_active,,0.1,,0.142
+BAX,Bénalaxyl,71626-11-4,sub_active,,0.1,,0.142
+BCYFLTH,Betacyfluthrine,68359-37-5,sub_active,,0.1,,0.142
+BEFLU,Beflubutamide,113614-08-7,sub_active,,0.1,,0.142
+BEND,Bendiocarbe,22781-23-3,sub_active,,0.1,,0.142
+BENFURA,Benfuracarbe,82560-54-1,sub_active,,0.1,,0.142
+BENO,Benomyl,17804-35-2,sub_active,,0.1,,0.142
+BENOXA,Benoxacor,98730-04-02,sub_active,,0.1,,0.142
+BENSLD,Bensulide,741-58-2,sub_active,,0.1,,0.142
+BENSULH,Bensulfuron-methyl,83055-99-6,sub_active,,0.1,,0.142
+BENVCI,Benthiavalicarbe-isopropyl,177406-68-7,sub_active,,0.1,,0.142
+BENZENA,2-ethyl-6-methylaniline,24549-06-02,metabolite,pertinent_par_defaut,0.1,,0.142
+BFINE,Bifenthrine,82657-04-03,sub_active,,0.1,,0.142
+BFLN,Benfluraline,1861-40-1,sub_active,,0.1,,0.142
+BFNX,Bifenox,42576-02-03,sub_active,,0.1,,0.142
+BIFE,Bifenazate,149877-41-8,sub_active,,0.1,,0.142
+BIX,Bixafen,581809-46-3,sub_active,,0.1,,0.142
+BMUCON,Bromuconazole,116255-48-2,sub_active,,0.1,,30
+BOSCALI,Boscalid,188425-85-6,sub_active,,0.1,,120
+BRM,Bromométhane,74-83-9,sub_active,,0.1,,0.142
+BRMCL,Bromacil,314-40-9,sub_active,,0.1,,390
+BRMTH,Bioresmethrine,28434-01-07,sub_active,,0.1,,0.142
+BROD,Brodifacoum,56073-10-0,sub_active,,0.1,,0.142
+BROMADI,Bromadiolone,28772-56-7,sub_active,,0.1,,0.142
+BROMOE,Bromophos éthyl,4824-78-6,sub_active,,0.1,,0.142
+BRPH,Bromophos méthyl,2104-96-3,sub_active,,0.1,,0.142
+BRPPL,Bromopropylate,18181-80-1,sub_active,,0.1,,0.142
+BRXY,Bromoxynil,1689-84-5,sub_active,,0.1,,0.142
+BRXYOC,Bromoxynil octanoate,1689-99-2,sub_active,,0.1,,0.142
+BTCBX,Butocarboxim,34681-10-2,sub_active,,0.1,,0.142
+BTRON,Buturon,3766-60-7,sub_active,,0.1,,0.142
+BTTNL,Bitertanol,55179-31-2,sub_active,,0.1,,0.142
+BTZ,Bentazone,25057-89-0,sub_active,,0.1,,300
+BUFENC,Bufencarbe,8065-36-9,sub_active,,0.1,,0.142
+BUPIRI,Bupirimate,41483-43-6,sub_active,,0.1,,0.142
+BUPROFZ,Buprofézine,69327-76-0,sub_active,,0.1,,0.142
+BUT,Butraline,33629-47-9,sub_active,,0.1,,0.142
+BUTAM,Butamifos,36335-67-8,sub_active,,0.1,,0.142
+BUTIL,Butilate,2008-41-5,sub_active,,0.1,,0.142
+BZDN,Benzidine (pesticide),92-87-5,sub_active,,0.1,,0.142
+CADUSAF,Cadusafos,95465-99-9,sub_active,,0.1,,0.142
+CANT,Chlorantraniliprole,500008-45-7,sub_active,,0.1,,0.142
+CAPT,Captane,0133-06-02,sub_active,,0.1,,0.142
+CARB3M,Methyl-3-hydroxylphenylcarbamate,13683-89-1,metabolite,pertinent_par_defaut,0.1,,0.142
+CARBOSU,Carbosulfan,55285-14-8,sub_active,,0.1,,0.142
+CARBOX,Carboxine,5234-68-4,sub_active,,0.1,,0.142
+CARBR,Carbofuran,1563-66-2,sub_active,,0.1,,3
+CARFENE,Carfentrazone éthyle,128639-02-1,sub_active,,0.1,,0.142
+CARPRO,Carpropamide,104030-54-8,sub_active,,0.1,,0.142
+CBDZ,Carbendazime,10605-21-7,sub_active,,0.1,,60
+CBPT,Carbophénotion,786-19-6,sub_active,,0.1,,0.142
+CBRYL,Carbaryl,63-25-2,sub_active,,0.1,,0.142
+CBTM,Carbétamide,16118-49-3,sub_active,,0.1,,180
+CCHOLIN,Chlorure de choline,67-48-1,sub_active,,0.1,,0.142
+CDEPA,"2-Chloro-N-(2,6-diethylphenyl)acetamide",6967-29-9,metabolite,pertinent_par_defaut,0.1,,0.142
+CETCESA,ESA acetochlore,187022-11-3,metabolite,non_pertinent,,0.9,
+CETCOXA,OXA acetochlore,194992-44-4,metabolite,non_pertinent,,0.9,
+CFVP,Chlorfenvinphos,470-90-6,sub_active,,0.1,,1.5
+CHINE,Lambda Cyhalothrine,91465-08-06,sub_active,,0.1,,0.142
+CHINOME,Chinométhionate,02/01/2439,sub_active,,0.1,,0.142
+CHLFLUA,Chlorfluazuron,71422-67-8,sub_active,,0.1,,0.142
+CHLOMEQ,Chloroméquat chlorure (utiliser CLMQ),999-81-5,sub_active,,0.1,,68
+CHLORB,Chlorbufame,1967-16-4,sub_active,,0.1,,0.142
+CHLPM,Chlorpyriphos méthyl,5598-13-0,sub_active,,0.1,,0.142
+CHLX,Chloroxuron,1982-47-4,sub_active,,0.1,,0.142
+CINIDON,Cinidon-ethyl,142891-20-1,sub_active,,0.1,,0.142
+CINOSUL,Cinosulfuron,94593-91-6,sub_active,,0.1,,0.142
+CLAHA,Chlordane alpha,5103-71-9,sub_active,,0.1,,0.142
+CLAHB,Chlordane béta,5103-74-2,sub_active,,0.1,,0.142
+CLAN,Chlordane,57-74-9,sub_active,,0.1,,0.142
+CLAQ,Chlordane gamma,5566-34-7,sub_active,,0.1,,0.142
+CLBROMU,Chlorbromuron,13360-45-7,sub_active,,0.1,,0.142
+CLDZ,Chloridazone,1698-60-8,sub_active,,0.1,,300
+CLDZ_D,Chloridazone desphényl,6339-19-1,metabolite,pertinent,0.1,,11
+CLDZ_MD,Chloridazone méthyl desphényl,17254-80-7,metabolite,pertinent,0.1,,110
+CLETHO,Clethodime,99129-21-2,sub_active,,0.1,,355
+CLFSON,Chlorfenson,80-33-1,sub_active,,0.1,,0.142
+CLMP,Chlorméphos,24934-91-6,sub_active,,0.1,,0.142
+CLMPE,Chlorpyriphos éthyl,2921-88-2,sub_active,,0.1,,30
+CLMQ,Chlormequat,7003-89-6,sub_active,,0.1,,0.142
+CLODINA,Clodinafop-propargyl,105512-06-9,sub_active,,0.1,,0.142
+CLOFEN,Clofentézine,74115-24-5,sub_active,,0.1,,0.142
+CLOMAZO,Clomazone,81777-89-1,sub_active,,0.1,,400
+CLOPY,Clopyralid,1702-17-6,sub_active,,0.1,,450
+CLOQMEX,Cloquintocet-mexyl,99607-70-2,sub_active,,0.1,,0.142
+CLOT,Clothianidine,210880-92-5,sub_active,,0.1,,0.142
+CLRMTH,Chlorimuron-ethyl,90982-32-4,sub_active,,0.1,,0.142
+CLRNB,Chloroneb,2675-77-6,sub_active,,0.1,,0.142
+CLTHA4H,Chlorothalonil-4-hydroxy,28343-61-5,metabolite,pertinent_par_defaut,0.1,,4.29
+CLTHAL,Chlorothalonil,1897-45-6,sub_active,,0.1,,45
+CLTHALS,Chlorothalonil R417888,1418095-02-9,metabolite,pertinent,0.1,,4.29
+CLTHAR6,Chlorothalonil métabolite R611965,142733-37-7,metabolite,pertinent_par_defaut,0.1,,4.29
+CLTHIAM,Chlorthiamide,1918-13-4,sub_active,,0.1,,0.142
+CLTHIO,Chlorthiophos,60238-56-4,sub_active,,0.1,,0.142
+CLTHSYN,Chlorothalonil métabolite SYN507900,115044-73-0,metabolite,pertinent_par_defaut,0.1,,0.142
+CMBA,CMBA,53250-83-2,metabolite,pertinent_par_defaut,0.1,,0.142
+CNEB,Chloroneb,2675-77-6,sub_active,,0.1,,0.142
+CNPA,Aclonifen,74070-46-5,sub_active,,0.1,,0.142
+COMLI,Cycluron,2163-69-1,sub_active,,0.1,,0.142
+COUM,Coumaphos,56-72-4,sub_active,,0.1,,0.142
+COUMAF,Coumafène,81-81-2,sub_active,,0.1,,0.142
+COUMATE,Coumatétralyl,5836-29-3,sub_active,,0.1,,0.142
+CPC,Chlorophacinone,3691-35-8,sub_active,,0.1,,0.142
+CPCNZ,Cyproconazol,94361-06-05,sub_active,,0.1,,60
+CPPH,Chlorprophame,101-21-3,sub_active,,0.1,,0.142
+CPT,Captafol,01/06/2425,sub_active,,0.1,,0.142
+CROTOX,Crotoxyphos,7700-17-6,sub_active,,0.1,,0.142
+CRUFOM,Crufomate,299-86-5,sub_active,,0.1,,0.142
+CSFU,Chlorsulfuron,64902-72-3,sub_active,,0.1,,0.142
+CTOL,Chlortoluron,15545-48-9,sub_active,,0.1,,30
+CYANFP,Cyanofenphos,13067-93-1,sub_active,,0.1,,0.142
+CYANZ,Cyanazine,21725-46-2,sub_active,,0.1,,0.6
+CYAZOF,Cyazofamide,120116-88-3,sub_active,,0.1,,0.142
+CYBUT,Cybutryne,28159-98-0,sub_active,,0.1,,0.142
+CYCLOA,Cycloate,1134-23-2,sub_active,,0.1,,0.142
+CYCLOXY,Cycloxydime,101205-02-1,sub_active,,0.1,,0.142
+CYFLTH,Cyfluthrine,68359-37-5,sub_active,,0.1,,0.142
+CYFLU,Cyflufenamide,180409-60-3,sub_active,,0.1,,0.142
+CYHABU,Cyhalofop butyl,122008-85-9,sub_active,,0.1,,0.142
+CYHAL,Cyhalothrine,68085-85-8,sub_active,,0.1,,0.142
+CYINE,Cyperméthrine,52315-07-08,sub_active,,0.1,,0.142
+CYM,Cymoxanil,57966-95-7,sub_active,,0.1,,1.5
+CYROMAZ,Cyromazine,66215-27-8,sub_active,,0.1,,0.142
+CYSUL,Cyprosulfamide,221667-31-8,sub_active,,0.1,,0.142
+CYTHIO,Cythioate,115-93-5,sub_active,,0.1,,0.142
+CYTP,Cyantraniliprole,736994-63-1,sub_active,,0.1,,0.142
+D-CTOL,Desméthyl-chlortoluron,22175-22-0,metabolite,pertinent_par_defaut,0.1,,0.142
+DAIMURO,Daimuron,42609-52-9,sub_active,,0.1,,0.142
+DALAPON,Dalapon 85,75-99-0,sub_active,,0.1,,66
+DAMZD,Daminozide,1596-84-5,sub_active,,0.1,,0.142
+DBCP,"Dibromo-1,2-chloro-3propane",96-12-8,sub_active,,0.1,,0.142
+DC42443,"N-(2,6-dimethylphenyl)-N-(2-methoxyethyl) acétamide",1231710-71-6,metabolite,pertinent_par_defaut,0.1,,0.142
+DCAMB,Dicamba,1918-00-9,sub_active,,0.1,,28
+DCBUT,Diclobutrazol,75736-33-3,sub_active,,0.1,,0.142
+DCFL,Dicofol,115-32-2,sub_active,,0.1,,0.142
+DCFMT,Diclofop méthyl,51338-27-3,sub_active,,0.1,,0.142
+DCFT,Dichlofenthion,97-17-6,sub_active,,0.1,,0.142
+DCHLOPH,Dichorophène,97-23-4,sub_active,,0.1,,0.142
+DCLFNFD,Dichlofluanide,1085-98-9,sub_active,,0.1,,0.142
+DCLORMI,Dichlormide,37764-25-3,sub_active,,0.1,,0.142
+DCP,Dichlorprop,120-36-5,sub_active,,0.1,,110
+DCPA,Chlorthal,2136-79-0,sub_active,,0.1,,0.142
+DCPADH,Chlorthal-diméthyl,1861-32-1,sub_active,,0.1,,0.142
+DCPMU,"1-(3,4-dichlorophényl)-3-méthylurée",3567-62-2,metabolite,pertinent_par_defaut,0.1,,0.142
+DCPP,Dichlorprop-P,15165-67-0,sub_active,,0.1,,0.142
+DCPU,"1-(3,4-dichlorophényl)-urée",2327-02-08,metabolite,pertinent_par_defaut,0.1,,0.142
+DDD24,"DDD-2,4'",53-19-0,metabolite,pertinent_par_defaut,0.1,,0.142
+DDD44,"DDD-4,4'",72-54-8,metabolite,pertinent_par_defaut,0.1,,0.142
+DDE24,"DDE-2,4'",3424-82-6,metabolite,pertinent_par_defaut,0.1,,0.142
+DDE44,"DDE-4,4'",72-55-9,metabolite,pertinent_par_defaut,0.1,,0.142
+DDT24,"DDT-2,4'",0789-02-06,sub_active,,0.1,,0.142
+DDT44,"DDT-4,4'",50-29-3,sub_active,,0.1,,0.142
+DDTS,DDT somme,,sub_active,,0.1,,0.142
+DDVP,Dichlorvos,62-73-7,sub_active,,0.1,,0.24
+DD_S2,"Somme DDD44',DDE44',DDT24',DDT44'",,metabolite,pertinent_par_defaut,0.1,,0.142
+DEA,"2,6-Diethylaniline",579-66-8,metabolite,pertinent_par_defaut,0.1,,0.142
+DEHAME,Desmediphame,13684-56-5,sub_active,,0.1,,0.142
+DFB,Diflubenzuron,35367-38-5,sub_active,,0.1,,0.142
+DFF,Diflufénicanil,83164-33-4,sub_active,,0.1,,600
+DIAZ,Diazinon,333-41-5,sub_active,,0.1,,0.6
+DICHLB,Dichlobénil,1194-65-6,sub_active,,0.1,,30
+DICOUM,Difenacoum,56073-07-05,sub_active,,0.1,,0.142
+DICRO,Dicrotophos,141-66-2,sub_active,,0.1,,0.142
+DIFENOC,Difénoconazole,119446-68-3,sub_active,,0.1,,0.142
+DIFXUR,Difenoxuron,14214-32-5,sub_active,,0.1,,0.142
+DILONE,Difethialone,104653-34-1,sub_active,,0.1,,0.142
+DIM1ESA,CGA 369873,,metabolite,non_pertinent,,0.9,
+DIM2ESA,CGA 354742,,metabolite,non_pertinent,,0.9,
+DIMEFUR,Diméfuron,34205-21-5,sub_active,,0.1,,210
+DIMEP,Dimépipérate,61432-55-1,sub_active,,0.1,,0.142
+DIMET,Diméthylvinphos,2274-67-1,sub_active,,0.1,,0.142
+DIMETAC,Dimétachlore,50563-36-5,sub_active,,0.1,,300
+DIMOX,Dimoxystrobine,149961-52-4,sub_active,,0.1,,0.142
+DIMTH,Diméthoate,60-51-5,sub_active,,0.1,,0.142
+DINICO,Diniconazole,83657-24-3,sub_active,,0.1,,0.142
+DIOXA,Dioxacarbe,6988-21-2,sub_active,,0.1,,0.142
+DIPHAM,Diphenylamine,122-39-4,sub_active,,0.1,,0.142
+DIPHNM,Diphenamide,957-51-7,sub_active,,0.1,,0.142
+DIQDBMD,Diquat dibromide,85-00-7,sub_active,,0.1,,6
+DIQUAT,Diquat,2764-72-9,sub_active,,0.1,,0.142
+DITALM,Ditalimfos,5131-24-8,sub_active,,0.1,,0.142
+DITHIAN,Dithianon,3347-22-6,sub_active,,0.1,,30
+DITHIO1,Somme métabolites Dithiocarbamates,,metabolite,pertinent_par_defaut,0.1,,0.142
+DIU,Diuron,330-54-1,sub_active,,0.1,,21
+DLL,Diallate,2303-16-4,sub_active,,0.1,,0.142
+DMSA,"N,N-diméthyl-N'-phénylsulfamide",4710-17-2,metabolite,pertinent_par_defaut,0.1,,0.142
+DMST,"N,N-Dimet-tolylsulphamid",66840-71-9,metabolite,pertinent_par_defaut,0.1,,0.142
+DMT,Déméton,8065-48-3,sub_active,,0.1,,0.142
+DMTE,Deméton S méthyl sulfoné,17040-19-6,metabolite,pertinent_par_defaut,0.1,,0.142
+DMTH,Diméthénamide,87674-68-8,sub_active,,0.1,,60
+DMTHESA,Diméthénamide ESA,205939-58-8,metabolite,non_pertinent,,0.9,
+DMTHOXA,Diméthénamide OXA,380412-59-9,metabolite,non_pertinent,,0.9,
+DMTHP,Dimethenamide-p,163515-14-8,sub_active,,0.1,,60
+DMTHY,Dimethametryn,22936-75-0,sub_active,,0.1,,0.142
+DMTM,Diméthomorphe,110488-70-5,sub_active,,0.1,,150
+DMTRY,Desmétryne,1014-69-3,sub_active,,0.1,,0.142
+DMTS,Déméton-S,126-75-0,sub_active,,0.1,,0.142
+DMTSM,Demeton S méthyl,919-86-8,sub_active,,0.1,,0.142
+DMTT,Dazomet,533-74-4,sub_active,,0.1,,0.142
+DNOC,Dinitrocrésol,534-52-1,sub_active,,0.1,,0.142
+DNOCP,Dinocap,39300-45-3,sub_active,,0.1,,0.142
+DODINE,Dodine,03/10/2439,sub_active,,0.1,,0.142
+DPLLTH,Dépallethrine,584-79-2,sub_active,,0.1,,0.142
+DSEB,Dinoseb,88-85-7,sub_active,,0.1,,3
+DSYST,Disyston,0298-04-04,sub_active,,0.1,,0.142
+DTERB,Dinoterbe,1420-07-1,sub_active,,0.1,,0.142
+DTFC,Diethofencarbe,87130-20-9,sub_active,,0.1,,950
+DTINE,Deltaméthrine,52918-63-5,sub_active,,0.1,,0.142
+EDIF,Edifenphos,17109-49-8,sub_active,,0.1,,0.142
+EFOSITE,Fosetyl-aluminium,39148-24-8,sub_active,,0.1,,9000
+EKALUX,Quinalphos,13593-03-08,sub_active,,0.1,,0.142
+EMAM,Emamectine,119791-41-2,sub_active,,0.1,,0.142
+ENDOA,Endosulfan alpha,959-98-8,metabolite,pertinent_par_defaut,0.1,,180
+ENDOB,Endosulfan béta,33213-65-9,metabolite,pertinent_par_defaut,0.1,,0.142
+ENDOS,Endosulfan sulfate,1031-07-08,metabolite,pertinent_par_defaut,0.1,,0.142
+ENDOT,Endosulfan total,115-29-7,sub_active,,0.1,,0.142
+ENDR,Endrine,72-20-8,sub_active,,0.1,,0.142
+ENDRAL,Endrine aldéhyde,7421-93-4,metabolite,pertinent_par_defaut,0.1,,0.142
+EPN,EPN,2104-64-5,sub_active,,0.1,,0.142
+EPOXCZ,Epoxyconazole,133855-98-8,sub_active,,0.1,,0.142
+EPROP,Ethoprophos,13194-48-4,sub_active,,0.1,,0.142
+EPTC,EPTC,759-94-4,sub_active,,0.1,,0.142
+ESACETC,ESA acetochlore,187022-11-3,metabolite,non_pertinent,,0.9,
+ESADIM1,CGA 369873,,metabolite,non_pertinent,,0.9,
+ESADIM2,CGA 354742,,metabolite,non_pertinent,,0.9,
+ESADMTH,Diméthénamide ESA,205939-58-8,metabolite,non_pertinent,,0.9,
+ESAFLU,Flufenacet ESA,201668-32-8,metabolite,pertinent,0.1,,1.43
+ESALCL,ESA alachlore,142363-53-9,metabolite,non_pertinent,,0.9,
+ESAMTC,ESA metolachlore,171118-09-5,metabolite,non_pertinent,,0.9,
+ESAMTZC,ESA metazachlore,172960-62-2,metabolite,non_pertinent,,0.9,
+ESFENV,Esfenvalérate,66230-04-04,sub_active,,0.1,,0.142
+ETDMR,Ethidimuron,30043-49-3,sub_active,,0.1,,0.142
+ETFS,Ethofumésate,26225-79-6,sub_active,,0.1,,667
+ETHAMH,Ethametsulfuron-methyl,97780-06-08,sub_active,,0.1,,0.142
+ETHION,Ethion,0563-12-2,sub_active,,0.1,,6
+ETHIOPH,Ethiophencarbe,29973-13-5,sub_active,,0.1,,0.142
+ETHPH,Ethephon,16672-87-0,sub_active,,0.1,,0.142
+ETNUR,Ethyleneuree,120-93-4,metabolite,pertinent_par_defaut,0.1,,0.142
+ETOF,Etofenprox,80844-07-01,sub_active,,0.1,,0.142
+ETOXAZ,Etoxazole,153233-91-1,sub_active,,0.1,,0.142
+ETRIM,Etrimfos,38260-54-7,sub_active,,0.1,,0.142
+ETSN,Ethiofencarb sulfone,53380-23-7,metabolite,pertinent_par_defaut,0.1,,0.142
+ETSY,Ethiofencarb sulfoxyde,53380-22-6,metabolite,pertinent_par_defaut,0.1,,0.142
+ETU,Ethylenethiouree,96-45-7,metabolite,pertinent_par_defaut,0.1,,0.142
+ETXSUL,Ethoxysulfuron,126801-58-9,sub_active,,0.1,,0.142
+EU,Ethyluree (pesticide),625-52-5,sub_active,,0.1,,0.142
+FAMOXAD,Famoxadone,131807-57-3,sub_active,,0.1,,0.142
+FAMP,Famphur,52-85-7,sub_active,,0.1,,0.142
+FCLAZE,Fenchlorazole ethyl,103112-35-2,sub_active,,0.1,,0.142
+FCLRD,Flurochloridone,61213-25-0,sub_active,,0.1,,89
+FCLURO,Forchlorfenuron,68157-60-8,sub_active,,0.1,,0.142
+FEINE,Fenpropathrine,39515-41-8,sub_active,,0.1,,0.142
+FENAMID,Fénamidone,161326-34-7,sub_active,,0.1,,90
+FENAZAQ,Fénazaquin,120928-09-8,sub_active,,0.1,,0.142
+FENBUCO,Fenbuconazole,114369-43-6,sub_active,,0.1,,0.142
+FENBUOX,Fenbutatin oxyde,13356-08-06,sub_active,,0.1,,0.142
+FENCL,Fenchlorphos,299-84-3,sub_active,,0.1,,0.142
+FENFU,Fenfuran,24691-80-3,sub_active,,0.1,,0.142
+FENHEXA,Fenhexamid,126833-17-8,sub_active,,0.1,,0.142
+FENIS,Fenizon,80-38-6,sub_active,,0.1,,0.142
+FENIT,Fenitrothion,122-14-5,sub_active,,0.1,,0.142
+FENOB,Fenobucarbe,3766-81-2,sub_active,,0.1,,0.142
+FENOT,Fenothiocarbe,62850-32-2,sub_active,,0.1,,0.142
+FENOXA,Fénoxaprop-éthyl,66441-23-4,sub_active,,0.1,,0.142
+FENOXP,Fenoxaprop-p-ethyl,71283-80-2,sub_active,,0.1,,0.142
+FENOXY,Fenoxycarbe,79127-80-3,sub_active,,0.1,,0.142
+FENP,Fenpyroximate,134098-61-6,sub_active,,0.1,,0.142
+FENTH,Fenthion,55-38-9,sub_active,,0.1,,0.142
+FERI,Fénarimol,60168-88-9,sub_active,,0.1,,0.142
+FIPRO,Fipronil,120068-37-3,sub_active,,0.1,,0.142
+FIPRO01,Fipronil désulfinyl,205650-65-3,metabolite,pertinent_par_defaut,0.1,,0.142
+FIPRO02,Fipronil sulfone,120068-36-2,metabolite,pertinent_par_defaut,0.1,,0.142
+FIPRO03,Fipronil sulfide,120067-83-6,metabolite,pertinent_par_defaut,0.1,,0.142
+FLAMPM,Flamprop-méthyl,52756-25-9,sub_active,,0.1,,0.142
+FLAZASU,Flazasulfuron,104040-78-0,sub_active,,0.1,,40
+FLOAMD,Flonicamide,158062-67-0,sub_active,,0.1,,0.142
+FLORAS,Florasulam,145701-23-1,sub_active,,0.1,,0.142
+FLPIDE,Fluopicolide,239110-15-7,sub_active,,0.1,,0.142
+FLUAZB,Fluazifop butyl,69806-50-4,sub_active,,0.1,,0.142
+FLUAZF,Fluazifop,69335-91-7,sub_active,,0.1,,0.142
+FLUAZN,Fluazinam,79622-59-6,sub_active,,0.1,,0.142
+FLUAZPB,Fluazifop-P-butyl,79241-46-6,sub_active,,0.1,,0.142
+FLUDIOX,Fludioxonil,131341-86-1,sub_active,,0.1,,0.142
+FLUMIOX,Flumioxazine,103361-09-7,sub_active,,0.1,,0.142
+FLUOPYR,Fluopyram,658066-35-4,sub_active,,0.1,,0.142
+FLUPYR,Flupyrsulfuron-méthyle,144740-54-5,sub_active,,0.1,,0.142
+FLUQUIN,Fluquinconazole,136426-54-5,sub_active,,0.1,,0.142
+FLURIDO,Fluridone,59756-60-4,sub_active,,0.1,,0.142
+FLURPRI,Flurprimidol,56425-91-3,sub_active,,0.1,,0.142
+FLURTAM,Flurtamone,96525-23-4,sub_active,,0.1,,0.142
+FLUTHI,Flufenacet,142459-58-3,sub_active,,0.1,,15
+FLUTO,Flutolanil,66332-96-5,sub_active,,0.1,,200
+FLUXA,Fluxapyroxad,907204-31-3,sub_active,,0.1,,44
+FLUXR,Flufénoxuron,101463-69-8,sub_active,,0.1,,0.142
+FMTH,Fluométuron,2164-17-2,sub_active,,0.1,,0.142
+FMTHN,Formothion,2540-82-1,sub_active,,0.1,,0.142
+FNAP,Fénoxaprop,95617-09-07,sub_active,,0.1,,0.142
+FNFS,Phénamiphos,22224-92-6,sub_active,,0.1,,0.142
+FNP,Mécoprop,93-65-2,sub_active,,0.1,,10
+FNUR,Fénuron,101-42-8,sub_active,,0.1,,0.142
+FOLPEL,Folpel,0133-07-03,sub_active,,0.1,,300
+FOMESAF,Fomesafen,72178-02-0,sub_active,,0.1,,7.5
+FONO,Fonofos,944-22-9,sub_active,,0.1,,0.142
+FORASUL,Foramsulfuron,173159-57-4,sub_active,,0.1,,0.142
+FORME,Formétanate,22259-30-9,sub_active,,0.1,,0.142
+FOSETYL,Fosetyl,15845-66-6,sub_active,,0.1,,0.142
+FOSTHIA,Fosthiazate,98886-44-3,sub_active,,0.1,,0.142
+FPDF,Flupyradifurone,951659-40-8,sub_active,,0.1,,0.142
+FPPMP,Fenpropimorphe,67564-91-4,sub_active,,0.1,,9
+FPRO,Fenpropidin,67306-00-7,sub_active,,0.1,,51
+FPYR,Fluroxypir,69377-81-7,sub_active,,0.1,,2400
+FPYRM,Fluroxypir-meptyl,81406-37-3,sub_active,,0.1,,2400
+FRAZ,Furilazole,121776-33-8,sub_active,,0.1,,0.142
+FSLZ,Flusilazol,85509-19-9,sub_active,,0.1,,3
+FTFL,Flutriafol,76674-21-0,sub_active,,0.1,,0.142
+FURALAX,Furalaxyl,57646-30-7,sub_active,,0.1,,0.142
+FURATHI,Furathiocarbe,65907-30-4,sub_active,,0.1,,0.142
+FVAL,Fenvalérate,51630-58-1,sub_active,,0.1,,0.142
+FXAS,Fluoxastrobine,361377-29-9,sub_active,,0.1,,0.142
+GAINE,Gamma Cyhalothrine,76703-62-3,sub_active,,0.1,,0.142
+GFST,Glufosinate,51276-47-2,sub_active,,0.1,,11
+GFSTNH3,Glufosinate-ammonium,77182-82-2,sub_active,,0.1,,13
+GPST,Glyphosate,1071-83-6,sub_active,,0.1,,1100
+HALM,Halauxifen-methyl,943831-98-9,sub_active,,0.1,,0.142
+HALOX,Haloxyfop,69806-34-4,sub_active,,0.1,,0.142
+HALOXYR,Haloxyfop-méthyl (R),72619-32-0,sub_active,,0.1,,0.142
+HASULM,Halosulfuron-methyl,100784-20-1,sub_active,,0.1,,0.142
+HCET,Hexachloroéthane (pesticide),67-72-1,sub_active,,0.1,,0.142
+HCHA,HCH alpha,319-84-6,sub_active,,0.1,,0.142
+HCHB,HCH béta,319-85-7,sub_active,,0.1,,0.017
+HCHD,HCH delta,319-86-8,sub_active,,0.1,,0.142
+HCHE,HCH epsilon,07/10/6108,sub_active,,0.1,,0.142
+HCHG,HCH gamma (lindane),58-89-9,sub_active,,0.1,,2
+HCHTOT4,HCH alpha+beta+delta+gamma,,sub_active,,0.1,,0.142
+HEOD,Dieldrine,60-57-1,sub_active,,0.03,,0.03
+HEP,Heptachlore,76-44-8,sub_active,,0.03,,0.03
+HEPE,Heptachlore époxyde,,metabolite,pertinent_par_defaut,0.1,,0.142
+HEPEC,Heptachlore époxyde cis,1024-57-3,metabolite,pertinent_par_defaut,0.1,,0.03
+HEPET,Heptachlore époxyde trans,28044-83-9,metabolite,pertinent_par_defaut,0.1,,0.142
+HEPTENO,Hepténophos,23560-59-0,sub_active,,0.1,,0.142
+HMTRIM,heptamethyltrisiloxane modifié,27306-78-1,sub_active,,0.1,,0.142
+HTZ,Hexythiazox,78587-05-0,sub_active,,0.1,,0.142
+HXCZ,Hexaconazole,79983-71-4,sub_active,,0.1,,15
+HXFLUMU,Hexaflumuron,86479-06-03,sub_active,,0.1,,0.142
+HXPEE,Haloxyfop éthoxyéthyl,87237-48-7,sub_active,,0.1,,0.142
+HXZN,Hexazinone,51235-04-02,sub_active,,0.1,,99
+HYDMAL,Hydrazide maleïque,123-33-1,sub_active,,0.1,,0.142
+HYMEX,Hymexazol,10004-44-1,sub_active,,0.1,,0.142
+IALDR,Isodrine,465-73-6,sub_active,,0.1,,0.142
+IBP,Iprobenfos (IBP),26087-47-8,sub_active,,0.1,,0.142
+IMAMOX,Imazamox,114311-32-9,sub_active,,0.1,,9000
+IMAT,Imazaméthabenz,100728-84-5,sub_active,,0.1,,180
+IMATMET,Imazaméthabenz-méthyl,81405-85-8,sub_active,,0.1,,0.142
+IMAZ,Imazalile,35554-44-0,sub_active,,0.1,,75
+IMAZAPY,Imazapyr,81334-34-1,sub_active,,0.1,,0.142
+IMAZAQU,Imazaquine,81335-37-7,sub_active,,0.1,,0.142
+IMBCAZ,Imibenconazole,86598-92-7,sub_active,,0.1,,0.142
+IMETS,Metsulfuron méthyl,74223-64-6,sub_active,,0.1,,660
+IMIDA,Imidaclopride,138261-41-3,sub_active,,0.1,,180
+INDOXAC,Indoxacarbe,173584-44-6,sub_active,,0.1,,0.142
+IODOFEN,Iodofenphos,18181-70-9,sub_active,,0.1,,0.142
+IODOSU,Iodosulfuron-methyl-sodium,144550-36-7,sub_active,,0.1,,0.142
+IOXY,Ioxynil,1689-83-4,sub_active,,0.1,,15
+IOXYM,Ioxynil-méthyl,3336-40-1,sub_active,,0.1,,0.142
+IOXYOCT,Ioxynil octanoate,3861-47-0,sub_active,,0.1,,0.142
+IPCONA,Ipconazole,125225-28-7,sub_active,,0.1,,0.142
+IPD,Iprodione,36734-19-7,sub_active,,0.1,,0.6
+IPPMU,Desméthylisoproturon,34123-57-4,metabolite,pertinent_par_defaut,0.1,,0.142
+IPPU,1-(4-isopropylphenyl)-urée,56046-17-4,metabolite,pertinent_par_defaut,0.1,,0.142
+IPROVAL,Iprovalicarb,140923-17-7,sub_active,,0.1,,0.142
+ISAZO,Isazophos,42509-80-8,sub_active,,0.1,,0.142
+ISCBMD,Isocarbamide,30979-48-7,sub_active,,0.1,,0.142
+ISCBPS,Isocarbophos,24353-61-5,sub_active,,0.1,,0.142
+ISMTZN,Isomethiozin,57052-04-07,sub_active,,0.1,,0.142
+ISNRRN,Isonoruron,28805-78-9,sub_active,,0.1,,0.142
+ISOF,Isofetamid,875915-78-9,sub_active,,0.1,,0.142
+ISOPC,Isoprocarb,2631-40-5,sub_active,,0.1,,0.142
+ISOXADI,Isoxadifen-éthyle,163520-33-0,sub_active,,0.1,,0.142
+ISOXAFL,Isoxaflutole,141112-29-0,sub_active,,0.1,,60
+ISOXAT,Isoxathion,18854-01-08,sub_active,,0.1,,0.142
+ISP,Isoproturon,34123-59-6,sub_active,,0.1,,9
+ISPTLN,Isoprothiolane,50512-35-1,sub_active,,0.1,,0.142
+ISPV,Isofenvos,25311-71-1,sub_active,,0.1,,0.142
+IXB,Isoxaben,82558-50-7,sub_active,,0.1,,0.142
+KARBUT,Karbutilate,4849-32-5,sub_active,,0.1,,0.142
+KEP5BH,Chlordecone 5b Hydro,53308-47-7,metabolite,pertinent_par_defaut,0.1,,0.142
+KEPONE,Chlordécone,143-50-0,sub_active,,0.1,,0.3
+KRESOXI,Kresoxim-méthyle,143390-89-0,sub_active,,0.1,,0.142
+LCLESA,ESA alachlore,142363-53-9,metabolite,non_pertinent,,0.9,
+LFLAM,Flamprop-isopropyl,52756-22-6,sub_active,,0.1,,0.142
+LNCE,Lenacile,2164-08-1,sub_active,,0.1,,26
+LNR,Linuron,330-55-2,sub_active,,0.1,,9
+LUFENUR,Lufénuron,103055-07-8,sub_active,,0.1,,0.142
+MALAOX,Malaoxon,1634-78-2,metabolite,pertinent_par_defaut,0.1,,0.142
+MALTH,Malathion,121-75-5,sub_active,,0.1,,90
+MANC,Mancozèbe,07/01/8018,sub_active,,0.1,,111
+MANDIP,Mandipropamide,374726-62-2,sub_active,,0.1,,0.142
+MANEB,Manèbe,12427-38-2,sub_active,,0.1,,0.142
+MBT,Monobutylétain cation (pesticide),78763-54-9,sub_active,,0.1,,0.142
+MCP244,"MCPP-2,4,4-trimethylpentyl ester",217487-13-3,sub_active,,0.1,,0.142
+MCP2BE,MCPP-2-butoxyethyl ester,23359-62-8,sub_active,,0.1,,0.142
+MCP2EE,MCPP- 2-ethylhexyl ester,71526-69-7,sub_active,,0.1,,0.142
+MCP2OE,MCPP-2 otyl ester,28473-03-02,sub_active,,0.1,,0.142
+MCPA,"2,4-MCPA",94-74-6,sub_active,,0.1,,2
+MCPA1B,MCPA-1-butyl ester,1713-12-8,sub_active,,0.1,,0.142
+MCPA2E,MCPA-ethyl ester,2698-38-6,sub_active,,0.1,,0.142
+MCPA2EH,MCPA-2-ethylhexyl,29450-45-1,sub_active,,0.1,,0.142
+MCPABE,"2,4-D-butotyl",1929-73-3,sub_active,,0.1,,0.142
+MCPABU,MCPA-butotyl,19480-43-4,sub_active,,0.1,,0.142
+MCPAEE,"2,4-D 2-Ethylhexyl",1928-43-4,sub_active,,0.1,,0.142
+MCPAME,MCPA-methyl ester,2436-73-9,sub_active,,0.1,,0.142
+MCPB,"2,4-MCPB",94-81-5,sub_active,,0.1,,0.142
+MCPME,MCPP-methyl ester,2786-19-8,sub_active,,0.1,,0.142
+MCPNIB,Mecoprop-n/iso-butyl ester (mélange),,sub_active,,0.1,,0.142
+MCPO,Mecoprop-1-octyl ester,161922-37-8,sub_active,,0.1,,0.142
+MCPP,Fénoprop,93-72-1,sub_active,,0.1,,9
+MCPPP,Mécoprop-p,16484-77-8,sub_active,,0.1,,0.142
+MDB,Mandestrobine,173662-97-0,sub_active,,0.1,,0.142
+MDNOCP,Meptyldinocap,131-72-6,sub_active,,0.1,,0.142
+MECARB,Mecarbam,2595-54-2,sub_active,,0.1,,0.142
+MEFENA,Mefenacet,73250-68-7,sub_active,,0.1,,0.142
+MEFENPD,Mefenpyr diethyl,135590-91-9,sub_active,,0.1,,0.142
+MEFLUID,Méfluidide,53780-34-0,sub_active,,0.1,,0.142
+MEPHOS,Mephosfolan,0950-10-7,sub_active,,0.1,,0.142
+MEPIQU1,Mepiquat chlorure (utiliser MEPIQUA),24307-26-4,sub_active,,0.1,,0.142
+MEPIQUA,Mepiquat,15302-91-7,sub_active,,0.1,,600
+MEPRONI,Mépronil,55814-41-0,sub_active,,0.1,,0.142
+MERPHO,Merphos,150-50-5,sub_active,,0.1,,0.142
+MESOSUL,Mésosulfuron-méthyl,208465-21-8,sub_active,,0.1,,3000
+MESOTRI,Mésotrione,104206-82-8,sub_active,,0.1,,22
+MESUO,Methiocarb sulfone,2179-25-1,metabolite,pertinent_par_defaut,0.1,,0.142
+MESUY,Methiocarb sulfoxyde,2635-10-1,metabolite,pertinent_par_defaut,0.1,,0.142
+METACET,Métaldéhyde,108-62-3,sub_active,,0.1,,60
+METAL,Métalaxyle,57837-19-1,sub_active,,0.1,,240
+METALM,Méfénoxam,70630-17-0,sub_active,,0.1,,240
+METCONA,Metconazol,125116-23-6,sub_active,,0.1,,0.142
+METHACR,Méthacrifos,62610-77-9,sub_active,,0.1,,0.142
+METIL,Dimétilan,644-64-4,sub_active,,0.1,,0.142
+METOSUL,Métosulam,139528-85-1,sub_active,,0.1,,0.142
+METRAF,Metrafenone,220899-03-6,sub_active,,0.1,,0.142
+METZCL,Métazachlore,67129-08-02,sub_active,,0.1,,240
+MEXAC,Mexacarbate,315-18-4,sub_active,,0.1,,0.142
+MFTC,Méfentrifluconazole,1417782-03-6,sub_active,,0.1,,0.142
+MILB,Milbemectin,51596-10-2,sub_active,,0.1,,0.142
+MIR,Mirex,2385-85-5,sub_active,,0.1,,0.142
+MITC,Méthyl isothiocyanate,556-61-6,sub_active,,0.1,,0.142
+MLNR,Monolinuron,1746-81-2,sub_active,,0.1,,9
+MMTA,"2-amino-4-methoxy-6-methyl-1,3,5-triazine",1668-54-8,metabolite,pertinent_par_defaut,0.1,,0.142
+MNR,Monuron,150-68-5,sub_active,,0.1,,0.142
+MOL,Molinate,2212-67-1,sub_active,,0.1,,0.142
+MPNI,Mépanipyrim,110235-47-7,sub_active,,0.1,,0.142
+MTBR,Métobromuron,3060-89-7,sub_active,,0.1,,24
+MTBZ,Métribuzine,21087-64-9,sub_active,,0.1,,40
+MTBZTZ,Métabenzthiazuron,18691-97-9,sub_active,,0.1,,0.142
+MTC,Métolachlore,51218-45-2,sub_active,,0.1,,10
+MTC3577,Métolachlore métabolite CGA 357704,1217465-10-5,metabolite,pertinent_par_defaut,0.1,,1.43
+MTC3682,Métolachlore métabolite CGA 368208,1173021-76-5,metabolite,pertinent_par_defaut,0.1,,1.43
+MTCESA,ESA metolachlore,171118-09-5,metabolite,non_pertinent,,0.9,
+MTCNOA,Metolachlor NOA 413173,1418095-19-8,metabolite,non_pertinent,,0.9,
+MTCOXA,OXA metolachlore,152019-73-3,metabolite,non_pertinent,,0.9,
+MTFEN,Methoxyfenoside,161050-58-4,sub_active,,0.1,,0.142
+MTHC,Méthiocarb,2032-65-7,sub_active,,0.1,,0.142
+MTHDP,Méthamidophos,10265-92-6,sub_active,,0.1,,0.142
+MTHION,Méthidathion,950-37-8,sub_active,,0.1,,3
+MTMI,Métamitrone,41394-05-02,sub_active,,0.1,,67
+MTMY,Méthomyl,16752-77-5,sub_active,,0.1,,0.142
+MTOLC,Metolcarb,1129-41-5,sub_active,,0.1,,0.142
+MTX,Méthoxychlore,72-43-5,sub_active,,0.1,,0.142
+MTZ,Métoxuron,19937-59-8,sub_active,,0.1,,0.142
+MTZCESA,ESA metazachlore,172960-62-2,metabolite,non_pertinent,,0.9,
+MTZCOXA,OXA metazachlore,1231244-60-2,metabolite,non_pertinent,,0.9,
+MVPH,Mévinphos,7786-34-7,sub_active,,0.1,,0.142
+MYCLOSS,Myclobutanil,88671-89-0,sub_active,,0.1,,0.142
+NALED,Naled,300-76-5,sub_active,,0.1,,0.142
+NAPR,Napropamide,15299-99-7,sub_active,,0.1,,266
+NBR,Néburon,555-37-3,sub_active,,0.1,,0.142
+NDMS,"N,N-Dimethylsulfamide",3984-14-3,metabolite,pertinent,0.1,,1.43
+NFZ,Norflurazon,27314-13-2,sub_active,,0.1,,60
+NHFOSAM,Fosamine ammonium,25954-13-6,sub_active,,0.1,,0.142
+NICOSUL,Nicosulfuron,111991-09-4,sub_active,,0.1,,2780
+NITROF,Nitrofène,1836-75-5,sub_active,,0.1,,0.142
+NOAMTC,Metolachlor NOA 413173,1418095-19-8,metabolite,non_pertinent,,0.9,
+NORFLDM,Desmethylnorflurazon,23576-24-1,metabolite,pertinent_par_defaut,0.1,,45
+NPA,Naptalame,132-66-1,sub_active,,0.1,,0.142
+NUARIMO,Nuarimol,63284-71-9,sub_active,,0.1,,0.142
+OCHA,Oxychlordane,27304-13-8,metabolite,pertinent_par_defaut,0.1,,0.142
+ODX,Oxadixyl,77732-09-03,sub_active,,0.1,,30
+OFURACE,Ofurace,58810-48-3,sub_active,,0.1,,0.142
+OOA,Ométhoate,1113-02-06,sub_active,,0.1,,0.142
+ORZ,Oryzalin,19044-88-3,sub_active,,0.1,,0.142
+OTP,Oxathiapiprolin,1003318-67-9,sub_active,,0.1,,0.142
+OXACETC,OXA acetochlore,194992-44-4,metabolite,non_pertinent,,0.9,
+OXADIM,Diméthachlore OXA,1086384-49-7,metabolite,pertinent_par_defaut,0.1,,4.29
+OXADMTH,Diméthénamide OXA,380412-59-9,metabolite,non_pertinent,,0.9,
+OXAFLU,Flufénacet OXA,201668-31-7,metabolite,pertinent_par_defaut,0.1,,0.142
+OXALCL,OXA alachlore,171262-17-2,metabolite,pertinent,0.1,,50
+OXAMTC,OXA metolachlore,152019-73-3,metabolite,non_pertinent,,0.9,
+OXAMTZC,OXA metazachlore,1231244-60-2,metabolite,non_pertinent,,0.9,
+OXDG,Oxadiargyl,39807-15-3,sub_active,,0.1,,0.142
+OXDM,Oxydéméton méthyl,0301-12-2,sub_active,,0.1,,1
+OXDZ,Oxadiazon,19666-30-9,sub_active,,0.1,,10.8
+OXSULFH,Oxasulfuron,144651-06-9,sub_active,,0.1,,0.142
+OXYFLUO,Oxyfluorfene,42874-03-03,sub_active,,0.1,,0.142
+OXYM,Oxamyl,23135-22-0,sub_active,,0.1,,0.142
+PACLOBU,Paclobutrazole,76738-62-0,sub_active,,0.1,,0.142
+PARAOX,Paraoxon,311-45-5,metabolite,pertinent_par_defaut,0.1,,0.142
+PARATH,Parathions (éthyl+méthyl),,sub_active,,0.1,,0.142
+PARM,Paraoxon méthyl,950-35-6,metabolite,pertinent_par_defaut,0.1,,0.142
+PARTH,Parathion éthyl,56-38-2,sub_active,,0.1,,0.142
+PARTHM,Parathion méthyl,298-00-0,sub_active,,0.1,,9
+PCH,Propamocarbe hydrochloride,25606-41-1,sub_active,,0.1,,0.142
+PCLR,Prochloraze,67747-09-05,sub_active,,0.1,,22
+PDM,Pendiméthaline,40487-42-1,sub_active,,0.1,,277
+PECNZ,Penconazole,66246-88-6,sub_active,,0.1,,0.142
+PENCYCU,Pencycuron,66063-05-06,sub_active,,0.1,,444
+PENOXU,Penoxsulam,219714-96-2,sub_active,,0.1,,0.142
+PETHO,Pethoxamide,106700-29-2,sub_active,,0.1,,0.142
+PHDC,Prohexadione-calcium,127277-53-6,sub_active,,0.1,,0.142
+PHENM,Phenmédiphame,13684-63-4,sub_active,,0.1,,0.142
+PHENTHO,Phentoate,07/03/2597,sub_active,,0.1,,0.142
+PHM,Phoxime,14816-18-3,sub_active,,0.1,,0.142
+PHNTN,Phenothrine,26002-80-2,sub_active,,0.1,,0.142
+PHOSL,Phosalone,2310-17-0,sub_active,,0.1,,0.142
+PHOSMET,Phosmet,0732-11-6,sub_active,,0.1,,0.142
+PHRT,Phorate,0298-02-02,sub_active,,0.1,,0.142
+PHRTS,Phorate Sulfone,2588-04-07,metabolite,pertinent_par_defaut,0.1,,0.142
+PHTHA,Phthalimide,85-41-6,metabolite,pertinent_par_defaut,0.1,,0.142
+PICLO,Piclorame,01/02/1918,sub_active,,0.1,,900
+PICONA,Picolinafen,137641-05-5,sub_active,,0.1,,0.142
+PICOX,Picoxystrobine,117428-22-5,sub_active,,0.1,,0.142
+PIFODM,Pirimicarb formamido desméthyl,27218-04-08,metabolite,pertinent_par_defaut,0.1,,0.142
+PINOX,Pinoxaden,243973-20-8,sub_active,,0.1,,0.142
+PIPERO,Piperophos,24151-93-7,sub_active,,0.1,,0.142
+PIRIDM,Desmethyl-pirimicarb,30614-22-3,metabolite,pertinent_par_defaut,0.1,,0.142
+PMC,Pyrimicarbe,23103-98-2,sub_active,,0.1,,0.142
+PMPA,Cyprodinil,121552-61-2,sub_active,,0.1,,90
+PMPT,Pyrimiphos éthyl,23505-41-1,sub_active,,0.1,,0.142
+PNCB,Quintozène,82-68-8,sub_active,,0.1,,0.142
+PPBTX,Piperonil butoxide,51-03-6,sub_active,,0.1,,600
+PPCBS,Propoxycarbazone-sodium,181274-15-7,sub_active,,0.1,,0.142
+PPCHL,Propachlore,1918-16-7,sub_active,,0.1,,0.142
+PPCHL_E,Propachlore ESA,123732-85-4,metabolite,pertinent_par_defaut,0.1,,0.142
+PPCHL_O,Propachlore OXA,70628-36-3,metabolite,pertinent_par_defaut,0.1,,0.142
+PPCNZ,Propiconazole,60207-90-1,sub_active,,0.1,,120
+PPHM,Prophame,122-42-9,sub_active,,0.1,,0.142
+PPIT,Propargite,2312-35-8,sub_active,,0.1,,0.142
+PPMD,Phosphamidon,13171-21-6,sub_active,,0.1,,0.142
+PPTP,Propétamphos,31218-83-4,sub_active,,0.1,,0.142
+PPX,Propoxur,114-26-1,sub_active,,0.1,,60
+PRETILA,Pretilachlore,51218-49-6,sub_active,,0.1,,0.142
+PRIM,Primisulfuron méthyl,86209-51-0,sub_active,,0.1,,0.142
+PRMTN,Pyriméthanil,53112-28-0,sub_active,,0.1,,0.142
+PROCYM,Procymidone,32809-16-8,sub_active,,0.1,,0.9
+PRODES,Prothioconazole-Desthio,120983-64-4,metabolite,pertinent_par_defaut,0.1,,0.142
+PROFENO,Profénofos,41198-08-07,sub_active,,0.1,,0.142
+PROFOX,Profoxydim,139001-49-3,sub_active,,0.1,,0.142
+PROM,Prométhrine,7287-19-6,sub_active,,0.1,,12
+PROME,Promécarbe,2631-37-0,sub_active,,0.1,,0.142
+PROMN,Prométon,1610-18-0,sub_active,,0.1,,0.142
+PROP,Propazine,139-40-2,sub_active,,0.1,,60
+PROPAMO,Propamocarbe,24579-73-5,sub_active,,0.1,,223
+PROPAQU,Propaquizafop,111479-05-1,sub_active,,0.1,,0.142
+PROQUI,Proquinazid,189278-12-4,sub_active,,0.1,,0.142
+PROSULF,Prosulfuron,94125-34-5,sub_active,,0.1,,60
+PROTHIO,Prothioconazole,178928-70-6,sub_active,,0.1,,0.142
+PRP2H,Propazine 2-hydroxy,7374-53-0,metabolite,pertinent_par_defaut,0.1,,0.142
+PRPA,Propaphos,7292-16-2,sub_active,,0.1,,0.142
+PRPZ,Propyzamide,23950-58-5,sub_active,,0.1,,110
+PRQT,Paraquat,4685-14-7,sub_active,,0.1,,15
+PRQTDC,Paraquat dichloride,1910-42-5,sub_active,,0.1,,0.142
+PRT,Perméthrine,52645-53-1,sub_active,,0.1,,0.142
+PRTC,Perméthrine-cis,61949-76-6,sub_active,,0.1,,0.142
+PRTF,Prothiofos,34643-46-4,sub_active,,0.1,,0.142
+PRTT,Perméthrine-trans,61949-77-7,sub_active,,0.1,,0.142
+PRXP,Proximphan,2828-42-4,sub_active,,0.1,,0.142
+PSFC,Prosulfocarbe,52888-80-9,sub_active,,0.1,,11
+PTPD,Penthiopyrad,183675-82-3,sub_active,,0.1,,0.142
+PTU,Propylene thiouree,2122-19-2,metabolite,pertinent_par_defaut,0.1,,0.142
+PYBUT,Pyributicarb,88678-67-5,sub_active,,0.1,,0.142
+PYCL,Pyraclofos,77458-01-06,sub_active,,0.1,,0.142
+PYDAP,Pyridaphenthion,119-12-0,sub_active,,0.1,,0.142
+PYFE,Pyraflufen éthyl,129630-19-9,sub_active,,0.1,,0.142
+PYMET,Pymétrozine,123312-89-0,sub_active,,0.1,,0.142
+PYRAC,Pyraclostrobine,175013-18-0,sub_active,,0.1,,0.142
+PYRACA,Pyracarbolid,24691-76-7,sub_active,,0.1,,0.142
+PYRAZET,Pyrazosulfuron éthyl,93697-74-6,sub_active,,0.1,,0.142
+PYRAZXF,Pyrazoxyfen,71561-11-0,sub_active,,0.1,,0.142
+PYRD,Pyridate,55512-33-9,sub_active,,0.1,,108
+PYRETHR,Pyréthrine,8003-34-7,sub_active,,0.1,,0.142
+PYRF,Pyriofenone,688046-61-9,sub_active,,0.1,,0.142
+PYRIDAB,Pyridabène,96489-71-3,sub_active,,0.1,,0.142
+PYRMM,Pyrimiphos méthyl,29232-93-7,sub_active,,0.1,,0.142
+PYROQU,Pyroquilon,57369-32-1,sub_active,,0.1,,0.142
+PYROX,Pyroxsulame,422556-08-9,sub_active,,0.1,,0.142
+PYRPF,Pyriproxyfen,95737-68-1,sub_active,,0.1,,0.142
+PYRX,Pyrifénox,88283-41-4,sub_active,,0.1,,0.142
+PZP,Pyrazophos,13457-18-6,sub_active,,0.1,,0.142
+QUINMR,Quimerac,90717-03-06,sub_active,,0.1,,240
+QUINO,Quinoclamine,2797-51-5,sub_active,,0.1,,0.142
+QUINOXY,Quinoxyfen,124495-18-7,sub_active,,0.1,,0.142
+QUIZO,Quizalofop,76578-12-6,sub_active,,0.1,,0.142
+QUIZOET,Quizalofop éthyle,76578-14-8,sub_active,,0.1,,0.142
+QUIZPE,Quizalofop-p-éthyl,100646-51-3,sub_active,,0.1,,0.142
+R471811,Chlorothalonil R471811,,metabolite,non_pertinent,,0.9,
+RESM,Resmethrine,10453-86-8,sub_active,,0.1,,0.142
+ROTENON,Roténone,83-79-4,sub_active,,0.1,,0.142
+RSFU,Rimsulfuron,122931-48-0,sub_active,,0.1,,0.142
+SBAZ2H,Sebuthylazine 2-hydroxy,33124-61-7,metabolite,pertinent_par_defaut,0.1,,0.142
+SCT,Sulcotrione,99105-77-8,sub_active,,0.1,,0.9
+SDDTDE,"Somme  DDT, DDD, DDE",,sub_active,,0.1,,0.142
+SEBUT,Sébuthylazine,7286-69-3,sub_active,,0.1,,0.142
+SEBUT2H,Sebuthylazine déséthyl,37019-18-4,metabolite,pertinent_par_defaut,0.1,,0.142
+SECB,Secbuméton,26259-45-0,sub_active,,0.1,,0.142
+SEDAX,Sedaxane,874967-67-6,sub_active,,0.1,,0.142
+SETHOX,Sethoxydim,74051-80-2,sub_active,,0.1,,0.142
+SFOMTH,Sulfomethuron-methyl,74222-97-2,sub_active,,0.1,,0.142
+SHYD,Simazine hydroxy,2599-11-3,metabolite,pertinent_par_defaut,0.1,,2
+SIDURON,Siduron,1982-49-6,sub_active,,0.1,,0.142
+SILTF,Silthiofam,175217-20-6,sub_active,,0.1,,0.142
+SITN,Simétryne,1014-70-6,sub_active,,0.1,,0.142
+SMETOLA,S-Métolachlore,87392-12-9,sub_active,,0.1,,10
+SMZ,Simazine,122-34-9,sub_active,,0.1,,2
+SPIDIC,Spirodiclofen,148477-71-8,sub_active,,0.1,,0.142
+SPIMES,Spiromesifen,283594-90-1,sub_active,,0.1,,0.142
+SPINE,Spinetoram,935545-74-7,sub_active,,0.1,,0.142
+SPINO,Spinosad,168316-95-8,sub_active,,0.1,,0.142
+SPINOA,Spinosyne A,131929-60-7,sub_active,,0.1,,0.142
+SPINOD,Spinosyne D,131929-63-0,sub_active,,0.1,,0.142
+SPIROX,Spiroxamine,118134-30-8,sub_active,,0.1,,0.142
+SPITET,Spirotetramat,203313-25-1,sub_active,,0.1,,0.142
+SULFO,Sulfoxaflor,946578-00-3,sub_active,,0.1,,0.142
+SULFOSA,Sulfosate,81591-81-3,sub_active,,0.1,,0.142
+SULFRN,Sulfosulfuron,141776-32-1,sub_active,,0.1,,0.142
+SULPRO,Sulprofos,35400-43-2,sub_active,,0.1,,0.142
+SYSTOX,Déméton-O,0298-03-03,sub_active,,0.1,,0.142
+TAM,Tébutam,35256-85-0,sub_active,,0.1,,0.142
+TAUFLU,Fluvalinate-tau,102851-06-9,sub_active,,0.1,,0.142
+TBCZ,Tébuconazole,107534-96-3,sub_active,,0.1,,90
+TBIL,Terbacile,5902-51-2,sub_active,,0.1,,0.142
+TBPYR,Tébufenpyrad,119168-77-3,sub_active,,0.1,,0.142
+TBTR,Thébuthiuron,34014-18-1,sub_active,,0.1,,0.142
+TBUC,Terbucarb,02/11/1918,sub_active,,0.1,,0.142
+TBZ,Terbuthylazin,5915-41-3,sub_active,,0.1,,4.9
+TBZDE,Tébufénozide,112410-23-8,sub_active,,0.1,,0.142
+TBZDES,Terbuthylazin déséthyl,30125-63-4,metabolite,pertinent_par_defaut,0.1,,12
+TBZDESH,Terbuthylazin déséthyl-2-hydroxy,66753-06-08,metabolite,pertinent_par_defaut,0.1,,0.142
+TBZH,Hydroxyterbuthylazine,66753-07-09,metabolite,pertinent_par_defaut,0.1,,12
+TBZLM6,Terbuthylazine métabolite LM6,,metabolite,pertinent_par_defaut,0.1,,0.142
+TCBAZ,Tiocarbazil,36756-79-3,sub_active,,0.1,,0.142
+TCF,Trichlorfon,52-68-6,sub_active,,0.1,,0.142
+TCLNAT,Trichloronat,327-98-0,sub_active,,0.1,,0.142
+TCM,Thiencarbazone-methyl,317815-83-1,sub_active,,0.1,,0.142
+TCNZ,Tétraconazole,112281-77-3,sub_active,,0.1,,0.142
+TCPY,Triclopyr,55335-06-03,sub_active,,0.1,,90
+TCVP,Tétrachlorvinphos,22248-79-9,sub_active,,0.1,,0.142
+TDMF,Triadiméfon,43121-43-3,sub_active,,0.1,,0.142
+TDMN,Triadimenol,55219-65-3,sub_active,,0.1,,0.142
+TEBUPI,Tebupirimfos,96182-53-5,sub_active,,0.1,,0.142
+TECNAZ,Tecnazene,117-18-0,sub_active,,0.1,,0.142
+TEDP,Sulfotepp,3689-24-5,sub_active,,0.1,,0.142
+TEFLUTH,Tefluthrine,79538-32-2,sub_active,,0.1,,0.142
+TEMBO,Tembotrione,335104-84-2,sub_active,,0.1,,0.142
+TERB,Terbuphos,13071-79-9,sub_active,,0.1,,0.142
+TERBM,Terbuméton,33693-04-08,sub_active,,0.1,,225
+TERBMDE,Terbuméton-désethyl,30125-64-5,metabolite,pertinent,0.1,,0.142
+TERBU,Terbutryne,886-50-0,sub_active,,0.1,,3
+TETRAS,Tetrasul,2227-13-6,sub_active,,0.1,,0.142
+TFBZURO,Teflubenzuron,83121-18-0,sub_active,,0.1,,0.142
+TFU,Thiazfluron,25366-23-8,sub_active,,0.1,,0.142
+TFX,Thiofanox,39196-18-4,sub_active,,0.1,,0.142
+THBZ,Thiabendazole,148-79-8,sub_active,,0.1,,73
+THIACLO,Thiaclopride,111988-49-9,sub_active,,0.1,,0.142
+THIAMET,Thiamethoxam,153719-23-4,sub_active,,0.1,,0.142
+THIDIAZ,Thidiazuron,51707-55-2,sub_active,,0.1,,0.142
+THIOBEN,Thiobencarde,28249-77-6,sub_active,,0.1,,0.142
+THIOCY2,Thiocyclam hydrogen oxalate,31895-22-4,sub_active,,0.1,,0.142
+THIODIC,Thiodicarbe,59669-26-0,sub_active,,0.1,,0.142
+THIOPE,Thiophanate ethyl,23564-06-09,sub_active,,0.1,,0.142
+THIOPM,Thiophanate méthyl,23564-05-08,sub_active,,0.1,,0.142
+THIR,Thirame,137-26-8,sub_active,,0.1,,30
+THISUME,Thifensulfuron méthyl,79277-27-3,sub_active,,0.1,,22
+THPL,Tétrahydrophthalimide,85-40-5,metabolite,pertinent_par_defaut,0.1,,0.142
+TITCNZ,Triticonazole,131983-72-7,sub_active,,0.1,,0.142
+TLFND,Tolylfluanide,731-27-1,sub_active,,0.1,,0.142
+TLINE,Tralométhrine,66841-25-6,sub_active,,0.1,,0.142
+TLL,Triallate,2303-17-5,sub_active,,0.1,,0.142
+TMETH,Tétraméthrine,7696-12-0,sub_active,,0.1,,0.142
+TMT,Thiométon,640-15-3,sub_active,,0.1,,0.142
+TNC,Trans-nonachlore,39765-80-5,sub_active,,0.1,,0.142
+TOLM,Tolclofos-methyl,57018-04-09,sub_active,,0.1,,0.142
+TOXAPHE,Toxaphène,8001-35-2,sub_active,,0.1,,0.142
+TRAZ2H,Trietazine 2-hydroxy,13532-25-7,metabolite,pertinent_par_defaut,0.1,,0.142
+TRAZDE,Trietazine desethyl,38902-68-0,metabolite,pertinent_par_defaut,0.1,,0.142
+TRBNURO,Tribenuron-méthyle,101200-48-0,sub_active,,0.1,,30
+TRCYCLA,Tricyclazole,41814-78-2,sub_active,,0.1,,0.142
+TRFLUM,Triflumuron,64628-44-0,sub_active,,0.1,,0.142
+TRIADEM,Tridemorphe,81412-43-3,sub_active,,0.1,,0.142
+TRIASUL,Triasulfuron,82097-50-5,sub_active,,0.1,,0.142
+TRIAZ,Triazoxide,72459-58-6,sub_active,,0.1,,0.142
+TRIF,Trifluraline,1582-09-08,sub_active,,0.1,,22
+TRIFLX,Trifloxystrobine,141517-21-7,sub_active,,0.1,,0.142
+TRIFORI,Triforine,26644-46-2,sub_active,,0.1,,0.142
+TRIMC,Trimethacarbe,2686-99-9,sub_active,,0.1,,0.142
+TRINEXA,Trinéxapac-éthyl,95266-40-3,sub_active,,0.1,,0.142
+TRITO,Tritosulfuron,142469-14-5,sub_active,,0.1,,0.142
+TRSULFM,Triflusulfuron-methyl,126535-15-7,sub_active,,0.1,,0.142
+TRZAMAT,Triazamate,112143-82-5,sub_active,,0.1,,0.142
+TRZPH,Triazophos,24017-47-8,sub_active,,0.1,,0.142
+TSON,Thiofanox sulfone,39184-59-3,metabolite,pertinent_par_defaut,0.1,,0.142
+TSXY,Thiofanox sulfoxyde,39184-27-5,metabolite,pertinent_par_defaut,0.1,,0.142
+TTAZINE,Trietazine,1912-26-1,sub_active,,0.1,,0.142
+TTDIFON,Tetradifon,116-29-0,sub_active,,0.1,,0.142
+UNCAZ,Uniconazole,83657-22-1,sub_active,,0.1,,0.142
+VALIF,Valifenalate,283159-90-0,sub_active,,0.1,,0.142
+VCLZ,Vinchlozoline,50471-44-8,sub_active,,0.1,,30
+VMDT,Vamidothion,2275-23-2,sub_active,,0.1,,0.142
+ZCYINE,Zetacypermethrine,97955-44-7,sub_active,,0.1,,0.142
+ZIRA,Zirame,137-30-4,sub_active,,0.1,,0.142
+ZOXAMID,Zoxamide,156052-68-5,sub_active,,0.1,,0.142
