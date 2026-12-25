@@ -5,8 +5,10 @@ import click
 import ibis
 
 from pesticides_eau.constants import (
+    DEFAULT_COMMUNES_GEOJSON,
     DEFAULT_OUTPUT,
     DIR2RAW,
+    DIR2RESULTS,
     FIRST_PUBLISHED_YEAR,
     LOG_LEVEL,
     MAX_YEAR,
@@ -46,8 +48,8 @@ def cli() -> None:
 def pesticides_captage(
     start_year: int, end_year: int, months: tuple[str, ...], raw_dir: Path, offline: bool, output: Path
 ) -> None:
-    """Pesticides mesurés aux captages (eaux brutes), par commune du captage et par année."""
-    from pesticides_eau.captage import build_pesticides_captage_commune, find_par_file
+    """Pesticides mesurés aux captages (eaux brutes), par commune, année et substance."""
+    from pesticides_eau.captage import build_pesticides_captage_substance, find_par_file
     from pesticides_eau.download import REF_PERIOD, download_period, list_resources
 
     if months:
@@ -77,11 +79,51 @@ def pesticides_captage(
 
     con = ibis.duckdb.connect()
     par_path = find_par_file(raw_dir / f"eaurob-{REF_PERIOD}")
-    table = build_pesticides_captage_commune(con, data_dirs, par_path, start_year, end_year)
+    table = build_pesticides_captage_substance(con, data_dirs, par_path, start_year, end_year)
     output.parent.mkdir(parents=True, exist_ok=True)
     table.to_parquet(output)
     n = con.read_parquet(output).count().execute()
-    click.secho(f"{n} lignes (commune x année) écrites dans {output}", fg="green")
+    click.secho(f"{n} lignes (commune x année x substance) écrites dans {output}", fg="green")
+
+
+@cli.command("carte-substance")
+@click.argument("substance")
+@click.option("--annee", type=click.IntRange(MIN_YEAR, MAX_YEAR), required=True)
+@click.option(
+    "--input",
+    "input_path",
+    type=click.Path(path_type=Path),
+    default=DEFAULT_OUTPUT,
+    show_default=True,
+    help="Table parquet produite par pesticides-captage.",
+)
+@click.option(
+    "--communes",
+    type=click.Path(path_type=Path),
+    default=DEFAULT_COMMUNES_GEOJSON,
+    show_default=True,
+    help="Contours GeoJSON des communes, téléchargés si absents.",
+)
+@click.option("--output", type=click.Path(path_type=Path), help="Défaut : data/results/carte_SUBSTANCE_ANNEE.html.")
+def carte_substance(
+    substance: str,
+    annee: int,
+    input_path: Path,
+    communes: Path,
+    output: Path | None,
+) -> None:
+    """Carte HTML des communes où SUBSTANCE (code SISE) est quantifiée une année."""
+    from pesticides_eau.map import write_substance_map
+
+    code = substance.strip().upper()
+    output = output or DIR2RESULTS / f"carte_{code}_{annee}.html"
+    try:
+        missing = write_substance_map(input_path, communes, code, annee, output)
+    except (FileNotFoundError, ValueError) as error:
+        raise click.ClickException(str(error)) from error
+    if missing:
+        click.secho(f"{missing} communes détectées hors métropole + Corse ne sont pas représentées.", fg="yellow")
+    click.secho(f"Carte écrite dans {output}", fg="green")
 
 
 if __name__ == "__main__":
