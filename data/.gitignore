@@ -6,5 +6,4 @@
 !pesticides_captage_substance.parquet
 !results/
 results/*
-!results/*.html
 !results/*.png

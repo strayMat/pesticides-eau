@@ -104,7 +104,7 @@ def pesticides_captage(
     show_default=True,
     help="Contours GeoJSON des communes, téléchargés si absents.",
 )
-@click.option("--output", type=click.Path(path_type=Path), help="Défaut : data/results/carte_SUBSTANCE_ANNEE.html.")
+@click.option("--output", type=click.Path(path_type=Path), help="Défaut : data/results/carte_SUBSTANCE_ANNEE.png.")
 def carte_substance(
     substance: str,
     annee: int,
@@ -112,18 +112,18 @@ def carte_substance(
     communes: Path,
     output: Path | None,
 ) -> None:
-    """Carte HTML des communes où SUBSTANCE (code SISE) est quantifiée une année."""
+    """Carte PNG des communes où SUBSTANCE (code SISE) est quantifiée une année."""
     from pesticides_eau.map import write_substance_map
 
     code = substance.strip().upper()
-    output = output or DIR2RESULTS / f"carte_{code}_{annee}.html"
+    output = output or DIR2RESULTS / f"carte_{code}_{annee}.png"
     try:
         missing = write_substance_map(input_path, communes, code, annee, output)
     except (FileNotFoundError, ValueError) as error:
         raise click.ClickException(str(error)) from error
     if missing:
         click.secho(f"{missing} communes détectées hors métropole + Corse ne sont pas représentées.", fg="yellow")
-    click.secho(f"Carte écrite dans {output}", fg="green")
+    click.secho(f"Carte PNG écrite dans {output}", fg="green")
 
 
 if __name__ == "__main__":

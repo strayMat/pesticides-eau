@@ -24,7 +24,8 @@
 import ibis
 from ibis import _
 
-from pesticides_eau.constants import DEFAULT_OUTPUT, DIR2DATA
+from pesticides_eau.constants import DEFAULT_COMMUNES_GEOJSON, DEFAULT_OUTPUT, DIR2DATA, DIR2RESULTS
+from pesticides_eau.map import write_substance_map
 
 ANNEE = 2022
 con = ibis.duckdb.connect()
@@ -44,6 +45,7 @@ ordre = [ibis.desc("n_communes"), ibis.desc("n_prelevements_quantifies"), ibis.a
 classement = stats.order_by(ordre)
 top_substances = classement.limit(50).execute()
 top_substances.to_csv(DIR2DATA / f"top_substances_{ANNEE}.csv", index=False)
+top_10 = top_substances.head(10).copy()
 
 print(
     f"Substance la plus détectée : {top_substances.iloc[0].libminparametre} "
@@ -62,13 +64,19 @@ for categorie in ["sub_active", "metabolite"]:
     print(top_categorie.to_string(index=False))
 
 # %% [markdown]
-# ## Carte d'une substance
+# ## Cartes PNG des 10 substances les plus détectées
 #
-# Remplacer `CODE_SISE` par l'identifiant choisi dans les classements :
-#
-# ```bash
-# uv run pesticides-eau carte-substance CODE_SISE --annee 2022
-# ```
-#
-# La carte HTML est écrite dans `data/results/carte_CODE_SISE_2022.html`. Les options `--input`,
-# `--communes` et `--output` permettent de changer les chemins par défaut.
+# La première substance (ADET) et les neuf suivantes sont cartographiées avec le même classement.
+# Les contours communaux sont téléchargés dans `data/raw` s'ils sont absents.
+
+# %%
+for substance in top_10.itertuples():
+    output = DIR2RESULTS / f"carte_{substance.cdparametresiseeaux}_{ANNEE}.png"
+    missing = write_substance_map(
+        DEFAULT_OUTPUT,
+        DEFAULT_COMMUNES_GEOJSON,
+        substance.cdparametresiseeaux,
+        ANNEE,
+        output,
+    )
+    print(f"{output.name} : {missing} communes quantifiées hors métropole + Corse")

@@ -1,4 +1,4 @@
-"""Cartes Plotly des quantifications d'une substance par commune."""
+"""Cartes Matplotlib des quantifications d'une substance par commune."""
 
 import json
 import math
@@ -8,8 +8,14 @@ from collections.abc import Callable
 from pathlib import Path
 
 import ibis
-import plotly.graph_objects as go
 from ibis import _
+from matplotlib.backends.backend_agg import FigureCanvasAgg
+from matplotlib.cm import ScalarMappable
+from matplotlib.collections import PatchCollection
+from matplotlib.colors import LinearSegmentedColormap, Normalize
+from matplotlib.figure import Figure
+from matplotlib.patches import PathPatch
+from matplotlib.path import Path as MplPath
 
 from pesticides_eau.constants import COMMUNES_GEOJSON_URL
 
@@ -113,7 +119,25 @@ def _color_mapping(values: list[float]) -> tuple[Callable[[float], float], Color
     return transform, colorscale, tickvals, ticktext, log_range > 0
 
 
-def build_substance_figure(table_path: Path, communes_path: Path, substance: str, annee: int) -> tuple[go.Figure, int]:
+def _geometry_path(geometry: dict) -> MplPath:
+    polygons = [geometry["coordinates"]] if geometry["type"] == "Polygon" else geometry["coordinates"]
+    paths = []
+    for polygon in polygons:
+        for ring in polygon:
+            points = [(float(point[0]), float(point[1])) for point in ring]
+            if len(points) < 3:
+                continue
+            if points[0] != points[-1]:
+                points.append(points[0])
+            codes = [MplPath.MOVETO] + [MplPath.LINETO] * (len(points) - 2) + [MplPath.CLOSEPOLY]
+            paths.append(MplPath(points, codes))
+    if not paths:
+        msg = "Géométrie communale vide."
+        raise ValueError(msg)
+    return MplPath.make_compound_path(*paths)
+
+
+def build_substance_figure(table_path: Path, communes_path: Path, substance: str, annee: int) -> tuple[Figure, int]:
     """Construit la carte et retourne aussi le nombre de communes détectées hors métropole."""
     if not table_path.exists():
         msg = f"Table absente : {table_path}. Exécutez d'abord `pesticides-eau pesticides-captage`."
@@ -138,74 +162,62 @@ def build_substance_figure(table_path: Path, communes_path: Path, substance: str
     features = geojson["features"]
     feature_codes = {feature["properties"]["code"] for feature in features}
     missing = sorted(set(detected.index) - feature_codes)
-    z = []
-    hover_text = []
+    values = []
     for feature in features:
-        properties = feature["properties"]
-        commune = properties["code"]
-        label = f"<b>{properties['nom']} ({commune})</b>"
+        commune = feature["properties"]["code"]
         if commune in detected.index:
-            row = detected.loc[commune]
-            z.append(float(row.conc_max))
-            hover_text.append(
-                f"{label}<br>Concentration max : {row.conc_max:.3g} µg/L"
-                f"<br>Prélèvements quantifiés : {row.n_prelevements_quantifies} / {row.n_prelevements}"
-                f"<br>Dépassements du seuil de qualité DME : {row.n_depassements}"
-            )
+            values.append(float(detected.loc[commune].conc_max))
         elif commune in analyzed.index:
-            row = analyzed.loc[commune]
-            z.append(-1.0)
-            hover_text.append(
-                f"{label}<br>0 quantifié — analysé mais non quantifié en {annee}"
-                f"<br>Prélèvements analysés : {row.n_prelevements}"
-            )
+            values.append(-1.0)
         else:
-            z.append(0.0)
-            hover_text.append(f"{label}<br>NA — aucune analyse de {code} en {annee}")
+            values.append(0.0)
 
-    transform, colorscale, tickvals, ticktext, log_scale = _color_mapping(z)
-    z = [transform(value) for value in z]
+    transform, colorscale, tickvals, ticktext, log_scale = _color_mapping(values)
+    colormap = LinearSegmentedColormap.from_list(
+        "pesticides_eau",
+        [(float(position), str(color)) for position, color in colorscale],
+    )
+    norm = Normalize(vmin=0.0, vmax=2.0)
+    colors = [colormap(norm(transform(value))) for value in values]
+    patches = [PathPatch(_geometry_path(feature["geometry"])) for feature in features]
+    collection = PatchCollection(
+        patches,
+        match_original=False,
+        facecolors=colors,
+        edgecolors="#ffffff",
+        linewidths=0.2,
+    )
+
+    figure = Figure(figsize=(12, 9), dpi=100, facecolor="white")
+    FigureCanvasAgg(figure)
+    ax = figure.add_subplot(111)
+    ax.add_collection(collection)
+    ax.set_xlim(-6, 10)
+    ax.set_ylim(41, 52)
+    ax.set_aspect("equal", adjustable="box")
+    ax.axis("off")
+
     name = detected.libminparametre.dropna().iloc[0]
-    figure = go.Figure(
-        go.Choropleth(
-            geojson=geojson,
-            locations=[feature["properties"]["code"] for feature in features],
-            featureidkey="properties.code",
-            z=z,
-            zmin=0,
-            zmax=2,
-            text=hover_text,
-            hoverinfo="text",
-            colorscale=colorscale,
-            marker={"line": {"color": "#ffffff", "width": 0.2}},
-            colorbar={
-                "title": "Conc. max (µg/L)<br>échelle log" if log_scale else "Conc. max (µg/L)",
-                "tickvals": tickvals,
-                "ticktext": ticktext,
-            },
-        )
-    )
-    figure.update_geos(
-        visible=False,
-        scope="europe",
-        projection_type="equirectangular",
-        lonaxis_range=[-6, 10],
-        lataxis_range=[41, 52],
-    )
     subtitle = f"{len(detected) - len(missing)} communes représentées"
     if missing:
-        subtitle += f" sur {len(detected)} quantifiées ({len(missing)} hors métropole + Corse)"
-    subtitle += ", couleur = concentration maximale annuelle"
+        subtitle += f"\nsur {len(detected)} quantifiées ({len(missing)} hors métropole + Corse)"
+    subtitle += "\nCouleur = concentration maximale annuelle"
     if log_scale:
         subtitle += " (échelle log)"
-    subtitle += "<br>NA = jamais analysé ; 0 quantifié = analysé sans quantification"
-    figure.update_layout(
-        title={"text": f"{name} ({code}) — quantifications en {annee}<br><sup>{subtitle}</sup>"},
-        width=1200,
-        height=900,
-        margin={"l": 20, "r": 20, "t": 100, "b": 20},
-        paper_bgcolor="white",
+    subtitle += "\nNA = jamais analysé ; 0 quantifié = analysé sans quantification"
+    figure.suptitle(f"{name} ({code}) — quantifications en {annee}", fontsize=16, y=0.97)
+    figure.text(0.5, 0.90, subtitle, ha="center", va="top", fontsize=11, linespacing=1.4)
+
+    colorbar = figure.colorbar(
+        ScalarMappable(norm=norm, cmap=colormap),
+        ax=ax,
+        fraction=0.035,
+        pad=0.02,
     )
+    colorbar.set_ticks(tickvals)
+    colorbar.set_ticklabels(ticktext)
+    colorbar.set_label("Conc. max (µg/L)\néchelle log" if log_scale else "Conc. max (µg/L)")
+    figure.subplots_adjust(left=0.02, right=0.88, top=0.76, bottom=0.04)
     return figure, len(missing)
 
 
@@ -216,10 +228,11 @@ def write_substance_map(
     annee: int,
     output: Path,
 ) -> int:
-    """Écrit une carte HTML autonome et retourne le nombre de communes non représentées."""
+    """Écrit une carte PNG et retourne le nombre de communes non représentées."""
+    if output.suffix.lower() != ".png":
+        msg = "Le format de sortie doit être PNG, avec une extension .png."
+        raise ValueError(msg)
     figure, missing = build_substance_figure(table_path, communes_path, substance, annee)
     output.parent.mkdir(parents=True, exist_ok=True)
-    html = figure.to_html(include_plotlyjs=True, full_html=True)
-    cleaned = "\n".join(line.rstrip() for line in html.splitlines())
-    output.write_text(f"{cleaned}\n", encoding="utf-8")
+    figure.savefig(output, format="png", dpi=200, facecolor="white")
     return missing
