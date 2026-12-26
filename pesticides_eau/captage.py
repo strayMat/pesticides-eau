@@ -153,6 +153,34 @@ def read_pesticides_ref(con: ibis.BaseBackend, par_path: Path) -> ir.Table:
     conservée par code SISE. Cette table sert ensuite de filtre par jointure interne dans le pipeline :
     les nitrates et toutes les autres substances hors référence ne sont pas propagés.
 
+    Exemple daté — familles incluses dans ``PAR_20260812.csv`` :
+
+    Les 13 familles entièrement incluses, soit 477 paramètres, sont :
+
+    - ``AM`` — PESTICIDES AMIDES, ACETAMIDES, … (56) ;
+    - ``AR`` — PESTICIDES ARYLOXYACIDES (25) ;
+    - ``CR`` — PESTICIDES CARBAMATES (75) ;
+    - ``LC`` — MÉTABOLITES DONT LA PERTINENCE N'A PAS ÉTÉ CARACTÉRISÉE (140) ;
+    - ``LN`` — MÉTABOLITES NON PERTINENTS (14) ;
+    - ``LP`` — MÉTABOLITES PERTINENTS (22) ;
+    - ``NA`` — PESTICIDES NITROPHENOLS ET ALCOOLS (16) ;
+    - ``PS`` — PESTICIDES SULFONYLUREES (26) ;
+    - ``PT`` — PESTICIDES PYRETHRINOIDES (27) ;
+    - ``ST`` — PESTICIDES STROBILURINES (8) ;
+    - ``TC`` — PESTICIDES TRICETONES (3) ;
+    - ``TZ`` — PESTICIDES TRIAZOLES (33) ;
+    - ``US`` — PESTICIDES UREES SUBSTITUEES (32).
+
+    Quatre familles sont partiellement incluses après exclusion de codes agrégés :
+
+    - ``OC`` — PESTICIDES ORGANOCHLORES (38/40) ;
+    - ``OP`` — PESTICIDES ORGANOPHOSPHORES (105/106) ;
+    - ``PD`` — PESTICIDES DIVERS (271/273) ;
+    - ``TR`` — PESTICIDES TRIAZINES (27/31).
+
+    Cette liste illustre un référentiel daté, pas une liste figée. Pour auditer une autre version,
+    utiliser ``pesticides-eau familles-pesticides --par <fichier>``.
+
     La jointure avec la référence DME est une jointure gauche afin de conserver les codes PAR absents
     de DME. Les catégories et seuils DME non nuls ont priorité. À défaut, ``LP``, ``LN`` et ``LC``
     déterminent la pertinence du métabolite ; les autres codes retenus sont des substances actives.
