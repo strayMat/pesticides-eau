@@ -1,19 +1,21 @@
-"""Schéma de la table Parquet produite par ``pesticides-eau pesticides-captage``.
+"""Schémas des tables Parquet produites par ``pesticides-captage`` et ``cartes-familles``.
 
 URL des données
 ---------------
 Le jeu source est « Résultats du contrôle sanitaire de l'eau du robinet », publié sur data.gouv.fr :
 https://www.data.gouv.fr/datasets/resultats-du-controle-sanitaire-de-leau-du-robinet
 
-La table 2022 versionnée utilisée par les notebooks est disponible à l'adresse :
+Les tables 2022 versionnées sont disponibles aux adresses :
 https://github.com/strayMat/pesticides-eau/blob/main/data/pesticides_captage_substance.parquet
+https://github.com/strayMat/pesticides-eau/blob/main/data/pesticides_prelevements_familles_2022.parquet
 
-Fichier produit et grain
-------------------------
-Le chemin par défaut est ``data/pesticides_captage_substance.parquet``. Une ligne représente une
-**commune du captage x année x substance analysée**, y compris lorsque la substance n'y a jamais été
-quantifiée. Les trois premières colonnes forment la clé logique de la table ; il ne s'agit pas d'une
-contrainte d'unicité imposée par Parquet.
+Premier fichier : agrégation par substance
+------------------------------------------
+Le chemin par défaut est ``data/pesticides_captage_substance.parquet``, produit par
+``pesticides-eau pesticides-captage``. Une ligne représente une **commune du captage x année x
+substance analysée**, y compris lorsque la substance n'y a jamais été quantifiée. Les trois colonnes
+``inseecommune``, ``annee`` et ``cdparametresiseeaux`` forment la clé logique de la table ; il ne
+s'agit pas d'une contrainte d'unicité imposée par Parquet.
 
 Les concentrations et les seuils sont exprimés en **µg/L**. Les comptes de prélèvements sont des
 nombres distincts de ``referenceprel``. Les seuils DME sont utilisés comme indicateurs sur les eaux
@@ -109,9 +111,67 @@ Schéma des colonnes
      - ``list[string]``
      - Liste triée et dédupliquée des codes BSS/BRGM non nuls des captages où la substance a été analysée.
 
-Limites du schéma
------------------
-La table est agrégée **par substance** : elle ne contient pas les sommes réglementaires de 0,5 µg/L
-pour l'eau distribuée ou de 5 µg/L pour les eaux brutes, qui nécessitent une agrégation par prélèvement.
-Elle ne contient pas non plus les coordonnées des captages, qui ne sont pas diffusées en open data.
+Second fichier : sommes par prélèvement et famille
+--------------------------------------------------
+Le chemin 2022 est ``data/pesticides_prelevements_familles_2022.parquet``, produit par
+``pesticides-eau cartes-familles``. Une ligne représente un **prélèvement x famille PAR présente** ;
+une ligne supplémentaire ``TOTAL`` est produite pour chaque prélèvement ayant au moins un résultat
+pour une substance incluse. Un prélèvement sans aucune substance incluse est donc absent du fichier.
+La clé logique est ``(referenceprel, code_famille)``.
+
+Avant les sommes, les résultats répétés d'une même substance dans un prélèvement sont dédupliqués par
+leur maximum. Les valeurs ``<`` sont mises à zéro et les ng/L convertis en µg/L en divisant par 1000.
+Les substances sont ensuite additionnées **dans chaque prélèvement**, séparément pour chaque famille
+et pour ``TOTAL``. Ce total inclut toutes les substances retenues par le filtre PAR du pipeline, y
+compris les métabolites non pertinents ``LN``. Les cartes prennent ensuite le maximum annuel de ces
+sommes dans chaque commune : elles ne somment pas les maxima annuels déjà calculés par substance.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 15 60
+
+   * - Colonne
+     - Type
+     - Description
+   * - ``referenceprel``
+     - ``string``
+     - Identifiant SISE-Eaux du prélèvement. **Clé logique**, avec ``code_famille``.
+   * - ``inseecommune``
+     - ``string``
+     - Code INSEE sur cinq caractères de la commune du point de surveillance du captage.
+   * - ``annee``
+     - ``int32``
+     - Année extraite de ``dateprel`` ; le fichier versionné ne contient que 2022.
+   * - ``code_famille``
+     - ``string``
+     - Code de la famille PAR ou ``TOTAL`` pour tous les pesticides inclus. **Clé logique.**
+   * - ``famille``
+     - ``string``
+     - Libellé PAR de la famille, ou « Tous les pesticides inclus » pour ``TOTAL``.
+   * - ``valeur``
+     - ``float64``
+     - Somme en µg/L des substances incluses dans le prélèvement pour cette famille, ou pour toutes
+       les familles lorsque ``code_famille = "TOTAL"``. Les non-quantifications valent zéro.
+   * - ``n_substances_analysees``
+     - ``int64``
+     - Nombre de substances incluses distinctes ayant un résultat dans ce prélèvement pour la ligne.
+       Ce n'est pas le nombre de tous les paramètres analysés, tous pesticides et autres substances
+       confondus.
+   * - ``n_substances_quantifiees``
+     - ``int64``
+     - Nombre de ces substances dont la valeur convertie est strictement positive.
+   * - ``total_brut_pestot``
+     - ``float64``
+     - Maximum du paramètre agrégé brut ``PESTOT`` dans le prélèvement, en µg/L. Renseigné uniquement
+       sur les lignes ``TOTAL`` si ce paramètre existe ; nul sur les lignes de famille et en son
+       absence. Conservé pour audit, il n'alimente pas les cartes car sa couverture et ses valeurs
+       peuvent diverger du total recalculé.
+
+Limites des schémas
+-------------------
+La première table est agrégée **par substance** et ne contient pas les sommes de 0,5 µg/L pour l'eau
+distribuée ou de 5 µg/L pour les eaux brutes. Le second fichier calcule des sommes par prélèvement,
+mais ce sont des indicateurs d'exposition sur les eaux brutes aux captages, pas un bilan réglementaire
+de conformité de l'eau distribuée. Aucun des deux fichiers ne contient les coordonnées des captages,
+qui ne sont pas diffusées en open data.
 """
