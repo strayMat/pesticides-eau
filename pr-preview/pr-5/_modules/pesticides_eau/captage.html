@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+
+
+<html lang="fr" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>pesticides_eau.captage &#8212; Pesticides dans l’eau</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=86b08db5" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../_static/documentation_options.js?v=5cd26065"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/translations.js?v=e6b791cb"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/pesticides_eau/captage';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Recherche" href="../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="fr"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Passer au contenu principal</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Haut de page</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Alerte de version"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Navigation dans le site" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Pesticides dans l’eau</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../cli.html">
+    Interface en ligne de commande
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../data_schema.html">
+    Schéma des données produites
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../api.html">
+    Référence de l’API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../gallery.html">
+    Galerie de cartes
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Recherche" aria-label="Recherche" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Recherche</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Thème">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Thème" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Clair"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Sombre"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="Paramètres système"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>Paramètres système</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Clair</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Sombre</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/strayMat/pesticides-eau" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Recherche" aria-label="Recherche" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Recherche</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../cli.html">
+    Interface en ligne de commande
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../data_schema.html">
+    Schéma des données produites
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../api.html">
+    Référence de l’API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../gallery.html">
+    Galerie de cartes
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Thème">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Thème" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Clair"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Sombre"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="Paramètres système"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>Paramètres système</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Clair</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Sombre</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/strayMat/pesticides-eau" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Fil d'Ariane" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="Accueil">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../index.html" class="nav-link">Code du module</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">pesticides_eau.captage</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Code source de pesticides_eau.captage</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Construit la table des pesticides mesurés aux captages, par commune, année et substance.</span>
+
+<span class="sd">Source et périmètre</span>
+<span class="sd">-------------------</span>
+<span class="sd">Le pipeline lit le jeu SISE-Eaux « Résultats du contrôle sanitaire de l'eau du robinet » :</span>
+<span class="sd">https://www.data.gouv.fr/datasets/resultats-du-controle-sanitaire-de-leau-du-robinet</span>
+
+<span class="sd">Seuls les fichiers ``CAP_PLV_*.txt`` (prélèvements aux captages, eaux brutes) et ``CAP_RES_*.txt``</span>
+<span class="sd">(résultats associés) sont lus. Les fichiers des autres installations, notamment ``UDI_*``, ``TTP_*``</span>
+<span class="sd">et ``DIS_*``, sont ignorés. La commune retenue est ``inseecommune`` du prélèvement, c'est-à-dire la</span>
+<span class="sd">commune du point de surveillance du captage, et non la liste des communes desservies.</span>
+
+<span class="sd">Sélection des pesticides</span>
+<span class="sd">------------------------</span>
+<span class="sd">Les pesticides sont séparés des autres substances par **deux filtres complémentaires** :</span>
+
+<span class="sd">1. ``read_pesticides_ref`` ne conserve dans le référentiel PAR que les paramètres dont</span>
+<span class="sd">   ``libfamilleparam`` commence par ``PESTICIDES`` **ou** dont ``cdfamilleparam`` vaut ``LP``, ``LN``</span>
+<span class="sd">   ou ``LC``. Le premier critère capture les familles de pesticides ; le second capture les</span>
+<span class="sd">   métabolites pertinents (``LP``), non pertinents (``LN``) et pertinents par défaut (``LC``), même</span>
+<span class="sd">   lorsque leur libellé de famille ne commence pas par ``PESTICIDES``. Les codes d'agrégats listés</span>
+<span class="sd">   dans ``CODES_AGREGATS`` (totaux pesticides et regroupements de substances) sont exclus.</span>
+<span class="sd">2. ``build_pesticides_captage_substance`` effectue une **jointure interne** entre les résultats et</span>
+<span class="sd">   cette référence filtrée. Un code absent de la référence — nitrate, paramètre microbiologique,</span>
+<span class="sd">   total exclu ou autre substance — est donc supprimé du résultat final. Les lignes PAR sont aussi</span>
+<span class="sd">   dédupliquées par code SISE avant cette jointure.</span>
+
+<span class="sd">Catégorie et seuils DME</span>
+<span class="sd">-----------------------</span>
+<span class="sd">La référence ``references_dme_v2_14112025.csv`` est jointe par code SISE. Ses catégories et ses seuils</span>
+<span class="sd">ont priorité. Pour un code absent de cette référence, le repli PAR classe les familles ``LP``, ``LN``</span>
+<span class="sd">et ``LC`` comme métabolites respectivement pertinents, non pertinents et pertinents par défaut ; les</span>
+<span class="sd">autres paramètres retenus sont des substances actives. Les seuils de repli sont 0,1 µg/L pour la</span>
+<span class="sd">limite de qualité, 0,9 µg/L pour l'indicateur d'un métabolite non pertinent et 0,1/0,7 µg/L pour la</span>
+<span class="sd">valeur sanitaire des substances pertinentes sans valeur DME spécifique.</span>
+
+<span class="sd">Les changements de pertinence datés de R471811 et des métabolites ESA/NOA/OXA du métolachlore sont</span>
+<span class="sd">appliqués selon l'année. La méthodologie source est « Dans mon eau », version 2 du 14 novembre 2025,</span>
+<span class="sd">pages 8 à 18 :</span>
+<span class="sd">https://dansmoneau.fr/wp-content/uploads/sites/37/2025/11/methodologie-dme_v2_14112025.pdf</span>
+
+<span class="sd">Transformations et agrégation</span>
+<span class="sd">-----------------------------</span>
+<span class="sd">Les valeurs ``rsana`` sont converties en nombres, mises à zéro lorsque ``rssigne = "&lt;"`` et converties</span>
+<span class="sd">de ng/L en µg/L. Les prélèvements republiés sont dédupliqués par ``referenceprel`` ; lorsque le même</span>
+<span class="sd">paramètre apparaît plusieurs fois dans un prélèvement, sa valeur maximale est conservée. La table</span>
+<span class="sd">finale est agrégée par commune du captage x année x substance et conserve les substances analysées</span>
+<span class="sd">même sans quantification.</span>
+
+<span class="sd">Le grain, l'URL des données et la description de chaque colonne sont centralisés dans</span>
+<span class="sd">:mod:`pesticides_eau.data_schema`. Les seuils DME y sont utilisés comme indicateurs sur les eaux</span>
+<span class="sd">brutes, pas comme un bilan de conformité de l'eau distribuée. Les sommes réglementaires par</span>
+<span class="sd">prélèvement ne sont pas calculées dans cette table agrégée par substance.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">ibis</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ibis.expr.types</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ir</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ibis</span><span class="w"> </span><span class="kn">import</span> <span class="n">_</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pesticides_eau.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">CODES_AGREGATS</span> <span class="k">as</span> <span class="n">CODES_AGREGATS</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pesticides_eau.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">FAMILLES_METABOLITES</span><span class="p">,</span>
+    <span class="n">pesticide_family_predicates</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pesticides_eau.constants</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">DME_REFERENCE</span><span class="p">,</span>
+    <span class="n">INCERTITUDE_MESURE</span><span class="p">,</span>
+    <span class="n">SEUIL_BRUTE_SUBSTANCE</span><span class="p">,</span>
+    <span class="n">SEUIL_EDCH_SUBSTANCE</span><span class="p">,</span>
+    <span class="n">SEUIL_METABOLITE_NON_PERTINENT</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="n">RECLASSEMENTS_NON_PERTINENTS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="mi">2025</span><span class="p">:</span> <span class="p">(</span><span class="s2">"471811R"</span><span class="p">,</span> <span class="s2">"R471811"</span><span class="p">),</span>
+    <span class="mi">2023</span><span class="p">:</span> <span class="p">(</span><span class="s2">"ESAMTC"</span><span class="p">,</span> <span class="s2">"MTCESA"</span><span class="p">,</span> <span class="s2">"MTCNOA"</span><span class="p">,</span> <span class="s2">"NOAMTC"</span><span class="p">),</span>
+    <span class="mi">2022</span><span class="p">:</span> <span class="p">(</span><span class="s2">"OXAMTC"</span><span class="p">,</span> <span class="s2">"MTCOXA"</span><span class="p">),</span>
+<span class="p">}</span>
+
+
+<div class="viewcode-block" id="find_cap_files">
+<a class="viewcode-back" href="../../api.html#pesticides_eau.captage.find_cap_files">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_cap_files</span><span class="p">(</span><span class="n">dirs</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Path</span><span class="p">],</span> <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Trouve uniquement les fichiers CAP d'un type donné dans les dossiers fournis.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        dirs: Dossiers d'archives extraites, parcourus récursivement.</span>
+<span class="sd">        kind: ``PLV`` pour les prélèvements ou ``RES`` pour les résultats.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Les chemins ``CAP_PLV_*.txt`` ou ``CAP_RES_*.txt``, triés par dossier puis par nom.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        FileNotFoundError: si aucun fichier ne correspond. Les fichiers UDI, TTP, DIS et les autres types</span>
+<span class="sd">            d'installation ne sont jamais retournés.</span>
+<span class="sd">    """</span>
+    <span class="n">dirs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">dirs</span><span class="p">)</span>
+    <span class="n">files</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">dirs</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="sa">f</span><span class="s2">"CAP_</span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">_*.txt"</span><span class="p">))]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">files</span><span class="p">:</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Aucun fichier CAP_</span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">_*.txt trouvé dans </span><span class="si">{</span><span class="n">dirs</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">files</span></div>
+
+
+
+<div class="viewcode-block" id="find_par_file">
+<a class="viewcode-back" href="../../api.html#pesticides_eau.captage.find_par_file">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_par_file</span><span class="p">(</span><span class="n">ref_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Retourne le référentiel PAR le plus récent selon le tri lexicographique des noms.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        ref_dir: Dossier de l'archive ``eaurob-ref-AAAAMMJJ`` extraite.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Le dernier chemin ``PAR_*.csv`` trié par nom, parcouru récursivement.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        FileNotFoundError: si le dossier ne contient aucun référentiel PAR.</span>
+<span class="sd">    """</span>
+    <span class="n">files</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">ref_dir</span><span class="p">)</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="s2">"PAR_*.csv"</span><span class="p">))</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">files</span><span class="p">:</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Aucun référentiel PAR_*.csv dans </span><span class="si">{</span><span class="n">ref_dir</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">files</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span></div>
+
+
+
+<div class="viewcode-block" id="_read">
+<a class="viewcode-back" href="../../api.html#pesticides_eau.captage._read">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_read</span><span class="p">(</span><span class="n">con</span><span class="p">:</span> <span class="n">ibis</span><span class="o">.</span><span class="n">BaseBackend</span><span class="p">,</span> <span class="n">files</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">ir</span><span class="o">.</span><span class="n">Table</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Lit des CSV SISE en varchar, avec en-tête et union par nom de colonne.</span>
+
+<span class="sd">    La lecture en varchar évite que DuckDB ne devine des types différents entre archives mensuelles ;</span>
+<span class="sd">    les conversions sont faites explicitement dans les étapes suivantes.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">con</span><span class="o">.</span><span class="n">read_csv</span><span class="p">([</span><span class="nb">str</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span><span class="p">],</span> <span class="n">all_varchar</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">union_by_name</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">header</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="_null_string">
+<a class="viewcode-back" href="../../api.html#pesticides_eau.captage._null_string">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_null_string</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">ir</span><span class="o">.</span><span class="n">StringValue</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Retourne une expression NULL typée string pour les branches Ibis."""</span>
+    <span class="k">return</span> <span class="n">ibis</span><span class="o">.</span><span class="n">null</span><span class="p">()</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s2">"string"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="_null_float">
+<a class="viewcode-back" href="../../api.html#pesticides_eau.captage._null_float">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_null_float</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">ir</span><span class="o">.</span><span class="n">FloatingValue</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Retourne une expression NULL typée float64 pour les branches Ibis."""</span>
+    <span class="k">return</span> <span class="n">ibis</span><span class="o">.</span><span class="n">null</span><span class="p">()</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s2">"float64"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="read_pesticides_ref">
+<a class="viewcode-back" href="../../api.html#pesticides_eau.captage.read_pesticides_ref">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">read_pesticides_ref</span><span class="p">(</span><span class="n">con</span><span class="p">:</span> <span class="n">ibis</span><span class="o">.</span><span class="n">BaseBackend</span><span class="p">,</span> <span class="n">par_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ir</span><span class="o">.</span><span class="n">Table</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Construit la référence des seuls pesticides, avec catégories et seuils DME ou repli PAR.</span>
+
+<span class="sd">    Le filtre PAR retient ``libfamilleparam LIKE 'PESTICIDES%'`` ou les familles de métabolites</span>
+<span class="sd">    ``LP``, ``LN`` et ``LC``. Les agrégats de ``CODES_AGREGATS`` sont exclus et une seule ligne est</span>
+<span class="sd">    conservée par code SISE. Cette table sert ensuite de filtre par jointure interne dans le pipeline :</span>
+<span class="sd">    les nitrates et toutes les autres substances hors référence ne sont pas propagés.</span>
+
+<span class="sd">    La jointure avec la référence DME est une jointure gauche afin de conserver les codes PAR absents</span>
+<span class="sd">    de DME. Les catégories et seuils DME non nuls ont priorité. À défaut, ``LP``, ``LN`` et ``LC``</span>
+<span class="sd">    déterminent la pertinence du métabolite ; les autres codes retenus sont des substances actives.</span>
+<span class="sd">    Les replis de seuils sont 0,1 µg/L pour la qualité, 0,9 µg/L pour l'indicateur des métabolites non</span>
+<span class="sd">    pertinents et 0,1/0,7 µg/L pour leur valeur sanitaire lorsqu'elle est applicable.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        con: Connexion Ibis utilisée pour lire les CSV.</span>
+<span class="sd">        par_path: Chemin du fichier ``PAR_*.csv`` le plus récent.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Une expression Ibis avec une ligne par code SISE pesticide et les colonnes ``categorie_2``,</span>
+<span class="sd">        ``categorie_3``, ``limite_qualite``, ``limite_indicative`` et ``valeur_sanitaire``.</span>
+<span class="sd">    """</span>
+    <span class="n">par</span> <span class="o">=</span> <span class="n">_read</span><span class="p">(</span><span class="n">con</span><span class="p">,</span> <span class="p">[</span><span class="n">par_path</span><span class="p">])</span>
+    <span class="n">famille_pesticides</span><span class="p">,</span> <span class="n">famille_metabolite</span><span class="p">,</span> <span class="n">aggregate</span> <span class="o">=</span> <span class="n">pesticide_family_predicates</span><span class="p">(</span><span class="n">par</span><span class="p">)</span>
+    <span class="n">par</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">par</span><span class="o">.</span><span class="n">filter</span><span class="p">((</span><span class="n">famille_pesticides</span> <span class="o">|</span> <span class="n">famille_metabolite</span><span class="p">)</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">aggregate</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">select</span><span class="p">(</span>
+            <span class="n">cdparametresiseeaux</span><span class="o">=</span><span class="n">par</span><span class="o">.</span><span class="n">cdparametresiseeaux</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span>
+            <span class="n">libminparametre</span><span class="o">=</span><span class="n">par</span><span class="o">.</span><span class="n">libminparametre</span><span class="p">,</span>
+            <span class="n">casparam</span><span class="o">=</span><span class="n">par</span><span class="o">.</span><span class="n">casparam</span><span class="o">.</span><span class="n">nullif</span><span class="p">(</span><span class="s2">""</span><span class="p">),</span>
+            <span class="n">cdfamilleparam</span><span class="o">=</span><span class="n">par</span><span class="o">.</span><span class="n">cdfamilleparam</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span>
+        <span class="p">)</span>
+        <span class="o">.</span><span class="n">distinct</span><span class="p">(</span><span class="n">on</span><span class="o">=</span><span class="s2">"cdparametresiseeaux"</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="s2">"first"</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">dme</span> <span class="o">=</span> <span class="n">_read</span><span class="p">(</span><span class="n">con</span><span class="p">,</span> <span class="p">[</span><span class="n">DME_REFERENCE</span><span class="p">])</span><span class="o">.</span><span class="n">select</span><span class="p">(</span>
+        <span class="n">code_dme</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">cdparametresiseeaux</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span>
+        <span class="n">dme_categorie_2</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">categorie_2</span><span class="o">.</span><span class="n">nullif</span><span class="p">(</span><span class="s2">""</span><span class="p">),</span>
+        <span class="n">dme_categorie_3</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">categorie_3</span><span class="o">.</span><span class="n">nullif</span><span class="p">(</span><span class="s2">""</span><span class="p">),</span>
+        <span class="n">dme_limite_qualite</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">limite_qualite</span><span class="o">.</span><span class="n">nullif</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">try_cast</span><span class="p">(</span><span class="s2">"float64"</span><span class="p">),</span>
+        <span class="n">dme_limite_indicative</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">limite_indicative</span><span class="o">.</span><span class="n">nullif</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">try_cast</span><span class="p">(</span><span class="s2">"float64"</span><span class="p">),</span>
+        <span class="n">dme_valeur_sanitaire</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur_sanitaire</span><span class="o">.</span><span class="n">nullif</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">try_cast</span><span class="p">(</span><span class="s2">"float64"</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">joined</span> <span class="o">=</span> <span class="n">par</span><span class="o">.</span><span class="n">left_join</span><span class="p">(</span><span class="n">dme</span><span class="p">,</span> <span class="n">par</span><span class="o">.</span><span class="n">cdparametresiseeaux</span> <span class="o">==</span> <span class="n">dme</span><span class="o">.</span><span class="n">code_dme</span><span class="p">)</span>
+
+    <span class="n">categorie_2</span> <span class="o">=</span> <span class="n">ibis</span><span class="o">.</span><span class="n">ifelse</span><span class="p">(</span>
+        <span class="n">joined</span><span class="o">.</span><span class="n">dme_categorie_2</span><span class="o">.</span><span class="n">notnull</span><span class="p">(),</span>
+        <span class="n">joined</span><span class="o">.</span><span class="n">dme_categorie_2</span><span class="p">,</span>
+        <span class="n">ibis</span><span class="o">.</span><span class="n">ifelse</span><span class="p">(</span><span class="n">joined</span><span class="o">.</span><span class="n">cdfamilleparam</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">FAMILLES_METABOLITES</span><span class="p">)),</span> <span class="s2">"metabolite"</span><span class="p">,</span> <span class="s2">"sub_active"</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">categorie_3_par</span> <span class="o">=</span> <span class="n">joined</span><span class="o">.</span><span class="n">cdfamilleparam</span><span class="o">.</span><span class="n">substitute</span><span class="p">(</span><span class="n">FAMILLES_METABOLITES</span><span class="p">,</span> <span class="n">else_</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">nullif</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+    <span class="n">categorie_3</span> <span class="o">=</span> <span class="n">ibis</span><span class="o">.</span><span class="n">ifelse</span><span class="p">(</span>
+        <span class="n">joined</span><span class="o">.</span><span class="n">dme_categorie_2</span> <span class="o">==</span> <span class="s2">"sub_active"</span><span class="p">,</span>
+        <span class="n">_null_string</span><span class="p">(),</span>
+        <span class="n">ibis</span><span class="o">.</span><span class="n">ifelse</span><span class="p">(</span><span class="n">joined</span><span class="o">.</span><span class="n">dme_categorie_3</span><span class="o">.</span><span class="n">notnull</span><span class="p">(),</span> <span class="n">joined</span><span class="o">.</span><span class="n">dme_categorie_3</span><span class="p">,</span> <span class="n">categorie_3_par</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">non_pertinent</span> <span class="o">=</span> <span class="n">categorie_3</span> <span class="o">==</span> <span class="s2">"non_pertinent"</span>
+    <span class="n">limite_qualite</span> <span class="o">=</span> <span class="n">ibis</span><span class="o">.</span><span class="n">ifelse</span><span class="p">(</span>
+        <span class="n">joined</span><span class="o">.</span><span class="n">dme_limite_qualite</span><span class="o">.</span><span class="n">notnull</span><span class="p">(),</span>
+        <span class="n">joined</span><span class="o">.</span><span class="n">dme_limite_qualite</span><span class="p">,</span>
+        <span class="n">ibis</span><span class="o">.</span><span class="n">ifelse</span><span class="p">(</span><span class="n">non_pertinent</span><span class="p">,</span> <span class="n">_null_float</span><span class="p">(),</span> <span class="n">SEUIL_EDCH_SUBSTANCE</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">limite_indicative</span> <span class="o">=</span> <span class="n">ibis</span><span class="o">.</span><span class="n">ifelse</span><span class="p">(</span>
+        <span class="n">joined</span><span class="o">.</span><span class="n">dme_limite_indicative</span><span class="o">.</span><span class="n">notnull</span><span class="p">(),</span>
+        <span class="n">joined</span><span class="o">.</span><span class="n">dme_limite_indicative</span><span class="p">,</span>
+        <span class="n">ibis</span><span class="o">.</span><span class="n">ifelse</span><span class="p">(</span><span class="n">non_pertinent</span><span class="p">,</span> <span class="n">SEUIL_METABOLITE_NON_PERTINENT</span><span class="p">,</span> <span class="n">_null_float</span><span class="p">()),</span>
+    <span class="p">)</span>
+    <span class="n">valeur_sanitaire</span> <span class="o">=</span> <span class="n">ibis</span><span class="o">.</span><span class="n">ifelse</span><span class="p">(</span>
+        <span class="n">joined</span><span class="o">.</span><span class="n">dme_valeur_sanitaire</span><span class="o">.</span><span class="n">notnull</span><span class="p">(),</span>
+        <span class="n">joined</span><span class="o">.</span><span class="n">dme_valeur_sanitaire</span><span class="p">,</span>
+        <span class="n">ibis</span><span class="o">.</span><span class="n">ifelse</span><span class="p">(</span><span class="n">non_pertinent</span><span class="p">,</span> <span class="n">_null_float</span><span class="p">(),</span> <span class="n">SEUIL_EDCH_SUBSTANCE</span> <span class="o">/</span> <span class="n">INCERTITUDE_MESURE</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">joined</span><span class="o">.</span><span class="n">select</span><span class="p">(</span>
+        <span class="s2">"cdparametresiseeaux"</span><span class="p">,</span>
+        <span class="s2">"libminparametre"</span><span class="p">,</span>
+        <span class="s2">"casparam"</span><span class="p">,</span>
+        <span class="n">categorie_2</span><span class="o">=</span><span class="n">categorie_2</span><span class="p">,</span>
+        <span class="n">categorie_3</span><span class="o">=</span><span class="n">categorie_3</span><span class="p">,</span>
+        <span class="n">limite_qualite</span><span class="o">=</span><span class="n">limite_qualite</span><span class="p">,</span>
+        <span class="n">limite_indicative</span><span class="o">=</span><span class="n">limite_indicative</span><span class="p">,</span>
+        <span class="n">valeur_sanitaire</span><span class="o">=</span><span class="n">valeur_sanitaire</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="_valeur_ug_l">
+<a class="viewcode-back" href="../../api.html#pesticides_eau.captage._valeur_ug_l">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_valeur_ug_l</span><span class="p">(</span><span class="n">res</span><span class="p">:</span> <span class="n">ir</span><span class="o">.</span><span class="n">Table</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ir</span><span class="o">.</span><span class="n">FloatingValue</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Convertit le résultat SISE en µg/L et transforme les non-quantifications en zéro.</span>
+
+<span class="sd">    Si ``rsana`` existe, cette colonne est utilisée et ``rssigne = "&lt;"`` force la valeur à zéro.</span>
+<span class="sd">    Sinon, ``valtraduite`` est utilisée. Les virgules décimales sont remplacées par des points et les</span>
+<span class="sd">    valeurs ``ng/L`` sont divisées par 1 000 ; les autres unités sont supposées être déjà en µg/L.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="s2">"rsana"</span> <span class="ow">in</span> <span class="n">res</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+        <span class="n">brute</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">rsana</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">"."</span><span class="p">)</span><span class="o">.</span><span class="n">try_cast</span><span class="p">(</span><span class="s2">"float64"</span><span class="p">)</span>
+        <span class="n">brute</span> <span class="o">=</span> <span class="n">ibis</span><span class="o">.</span><span class="n">ifelse</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">rssigne</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"&lt;"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">brute</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">brute</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">valtraduite</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">"."</span><span class="p">)</span><span class="o">.</span><span class="n">try_cast</span><span class="p">(</span><span class="s2">"float64"</span><span class="p">)</span>
+    <span class="n">unite</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">cdunitereferencesiseeaux</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">ibis</span><span class="o">.</span><span class="n">ifelse</span><span class="p">(</span><span class="n">unite</span> <span class="o">==</span> <span class="s2">"ng/L"</span><span class="p">,</span> <span class="n">brute</span> <span class="o">/</span> <span class="mi">1000</span><span class="p">,</span> <span class="n">brute</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="_appliquer_reclassements">
+<a class="viewcode-back" href="../../api.html#pesticides_eau.captage._appliquer_reclassements">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_appliquer_reclassements</span><span class="p">(</span><span class="n">mesures</span><span class="p">:</span> <span class="n">ir</span><span class="o">.</span><span class="n">Table</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ir</span><span class="o">.</span><span class="n">Table</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Applique les changements de pertinence DME en vigueur à l'année du prélèvement.</span>
+
+<span class="sd">    Pour chaque année de bascule de ``RECLASSEMENTS_NON_PERTINENTS``, les années antérieures sont</span>
+<span class="sd">    forcées à ``pertinent`` avec les seuils de 0,1 et 0,1/0,7 µg/L. À partir de l'année de bascule,</span>
+<span class="sd">    la catégorie et les seuils de la référence DME sont conservés.</span>
+<span class="sd">    """</span>
+    <span class="k">for</span> <span class="n">annee_bascule</span><span class="p">,</span> <span class="n">codes</span> <span class="ow">in</span> <span class="n">RECLASSEMENTS_NON_PERTINENTS</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">avant</span> <span class="o">=</span> <span class="n">mesures</span><span class="o">.</span><span class="n">cdparametresiseeaux</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">codes</span><span class="p">))</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">mesures</span><span class="o">.</span><span class="n">annee</span> <span class="o">&lt;</span> <span class="n">annee_bascule</span><span class="p">)</span>
+        <span class="n">mesures</span> <span class="o">=</span> <span class="n">mesures</span><span class="o">.</span><span class="n">mutate</span><span class="p">(</span>
+            <span class="n">categorie_3</span><span class="o">=</span><span class="n">ibis</span><span class="o">.</span><span class="n">ifelse</span><span class="p">(</span><span class="n">avant</span><span class="p">,</span> <span class="s2">"pertinent"</span><span class="p">,</span> <span class="n">mesures</span><span class="o">.</span><span class="n">categorie_3</span><span class="p">),</span>
+            <span class="n">limite_qualite</span><span class="o">=</span><span class="n">ibis</span><span class="o">.</span><span class="n">ifelse</span><span class="p">(</span><span class="n">avant</span><span class="p">,</span> <span class="n">SEUIL_EDCH_SUBSTANCE</span><span class="p">,</span> <span class="n">mesures</span><span class="o">.</span><span class="n">limite_qualite</span><span class="p">),</span>
+            <span class="n">limite_indicative</span><span class="o">=</span><span class="n">ibis</span><span class="o">.</span><span class="n">ifelse</span><span class="p">(</span><span class="n">avant</span><span class="p">,</span> <span class="n">_null_float</span><span class="p">(),</span> <span class="n">mesures</span><span class="o">.</span><span class="n">limite_indicative</span><span class="p">),</span>
+            <span class="n">valeur_sanitaire</span><span class="o">=</span><span class="n">ibis</span><span class="o">.</span><span class="n">ifelse</span><span class="p">(</span>
+                <span class="n">avant</span><span class="p">,</span>
+                <span class="n">SEUIL_EDCH_SUBSTANCE</span> <span class="o">/</span> <span class="n">INCERTITUDE_MESURE</span><span class="p">,</span>
+                <span class="n">mesures</span><span class="o">.</span><span class="n">valeur_sanitaire</span><span class="p">,</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">mesures</span></div>
+
+
+
+<div class="viewcode-block" id="build_pesticides_captage_substance">
+<a class="viewcode-back" href="../../api.html#pesticides_eau.captage.build_pesticides_captage_substance">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_pesticides_captage_substance</span><span class="p">(</span>
+    <span class="n">con</span><span class="p">:</span> <span class="n">ibis</span><span class="o">.</span><span class="n">BaseBackend</span><span class="p">,</span>
+    <span class="n">data_dirs</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Path</span><span class="p">],</span>
+    <span class="n">par_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+    <span class="n">start_year</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">end_year</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ir</span><span class="o">.</span><span class="n">Table</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Construit l'expression Ibis commune du captage x année x substance pesticide.</span>
+
+<span class="sd">    Étapes du pipeline :</span>
+
+<span class="sd">    1. lire seulement ``CAP_PLV`` et ``CAP_RES`` avec :func:`find_cap_files` ;</span>
+<span class="sd">    2. extraire l'année, la commune INSEE, le captage, la nature de l'eau et le code BSS des</span>
+<span class="sd">       prélèvements, filtrer les bornes d'années et dédupliquer par ``referenceprel`` ;</span>
+<span class="sd">    3. convertir les résultats en µg/L avec :func:`_valeur_ug_l` ;</span>
+<span class="sd">    4. joindre les résultats à :func:`read_pesticides_ref` par une **jointure interne**, qui écarte</span>
+<span class="sd">       tous les paramètres non retenus comme pesticides, puis garder le maximum par prélèvement et</span>
+<span class="sd">       substance et joindre les prélèvements CAP ;</span>
+<span class="sd">    5. appliquer les reclassements DME annuels, puis agréger les comptes, dépassements et</span>
+<span class="sd">       concentrations par ``inseecommune``, ``annee`` et substance.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        con: Connexion Ibis, normalement DuckDB.</span>
+<span class="sd">        data_dirs: Dossiers contenant les archives annuelles ou mensuelles extraites.</span>
+<span class="sd">        par_path: Référentiel PAR utilisé pour sélectionner les pesticides.</span>
+<span class="sd">        start_year: Première année incluse.</span>
+<span class="sd">        end_year: Dernière année incluse.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Une expression Ibis triée par commune, année et code SISE. Le schéma détaillé, les types et</span>
+<span class="sd">        l'URL des données sont documentés dans :mod:`pesticides_eau.data_schema`.</span>
+<span class="sd">    """</span>
+    <span class="n">data_dirs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">data_dirs</span><span class="p">)</span>
+    <span class="n">plv_raw</span> <span class="o">=</span> <span class="n">_read</span><span class="p">(</span><span class="n">con</span><span class="p">,</span> <span class="n">find_cap_files</span><span class="p">(</span><span class="n">data_dirs</span><span class="p">,</span> <span class="s2">"PLV"</span><span class="p">))</span>
+    <span class="n">res_raw</span> <span class="o">=</span> <span class="n">_read</span><span class="p">(</span><span class="n">con</span><span class="p">,</span> <span class="n">find_cap_files</span><span class="p">(</span><span class="n">data_dirs</span><span class="p">,</span> <span class="s2">"RES"</span><span class="p">))</span>
+
+    <span class="n">plv</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">plv_raw</span><span class="o">.</span><span class="n">select</span><span class="p">(</span>
+            <span class="s2">"referenceprel"</span><span class="p">,</span>
+            <span class="n">code_captage</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">cdreseau</span><span class="p">,</span>
+            <span class="n">inseecommune</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">inseecommune</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lpad</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">),</span>
+            <span class="n">nature_eau</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">inae</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span>
+            <span class="n">codebss</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">codebss</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">nullif</span><span class="p">(</span><span class="s2">""</span><span class="p">),</span>
+            <span class="n">annee</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">dateprel</span><span class="o">.</span><span class="n">re_extract</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(\d</span><span class="si">{4}</span><span class="s2">)"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">try_cast</span><span class="p">(</span><span class="s2">"int32"</span><span class="p">),</span>
+        <span class="p">)</span>
+        <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">_</span><span class="o">.</span><span class="n">annee</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="n">start_year</span><span class="p">,</span> <span class="n">end_year</span><span class="p">),</span> <span class="n">_</span><span class="o">.</span><span class="n">inseecommune</span><span class="o">.</span><span class="n">notnull</span><span class="p">())</span>
+        <span class="o">.</span><span class="n">distinct</span><span class="p">(</span><span class="n">on</span><span class="o">=</span><span class="s2">"referenceprel"</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="s2">"first"</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="n">res_raw</span><span class="o">.</span><span class="n">select</span><span class="p">(</span>
+        <span class="s2">"referenceprel"</span><span class="p">,</span>
+        <span class="n">cdparametresiseeaux</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">cdparametresiseeaux</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span>
+        <span class="n">valeur</span><span class="o">=</span><span class="n">_valeur_ug_l</span><span class="p">(</span><span class="n">res_raw</span><span class="p">),</span>
+    <span class="p">)</span>
+
+    <span class="n">ref</span> <span class="o">=</span> <span class="n">read_pesticides_ref</span><span class="p">(</span><span class="n">con</span><span class="p">,</span> <span class="n">par_path</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">code_substance</span><span class="o">=</span><span class="s2">"cdparametresiseeaux"</span><span class="p">)</span>
+    <span class="n">joined</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">res</span><span class="o">.</span><span class="n">cdparametresiseeaux</span> <span class="o">==</span> <span class="n">ref</span><span class="o">.</span><span class="n">code_substance</span><span class="p">)</span>
+    <span class="n">colonnes_substance</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="s2">"cdparametresiseeaux"</span><span class="p">,</span>
+        <span class="s2">"libminparametre"</span><span class="p">,</span>
+        <span class="s2">"casparam"</span><span class="p">,</span>
+        <span class="s2">"categorie_2"</span><span class="p">,</span>
+        <span class="s2">"categorie_3"</span><span class="p">,</span>
+        <span class="s2">"limite_qualite"</span><span class="p">,</span>
+        <span class="s2">"limite_indicative"</span><span class="p">,</span>
+        <span class="s2">"valeur_sanitaire"</span><span class="p">,</span>
+    <span class="p">]</span>
+    <span class="n">mesures</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">joined</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"referenceprel"</span><span class="p">,</span> <span class="s2">"valeur"</span><span class="p">,</span> <span class="o">*</span><span class="n">colonnes_substance</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">group_by</span><span class="p">([</span><span class="s2">"referenceprel"</span><span class="p">,</span> <span class="o">*</span><span class="n">colonnes_substance</span><span class="p">])</span>
+        <span class="o">.</span><span class="n">aggregate</span><span class="p">(</span><span class="n">valeur</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+        <span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">plv</span><span class="p">,</span> <span class="s2">"referenceprel"</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">mesures</span> <span class="o">=</span> <span class="n">_appliquer_reclassements</span><span class="p">(</span><span class="n">mesures</span><span class="p">)</span>
+
+    <span class="n">quantifie</span> <span class="o">=</span> <span class="n">_</span><span class="o">.</span><span class="n">valeur</span> <span class="o">&gt;</span> <span class="mi">0</span>
+    <span class="n">maille</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="s2">"inseecommune"</span><span class="p">,</span>
+        <span class="s2">"annee"</span><span class="p">,</span>
+        <span class="o">*</span><span class="n">colonnes_substance</span><span class="p">,</span>
+    <span class="p">]</span>
+    <span class="n">agg</span> <span class="o">=</span> <span class="n">mesures</span><span class="o">.</span><span class="n">group_by</span><span class="p">(</span><span class="n">maille</span><span class="p">)</span><span class="o">.</span><span class="n">aggregate</span><span class="p">(</span>
+        <span class="n">n_captages</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">code_captage</span><span class="o">.</span><span class="n">nunique</span><span class="p">(),</span>
+        <span class="n">n_captages_eso</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">code_captage</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">nature_eau</span> <span class="o">==</span> <span class="s2">"ESO"</span><span class="p">),</span>
+        <span class="n">n_captages_esu</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">code_captage</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">nature_eau</span> <span class="o">==</span> <span class="s2">"ESU"</span><span class="p">),</span>
+        <span class="n">n_prelevements</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(),</span>
+        <span class="n">n_prelevements_quantifies</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">quantifie</span><span class="p">),</span>
+        <span class="n">n_depassements</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span> <span class="o">&gt;</span> <span class="n">_</span><span class="o">.</span><span class="n">limite_qualite</span><span class="p">),</span>
+        <span class="n">n_depassements_indicatifs</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span> <span class="o">&gt;</span> <span class="n">_</span><span class="o">.</span><span class="n">limite_indicative</span><span class="p">),</span>
+        <span class="n">n_sup_valeur_sanitaire</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span> <span class="o">&gt;</span> <span class="n">_</span><span class="o">.</span><span class="n">valeur_sanitaire</span><span class="p">),</span>
+        <span class="n">n_prel_sup_2</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span> <span class="o">&gt;</span> <span class="n">SEUIL_BRUTE_SUBSTANCE</span><span class="p">),</span>
+        <span class="n">conc_max</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
+        <span class="n">conc_moyenne</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">quantifie</span><span class="p">),</span>
+        <span class="n">codes_bss</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">codebss</span><span class="o">.</span><span class="n">collect</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">codebss</span><span class="o">.</span><span class="n">notnull</span><span class="p">(),</span> <span class="n">distinct</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">order_by</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">codebss</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">agg</span> <span class="o">=</span> <span class="n">agg</span><span class="o">.</span><span class="n">mutate</span><span class="p">(</span><span class="n">ratio_depassements</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">n_depassements</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s2">"float64"</span><span class="p">)</span> <span class="o">/</span> <span class="n">_</span><span class="o">.</span><span class="n">n_prelevements</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">agg</span><span class="o">.</span><span class="n">select</span><span class="p">(</span>
+        <span class="s2">"inseecommune"</span><span class="p">,</span>
+        <span class="s2">"annee"</span><span class="p">,</span>
+        <span class="o">*</span><span class="n">colonnes_substance</span><span class="p">,</span>
+        <span class="s2">"n_captages"</span><span class="p">,</span>
+        <span class="s2">"n_captages_eso"</span><span class="p">,</span>
+        <span class="s2">"n_captages_esu"</span><span class="p">,</span>
+        <span class="s2">"n_prelevements"</span><span class="p">,</span>
+        <span class="s2">"n_prelevements_quantifies"</span><span class="p">,</span>
+        <span class="s2">"n_depassements"</span><span class="p">,</span>
+        <span class="s2">"ratio_depassements"</span><span class="p">,</span>
+        <span class="s2">"n_depassements_indicatifs"</span><span class="p">,</span>
+        <span class="s2">"n_sup_valeur_sanitaire"</span><span class="p">,</span>
+        <span class="s2">"n_prel_sup_2"</span><span class="p">,</span>
+        <span class="s2">"conc_max"</span><span class="p">,</span>
+        <span class="s2">"conc_moyenne"</span><span class="p">,</span>
+        <span class="s2">"codes_bss"</span><span class="p">,</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">order_by</span><span class="p">([</span><span class="s2">"inseecommune"</span><span class="p">,</span> <span class="s2">"annee"</span><span class="p">,</span> <span class="s2">"cdparametresiseeaux"</span><span class="p">])</span></div>
+
+</pre></div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Créé en utilisant <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Construit avec le <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">thème PyData Sphinx</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
