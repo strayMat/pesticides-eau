@@ -25,6 +25,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import ibis
+import pandas as pd
 from ibis import _
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.cm import ScalarMappable
@@ -205,47 +206,21 @@ def _geometry_path(geometry: dict) -> MplPath:
     return MplPath.make_compound_path(*paths)
 
 
-def build_substance_figure(table_path: Path, communes_path: Path, substance: str, annee: int) -> tuple[Figure, int]:
-    """Construit la figure d'une substance pour une année, sans l'écrire sur disque.
+def _build_commune_figure(
+    analyzed: pd.DataFrame,
+    detected: pd.DataFrame,
+    communes_path: Path,
+    title: str,
+    value_label: str,
+    colorbar_label: str,
+) -> tuple[Figure, int]:
+    """Dessine des valeurs communales indexées par ``inseecommune``.
 
-    La table est filtrée par code SISE insensible à la casse et par année. Seules les lignes avec
-    ``n_prelevements_quantifies > 0`` sont dites détectées. Pour chaque contour communal, la valeur
-    utilisée est ``conc_max`` si la commune est détectée, la sentinelle ``-1`` si elle est analysée
-    sans quantification et ``0`` si elle est absente de la table pour cette substance et cette année.
-
-    Args:
-        table_path: Parquet produit par ``pesticides-captage``.
-        communes_path: GeoJSON des contours, téléchargé par :func:`load_communes` s'il est absent.
-        substance: Code SISE de la substance, nettoyé et converti en majuscules.
-        annee: Année à cartographier.
-
-    Returns:
-        La figure Matplotlib et le nombre de communes détectées hors métropole + Corse. Ces communes
-        sont comptées dans le sous-titre mais ne sont pas dessinées.
-
-    Raises:
-        FileNotFoundError: si le Parquet d'entrée est absent.
-        ValueError: si la substance n'a aucune quantification pour l'année demandée.
+    ``analyzed`` et ``detected`` doivent contenir ``conc_max`` et ``n_prelevements_quantifies`` ;
+    ``detected`` est le sous-ensemble des communes avec au moins une quantification. Les valeurs
+    ``title``, ``value_label`` et ``colorbar_label`` permettent de réutiliser le rendu pour les
+    substances et les sommes par famille sans dupliquer la logique cartographique.
     """
-    if not table_path.exists():
-        msg = f"Table absente : {table_path}. Exécutez d'abord `pesticides-eau pesticides-captage`."
-        raise FileNotFoundError(msg)
-    con = ibis.duckdb.connect()
-    table = con.read_parquet(table_path)
-    code = substance.strip().upper()
-    analyzed = (
-        table.filter(
-            _.cdparametresiseeaux == code,
-            _.annee == annee,
-        )
-        .execute()
-        .set_index("inseecommune", drop=False)
-    )
-    detected = analyzed[analyzed.n_prelevements_quantifies > 0]
-    if detected.empty:
-        msg = f"Aucune quantification de {code} en {annee} dans {table_path}."
-        raise ValueError(msg)
-
     geojson = load_communes(communes_path)
     features = geojson["features"]
     feature_codes = {feature["properties"]["code"] for feature in features}
@@ -285,15 +260,14 @@ def build_substance_figure(table_path: Path, communes_path: Path, substance: str
     ax.set_aspect("equal", adjustable="box")
     ax.axis("off")
 
-    name = detected.libminparametre.dropna().iloc[0]
     subtitle = f"{len(detected) - len(missing)} communes représentées"
     if missing:
         subtitle += f"\nsur {len(detected)} quantifiées ({len(missing)} hors métropole + Corse)"
-    subtitle += "\nCouleur = concentration maximale annuelle"
+    subtitle += f"\nCouleur = {value_label}"
     if log_scale:
         subtitle += " (échelle log)"
     subtitle += "\nNA = jamais analysé ; 0 quantifié = analysé sans quantification"
-    figure.suptitle(f"{name} ({code}) — quantifications en {annee}", fontsize=16, y=0.97)
+    figure.suptitle(title, fontsize=16, y=0.97)
     figure.text(0.5, 0.90, subtitle, ha="center", va="top", fontsize=11, linespacing=1.4)
 
     colorbar = figure.colorbar(
@@ -304,9 +278,123 @@ def build_substance_figure(table_path: Path, communes_path: Path, substance: str
     )
     colorbar.set_ticks(tickvals)
     colorbar.set_ticklabels(ticktext)
-    colorbar.set_label("Conc. max (µg/L)\néchelle log" if log_scale else "Conc. max (µg/L)")
+    colorbar.set_label(f"{colorbar_label}\néchelle log" if log_scale else colorbar_label)
     figure.subplots_adjust(left=0.02, right=0.88, top=0.76, bottom=0.04)
     return figure, len(missing)
+
+
+def build_substance_figure(table_path: Path, communes_path: Path, substance: str, annee: int) -> tuple[Figure, int]:
+    """Construit la figure d'une substance pour une année, sans l'écrire sur disque.
+
+    La table est filtrée par code SISE insensible à la casse et par année. Seules les lignes avec
+    ``n_prelevements_quantifies > 0`` sont dites détectées. Pour chaque contour communal, la valeur
+    utilisée est ``conc_max`` si la commune est détectée, la sentinelle ``-1`` si elle est analysée
+    sans quantification et ``0`` si elle est absente de la table pour cette substance et cette année.
+
+    Args:
+        table_path: Parquet produit par ``pesticides-captage``.
+        communes_path: GeoJSON des contours, téléchargé par :func:`load_communes` s'il est absent.
+        substance: Code SISE de la substance, nettoyé et converti en majuscules.
+        annee: Année à cartographier.
+
+    Returns:
+        La figure Matplotlib et le nombre de communes détectées hors métropole + Corse.
+
+    Raises:
+        FileNotFoundError: si le Parquet d'entrée est absent.
+        ValueError: si la substance n'a aucune quantification pour l'année demandée.
+    """
+    if not table_path.exists():
+        msg = f"Table absente : {table_path}. Exécutez d'abord `pesticides-eau pesticides-captage`."
+        raise FileNotFoundError(msg)
+    con = ibis.duckdb.connect()
+    table = con.read_parquet(table_path)
+    code = substance.strip().upper()
+    analyzed = (
+        table.filter(
+            _.cdparametresiseeaux == code,
+            _.annee == annee,
+        )
+        .execute()
+        .set_index("inseecommune", drop=False)
+    )
+    detected = analyzed[analyzed.n_prelevements_quantifies > 0]
+    if detected.empty:
+        msg = f"Aucune quantification de {code} en {annee} dans {table_path}."
+        raise ValueError(msg)
+
+    name = detected.libminparametre.dropna().iloc[0]
+    title = f"{name} ({code}) — quantifications en {annee}"
+    return _build_commune_figure(
+        analyzed,
+        detected,
+        communes_path,
+        title,
+        "concentration maximale annuelle",
+        "Conc. max (µg/L)",
+    )
+
+
+def build_family_figure(
+    samples_path: Path,
+    communes_path: Path,
+    code_famille: str,
+    annee: int,
+) -> tuple[Figure, int]:
+    """Construit la carte d'un total ou d'une famille à partir des sommes par prélèvement.
+
+    Les lignes du second Parquet sont agrégées par commune : ``conc_max`` est le maximum annuel des
+    sommes calculées dans chaque prélèvement. ``n_prelevements_quantifies`` compte les prélèvements
+    dont cette somme est strictement positive. ``TOTAL`` représente tous les pesticides inclus ;
+    les autres codes représentent une famille PAR.
+
+    Args:
+        samples_path: Second Parquet produit par ``pesticides-eau cartes-familles``.
+        communes_path: GeoJSON des contours communaux.
+        code_famille: ``TOTAL`` ou code famille PAR, converti en majuscules.
+        annee: Année à cartographier.
+
+    Returns:
+        La figure Matplotlib et le nombre de communes détectées hors métropole + Corse.
+
+    Raises:
+        FileNotFoundError: si le second Parquet est absent.
+        ValueError: si le code famille n'a aucune quantification pour l'année demandée.
+    """
+    if not samples_path.exists():
+        msg = f"Table absente : {samples_path}. Exécutez d'abord `pesticides-eau cartes-familles`."
+        raise FileNotFoundError(msg)
+    con = ibis.duckdb.connect()
+    code = code_famille.strip().upper()
+    analyzed = (
+        con.read_parquet(samples_path)
+        .filter(_.code_famille == code, _.annee == annee)
+        .group_by("inseecommune")
+        .aggregate(
+            n_prelevements=_.referenceprel.nunique(),
+            n_prelevements_quantifies=_.referenceprel.nunique(where=_.valeur > 0),
+            conc_max=_.valeur.max(),
+            conc_moyenne=_.valeur.mean(where=_.valeur > 0),
+            famille=_.famille.max(),
+        )
+        .execute()
+        .set_index("inseecommune", drop=False)
+    )
+    detected = analyzed[analyzed.n_prelevements_quantifies > 0]
+    if detected.empty:
+        msg = f"Aucune quantification de {code} en {annee} dans {samples_path}."
+        raise ValueError(msg)
+
+    name = analyzed.famille.dropna().iloc[0]
+    title = f"{name} ({code}) — sommes par prélèvement en {annee}"
+    return _build_commune_figure(
+        analyzed,
+        detected,
+        communes_path,
+        title,
+        "somme des substances dans chaque prélèvement, maximum annuel",
+        "Somme max (µg/L)",
+    )
 
 
 def write_substance_map(
@@ -334,6 +422,35 @@ def write_substance_map(
         msg = "Le format de sortie doit être PNG, avec une extension .png."
         raise ValueError(msg)
     figure, missing = build_substance_figure(table_path, communes_path, substance, annee)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(output, format="png", dpi=200, facecolor="white")
+    return missing
+
+
+def write_family_map(
+    samples_path: Path,
+    communes_path: Path,
+    code_famille: str,
+    annee: int,
+    output: Path,
+) -> int:
+    """Écrit en PNG la carte d'un total ou d'une famille et retourne les communes hors zone.
+
+    Args:
+        samples_path: Second Parquet des sommes par prélèvement et famille.
+        communes_path: GeoJSON des contours communaux.
+        code_famille: ``TOTAL`` ou code famille PAR.
+        annee: Année à cartographier.
+        output: Destination ``.png`` ; son dossier parent est créé si nécessaire.
+
+    Raises:
+        ValueError: si l'extension n'est pas PNG ou si aucune quantification n'existe.
+        FileNotFoundError: si le second Parquet est absent.
+    """
+    if output.suffix.lower() != ".png":
+        msg = "Le format de sortie doit être PNG, avec une extension .png."
+        raise ValueError(msg)
+    figure, missing = build_family_figure(samples_path, communes_path, code_famille, annee)
     output.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(output, format="png", dpi=200, facecolor="white")
     return missing

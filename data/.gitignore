@@ -1,9 +1,10 @@
 # Ignore all files in this dir...
 *
 
-# ... except for this one and the map artifacts.
+# ... except for the versioned Parquet inputs and the map artifacts.
 !.gitignore
 !pesticides_captage_substance.parquet
+!pesticides_prelevements_familles_2022.parquet
 !results/
 results/*
 !results/*.png
