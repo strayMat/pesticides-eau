@@ -61,10 +61,16 @@ import ibis
 import ibis.expr.types as ir
 from ibis import _
 
+from pesticides_eau.analysis import (
+    CODES_AGREGATS as CODES_AGREGATS,
+)
+from pesticides_eau.analysis import (
+    FAMILLES_METABOLITES,
+    pesticide_family_predicates,
+)
 from pesticides_eau.constants import (
     DME_REFERENCE,
     INCERTITUDE_MESURE,
-    PESTOT_CODE,
     SEUIL_BRUTE_SUBSTANCE,
     SEUIL_EDCH_SUBSTANCE,
     SEUIL_METABOLITE_NON_PERTINENT,
@@ -72,24 +78,6 @@ from pesticides_eau.constants import (
 
 logger = logging.getLogger(__name__)
 
-FAMILLES_METABOLITES = {
-    "LP": "pertinent",
-    "LN": "non_pertinent",
-    "LC": "pertinent_par_defaut",
-}
-CODES_AGREGATS = {
-    PESTOT_CODE,
-    "TOTALPESTICIDE",
-    "TOTALPESTICIDEALL",
-    "ATRZMET",
-    "DD_S1",
-    "MM_INC",
-    "OCT",
-    "OPT",
-    "TBZMETA",
-    "TERBMME",
-    "TRZ_TOT",
-}
 RECLASSEMENTS_NON_PERTINENTS = {
     2025: ("471811R", "R471811"),
     2023: ("ESAMTC", "MTCESA", "MTCNOA", "NOAMTC"),
@@ -165,6 +153,34 @@ def read_pesticides_ref(con: ibis.BaseBackend, par_path: Path) -> ir.Table:
     conservée par code SISE. Cette table sert ensuite de filtre par jointure interne dans le pipeline :
     les nitrates et toutes les autres substances hors référence ne sont pas propagés.
 
+    Exemple daté — familles incluses dans ``PAR_20260812.csv`` :
+
+    Les 13 familles entièrement incluses, soit 477 paramètres, sont :
+
+    - ``AM`` — PESTICIDES AMIDES, ACETAMIDES, … (56) ;
+    - ``AR`` — PESTICIDES ARYLOXYACIDES (25) ;
+    - ``CR`` — PESTICIDES CARBAMATES (75) ;
+    - ``LC`` — MÉTABOLITES DONT LA PERTINENCE N'A PAS ÉTÉ CARACTÉRISÉE (140) ;
+    - ``LN`` — MÉTABOLITES NON PERTINENTS (14) ;
+    - ``LP`` — MÉTABOLITES PERTINENTS (22) ;
+    - ``NA`` — PESTICIDES NITROPHENOLS ET ALCOOLS (16) ;
+    - ``PS`` — PESTICIDES SULFONYLUREES (26) ;
+    - ``PT`` — PESTICIDES PYRETHRINOIDES (27) ;
+    - ``ST`` — PESTICIDES STROBILURINES (8) ;
+    - ``TC`` — PESTICIDES TRICETONES (3) ;
+    - ``TZ`` — PESTICIDES TRIAZOLES (33) ;
+    - ``US`` — PESTICIDES UREES SUBSTITUEES (32).
+
+    Quatre familles sont partiellement incluses après exclusion de codes agrégés :
+
+    - ``OC`` — PESTICIDES ORGANOCHLORES (38/40) ;
+    - ``OP`` — PESTICIDES ORGANOPHOSPHORES (105/106) ;
+    - ``PD`` — PESTICIDES DIVERS (271/273) ;
+    - ``TR`` — PESTICIDES TRIAZINES (27/31).
+
+    Cette liste illustre un référentiel daté, pas une liste figée. Pour auditer une autre version,
+    utiliser ``pesticides-eau familles-pesticides --par <fichier>``.
+
     La jointure avec la référence DME est une jointure gauche afin de conserver les codes PAR absents
     de DME. Les catégories et seuils DME non nuls ont priorité. À défaut, ``LP``, ``LN`` et ``LC``
     déterminent la pertinence du métabolite ; les autres codes retenus sont des substances actives.
@@ -180,11 +196,9 @@ def read_pesticides_ref(con: ibis.BaseBackend, par_path: Path) -> ir.Table:
         ``categorie_3``, ``limite_qualite``, ``limite_indicative`` et ``valeur_sanitaire``.
     """
     par = _read(con, [par_path])
+    famille_pesticides, famille_metabolite, aggregate = pesticide_family_predicates(par)
     par = (
-        par.filter(
-            par.libfamilleparam.startswith("PESTICIDES") | par.cdfamilleparam.isin(list(FAMILLES_METABOLITES)),
-            ~par.cdparametresiseeaux.strip().isin(list(CODES_AGREGATS)),
-        )
+        par.filter((famille_pesticides | famille_metabolite) & ~aggregate)
         .select(
             cdparametresiseeaux=par.cdparametresiseeaux.strip(),
             libminparametre=par.libminparametre,
