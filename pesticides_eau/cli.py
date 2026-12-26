@@ -35,8 +35,8 @@ logger = logging.getLogger(__name__)
 def cli() -> None:
     """Construit les données d'exposition aux pesticides et leurs cartes communales.
 
-    Commandes : ``pesticides-captage`` produit le Parquet des eaux brutes aux captages et
-    ``carte-substance`` produit une carte PNG à partir de ce Parquet.
+    Commandes : ``pesticides-captage`` produit le Parquet des eaux brutes aux captages,
+    ``familles-pesticides`` audite le référentiel PAR et ``carte-substance`` produit une carte PNG.
 
     Guide web : https://straymat.github.io/pesticides-eau/cli.html
     Schéma des données : https://straymat.github.io/pesticides-eau/data_schema.html
@@ -134,6 +134,50 @@ def pesticides_captage(
     table.to_parquet(output)
     n = con.read_parquet(output).count().execute()
     click.secho(f"{n} lignes (commune x année x substance) écrites dans {output}", fg="green")
+
+
+@cli.command("familles-pesticides")
+@click.option(
+    "--par",
+    "par_path",
+    type=click.Path(path_type=Path, exists=True, dir_okay=False),
+    help="Fichier PAR_*.csv à auditer. Défaut : dernier référentiel dans --raw-dir/eaurob-ref.",
+)
+@click.option(
+    "--raw-dir",
+    type=click.Path(path_type=Path),
+    default=DIR2RAW,
+    show_default=True,
+    help="Cache du référentiel utilisé si --par est absent.",
+)
+def familles_pesticides(par_path: Path | None, raw_dir: Path) -> None:
+    """Liste explicitement les paramètres PAR inclus et exclus par le pipeline.
+
+    Chaque ligne de sortie donne le statut, le code et le libellé de famille, le code SISE, la substance
+    et le motif. Le filtre est celui du pipeline : familles commençant par PESTICIDES ou codes LP, LN et
+    LC, puis exclusion prioritaire des codes agrégés. La référence DME n'ajoute aucun code à cet audit.
+
+    Sans --par, le référentiel en cache est réutilisé s'il existe, sinon le plus récent est téléchargé.
+    Les doublons éventuels du fichier PAR sont conservés dans la sortie.
+    """
+    from pesticides_eau.analysis import audit_pesticides_ref
+    from pesticides_eau.captage import find_par_file
+    from pesticides_eau.download import REF_PERIOD, download_period
+
+    if par_path is None:
+        par_path = find_par_file(download_period(REF_PERIOD, raw_dir))
+
+    con = ibis.duckdb.connect()
+    audit = audit_pesticides_ref(con, par_path).execute()
+    audit.insert(0, "statut", audit["inclus"].map(lambda inclus: "INCLUS" if inclus else "EXCLUS"))
+    colonnes = ["statut", "code_famille", "famille", "code_sise", "substance", "motif"]
+    click.echo(audit[colonnes].to_string(index=False, max_rows=None))
+    n_inclus = int(audit["inclus"].sum())
+    n_exclus = len(audit) - n_inclus
+    click.secho(
+        f"\n{n_inclus} paramètres inclus, {n_exclus} paramètres exclus.\nSource : {par_path}",
+        fg="green",
+    )
 
 
 @cli.command("carte-substance")

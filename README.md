@@ -27,6 +27,7 @@ make install
 make pesticides-captage
 uv run pesticides-eau pesticides-captage --start-year 2022 --end-year 2022
 uv run pesticides-eau pesticides-captage --months 202601 --months 202602
+uv run pesticides-eau familles-pesticides
 uv run pesticides-eau carte-substance ADET --annee 2022
 uv run pesticides-eau carte-substance ATRZ --annee 2022 --output data/results/carte_ATRZ_2022.png
 ```

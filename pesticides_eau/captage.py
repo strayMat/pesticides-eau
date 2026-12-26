@@ -61,10 +61,16 @@ import ibis
 import ibis.expr.types as ir
 from ibis import _
 
+from pesticides_eau.analysis import (
+    CODES_AGREGATS as CODES_AGREGATS,
+)
+from pesticides_eau.analysis import (
+    FAMILLES_METABOLITES,
+    pesticide_family_predicates,
+)
 from pesticides_eau.constants import (
     DME_REFERENCE,
     INCERTITUDE_MESURE,
-    PESTOT_CODE,
     SEUIL_BRUTE_SUBSTANCE,
     SEUIL_EDCH_SUBSTANCE,
     SEUIL_METABOLITE_NON_PERTINENT,
@@ -72,24 +78,6 @@ from pesticides_eau.constants import (
 
 logger = logging.getLogger(__name__)
 
-FAMILLES_METABOLITES = {
-    "LP": "pertinent",
-    "LN": "non_pertinent",
-    "LC": "pertinent_par_defaut",
-}
-CODES_AGREGATS = {
-    PESTOT_CODE,
-    "TOTALPESTICIDE",
-    "TOTALPESTICIDEALL",
-    "ATRZMET",
-    "DD_S1",
-    "MM_INC",
-    "OCT",
-    "OPT",
-    "TBZMETA",
-    "TERBMME",
-    "TRZ_TOT",
-}
 RECLASSEMENTS_NON_PERTINENTS = {
     2025: ("471811R", "R471811"),
     2023: ("ESAMTC", "MTCESA", "MTCNOA", "NOAMTC"),
@@ -180,11 +168,9 @@ def read_pesticides_ref(con: ibis.BaseBackend, par_path: Path) -> ir.Table:
         ``categorie_3``, ``limite_qualite``, ``limite_indicative`` et ``valeur_sanitaire``.
     """
     par = _read(con, [par_path])
+    famille_pesticides, famille_metabolite, aggregate = pesticide_family_predicates(par)
     par = (
-        par.filter(
-            par.libfamilleparam.startswith("PESTICIDES") | par.cdfamilleparam.isin(list(FAMILLES_METABOLITES)),
-            ~par.cdparametresiseeaux.strip().isin(list(CODES_AGREGATS)),
-        )
+        par.filter((famille_pesticides | famille_metabolite) & ~aggregate)
         .select(
             cdparametresiseeaux=par.cdparametresiseeaux.strip(),
             libminparametre=par.libminparametre,
