@@ -37,10 +37,12 @@ Les tables 2022 sont versionnées : [`data/pesticides_captage_substance.parquet`
 
 ## Notebooks
 
+- [`notebooks/communes_quantifiees_non_nulles_2022.py`](notebooks/communes_quantifiees_non_nulles_2022.py) compte les communes quantifiées et celles avec une valeur `conc_max` non nulle, globalement et par substance, directement depuis le Parquet 2022.
 - [`notebooks/substances_plus_detectees_2022.py`](notebooks/substances_plus_detectees_2022.py) classe les substances par nombre de communes quantifiées et génère les cartes des dix premières.
 - [`notebooks/comparaison_dans_mon_eau.py`](notebooks/comparaison_dans_mon_eau.py) compare exploratoirement les captages CAP aux unités de distribution DME, avec des périmètres différents.
 
 ```bash
+uv run jupytext --to ipynb --execute --run-path . notebooks/communes_quantifiees_non_nulles_2022.py
 uv run jupytext --to ipynb --execute --run-path . notebooks/substances_plus_detectees_2022.py
 uv run jupytext --to ipynb --execute --run-path . notebooks/comparaison_dans_mon_eau.py
 ```
