@@ -41,6 +41,8 @@ jobs:
       group: github-pages-production
       cancel-in-progress: false
     steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
       - name: Download documentation artifact
         uses: actions/download-artifact@v4
         with:
@@ -73,6 +75,8 @@ jobs:
       group: github-pages-preview-${{ github.event.pull_request.number }}
       cancel-in-progress: false
     steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
       - name: Download documentation artifact
         if: github.event.action != 'closed'
         uses: actions/download-artifact@v4
