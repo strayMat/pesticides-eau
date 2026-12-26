@@ -498,12 +498,15 @@ Les doublons éventuels du fichier PAR sont conservés dans la sortie.</p>
 <h2>Sommes et cartes par famille<a class="headerlink" href="#sommes-et-cartes-par-famille" title="Lien vers cette rubrique">#</a></h2>
 <dl class="py function">
 <dt class="sig sig-object py" id="pesticides_eau.cli.cartes_familles.callback">
-<span class="sig-name descname"><span class="pre">callback</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">annee</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">par_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_dirs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maps_dirs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">communes</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pesticides_eau.cli.cartes_familles.callback" title="Lien vers cette définition">#</a></dt>
-<dd><p>Additionne les pesticides dans chaque prélèvement et carte le total et quatre familles.</p>
+<span class="sig-name descname"><span class="pre">callback</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">annee</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">family_codes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">par_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_dirs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maps_dirs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">communes</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pesticides_eau.cli.cartes_familles.callback" title="Lien vers cette définition">#</a></dt>
+<dd><p>Additionne les pesticides dans chaque prélèvement et carte le total et cinq familles.</p>
 <p>Les résultats sont dédupliqués par prélèvement et substance en gardant le maximum, convertis en
 µg/L puis sommés dans chaque prélèvement. Les valeurs <code class="docutils literal notranslate"><span class="pre">&lt;</span></code> valent zéro. Le total <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code>
 inclut toutes les familles retenues par le pipeline, dont les métabolites non pertinents <code class="docutils literal notranslate"><span class="pre">LN</span></code>.
-Les quatre familles les plus fréquentes sont choisies par nombre de communes quantifiées.</p>
+Par défaut, les cartes sont <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code>, <code class="docutils literal notranslate"><span class="pre">LP</span></code>, <code class="docutils literal notranslate"><span class="pre">TR</span></code>, <code class="docutils literal notranslate"><span class="pre">PD</span></code>, <code class="docutils literal notranslate"><span class="pre">OP</span></code> et <code class="docutils literal notranslate"><span class="pre">OC</span></code>, dans cet ordre.
+Ce choix est explicite et ne dépend pas du classement de fréquence : <code class="docutils literal notranslate"><span class="pre">LN</span></code> reste dans le Parquet
+et dans <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code>, mais n’a pas de carte par défaut. L’option <code class="docutils literal notranslate"><span class="pre">--famille</span></code> répétable permet de
+choisir une autre liste de familles.</p>
 <p>Chaque carte communale représente le maximum annuel de ces sommes, et non la somme des maxima
 annuels des substances. Le <code class="docutils literal notranslate"><span class="pre">PESTOT</span></code> brut est conservé pour audit dans <code class="docutils literal notranslate"><span class="pre">total_brut_pestot</span></code>,
 mais n’alimente pas les cartes car sa couverture et ses valeurs sont incomplètes ou divergentes.</p>
@@ -514,6 +517,7 @@ Parquet est écrit une fois puis relu pour produire les PNG. Schéma :
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>annee</strong> (<em>int</em>)</p></li>
+<li><p><strong>family_codes</strong> (<em>tuple</em><em>[</em><em>str</em><em>, </em><em>...</em><em>]</em>)</p></li>
 <li><p><strong>raw_dir</strong> (<em>Path</em>)</p></li>
 <li><p><strong>par_path</strong> (<em>Path</em><em> | </em><em>None</em>)</p></li>
 <li><p><strong>data_dirs</strong> (<em>tuple</em><em>[</em><em>Path</em><em>, </em><em>...</em><em>]</em>)</p></li>

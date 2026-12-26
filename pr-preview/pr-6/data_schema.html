@@ -556,7 +556,10 @@ leur maximum. Les valeurs <code class="docutils literal notranslate"><span class
 Les substances sont ensuite additionnées <strong>dans chaque prélèvement</strong>, séparément pour chaque famille
 et pour <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code>. Ce total inclut toutes les substances retenues par le filtre PAR du pipeline, y
 compris les métabolites non pertinents <code class="docutils literal notranslate"><span class="pre">LN</span></code>. Les cartes prennent ensuite le maximum annuel de ces
-sommes dans chaque commune : elles ne somment pas les maxima annuels déjà calculés par substance.</p>
+sommes dans chaque commune : elles ne somment pas les maxima annuels déjà calculés par substance.
+Les cartes produites par défaut sont <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code>, <code class="docutils literal notranslate"><span class="pre">LP</span></code>, <code class="docutils literal notranslate"><span class="pre">TR</span></code>, <code class="docutils literal notranslate"><span class="pre">PD</span></code>, <code class="docutils literal notranslate"><span class="pre">OP</span></code> et <code class="docutils literal notranslate"><span class="pre">OC</span></code>. Ce choix
+d’affichage ne retire aucune famille du Parquet et ne modifie pas <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code> : <code class="docutils literal notranslate"><span class="pre">LN</span></code> y reste notamment
+incluse, sans carte par défaut. L’option <code class="docutils literal notranslate"><span class="pre">--famille</span></code> de la CLI permet de choisir une autre liste.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 25.0%" />

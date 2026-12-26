@@ -390,6 +390,11 @@
 <span class="sd">pertinents ``LN``. La colonne ``total_brut_pestot`` conserve le total ``PESTOT`` déjà présent dans les</span>
 <span class="sd">données brutes lorsqu'il existe ; elle est nulle sur les lignes de famille et sur les prélèvements sans</span>
 <span class="sd">``PESTOT``. Les cartes utilisent ``valeur`` sur les lignes ``TOTAL``, pas ce total brut incomplet.</span>
+
+<span class="sd">Les cartes produites par défaut sont ``TOTAL``, ``LP``, ``TR``, ``PD``, ``OP`` et ``OC``. Ce choix</span>
+<span class="sd">éditorial est explicite, et non un classement de fréquence : ``LN`` reste dans le Parquet et dans</span>
+<span class="sd">``TOTAL``, mais n'a pas de carte par défaut. La fonction :func:`top_family_codes` reste disponible</span>
+<span class="sd">pour établir un classement différent.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span>
