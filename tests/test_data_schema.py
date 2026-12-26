@@ -69,4 +69,5 @@ def test_cli_help_documents_family_sum_method() -> None:
     assert "maximum annuel de ces sommes" in output
     assert "métabolites non pertinents" in output
     assert "LN" in output
+    assert "LP, TR, PD, OP, OC" in output
     assert "total_brut_pestot" in output

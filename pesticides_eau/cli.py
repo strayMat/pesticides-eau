@@ -15,6 +15,7 @@ import ibis
 
 from pesticides_eau.constants import (
     DEFAULT_COMMUNES_GEOJSON,
+    DEFAULT_FAMILY_MAP_CODES,
     DEFAULT_FAMILY_OUTPUT,
     DEFAULT_OUTPUT,
     DIR2DATA,
@@ -188,6 +189,14 @@ def familles_pesticides(par_path: Path | None, raw_dir: Path) -> None:
 @cli.command("cartes-familles")
 @click.option("--annee", type=click.IntRange(MIN_YEAR, MAX_YEAR), default=2022, show_default=True)
 @click.option(
+    "--famille",
+    "family_codes",
+    multiple=True,
+    default=DEFAULT_FAMILY_MAP_CODES,
+    show_default=True,
+    help="Famille PAR à cartographier, répétable. Défaut : LP, TR, PD, OP, OC.",
+)
+@click.option(
     "--raw-dir",
     type=click.Path(path_type=Path),
     default=DIR2RAW,
@@ -230,6 +239,7 @@ def familles_pesticides(par_path: Path | None, raw_dir: Path) -> None:
 )
 def cartes_familles(
     annee: int,
+    family_codes: tuple[str, ...],
     raw_dir: Path,
     par_path: Path | None,
     data_dirs: tuple[Path, ...],
@@ -237,12 +247,15 @@ def cartes_familles(
     maps_dirs: tuple[Path, ...],
     communes: Path,
 ) -> None:
-    """Additionne les pesticides dans chaque prélèvement et carte le total et quatre familles.
+    """Additionne les pesticides dans chaque prélèvement et carte le total et cinq familles.
 
     Les résultats sont dédupliqués par prélèvement et substance en gardant le maximum, convertis en
     µg/L puis sommés dans chaque prélèvement. Les valeurs ``<`` valent zéro. Le total ``TOTAL``
     inclut toutes les familles retenues par le pipeline, dont les métabolites non pertinents ``LN``.
-    Les quatre familles les plus fréquentes sont choisies par nombre de communes quantifiées.
+    Par défaut, les cartes sont ``TOTAL``, ``LP``, ``TR``, ``PD``, ``OP`` et ``OC``, dans cet ordre.
+    Ce choix est explicite et ne dépend pas du classement de fréquence : ``LN`` reste dans le Parquet
+    et dans ``TOTAL``, mais n'a pas de carte par défaut. L'option ``--famille`` répétable permet de
+    choisir une autre liste de familles.
 
     Chaque carte communale représente le maximum annuel de ces sommes, et non la somme des maxima
     annuels des substances. Le ``PESTOT`` brut est conservé pour audit dans ``total_brut_pestot``,
@@ -254,7 +267,7 @@ def cartes_familles(
     """
     from pesticides_eau.captage import find_par_file
     from pesticides_eau.download import REF_PERIOD, download_period
-    from pesticides_eau.family import TOTAL_FAMILY_CODE, build_family_samples, top_family_codes
+    from pesticides_eau.family import TOTAL_FAMILY_CODE, build_family_samples
     from pesticides_eau.map import write_family_map
 
     if par_path is None:
@@ -275,8 +288,8 @@ def cartes_familles(
         samples = build_family_samples(con, data_dirs, par_path, annee)
         output.parent.mkdir(parents=True, exist_ok=True)
         samples.to_parquet(output)
-        table = con.read_parquet(output)
-        codes = [TOTAL_FAMILY_CODE, *top_family_codes(table, limit=4)]
+        codes = [TOTAL_FAMILY_CODE, *(code.strip().upper() for code in family_codes)]
+        codes = list(dict.fromkeys(codes))
         for code in codes:
             destination = maps_dirs[0] / f"carte_{code}_{annee}.png"
             missing = write_family_map(output, communes, code, annee, destination)

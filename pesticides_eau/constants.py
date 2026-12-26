@@ -5,7 +5,9 @@ Chemins et configuration
 ``DIR2ROOT`` est la racine du projet, ``DIR2DATA`` son dossier ``data`` et ``DIR2RAW`` le cache des
 archives extraites. ``DEFAULT_OUTPUT`` est le Parquet produit par le pipeline, ``DEFAULT_FAMILY_OUTPUT``
 celui des sommes 2022 par prélèvement et famille, et ``DEFAULT_COMMUNES_GEOJSON`` le cache des contours
-communaux. ``DME_REFERENCE`` pointe vers la référence « Dans mon eau » versionnée dans le paquet.
+communaux. ``DEFAULT_FAMILY_MAP_CODES`` définit les cinq familles cartographiées par défaut, dans
+l'ordre ``LP``, ``TR``, ``PD``, ``OP`` et ``OC``. ``DME_REFERENCE`` pointe vers la référence
+« Dans mon eau » versionnée dans le paquet.
 ``LOG_LEVEL`` est lu dans l'environnement.
 
 Sources
@@ -63,3 +65,4 @@ INCERTITUDE_MESURE = 0.7
 
 DEFAULT_OUTPUT = DIR2DATA / "pesticides_captage_substance.parquet"
 DEFAULT_FAMILY_OUTPUT = DIR2DATA / "pesticides_prelevements_familles_2022.parquet"
+DEFAULT_FAMILY_MAP_CODES = ("LP", "TR", "PD", "OP", "OC")
