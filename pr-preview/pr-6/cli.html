@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+
+
+<html lang="fr" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Interface en ligne de commande &#8212; Pesticides dans l’eau</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=86b08db5" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="_static/documentation_options.js?v=5cd26065"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/translations.js?v=e6b791cb"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'cli';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Recherche" href="search.html" />
+    <link rel="next" title="Schéma des données produites" href="data_schema.html" />
+    <link rel="prev" title="Pesticides dans l’eau" href="index.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="fr"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Passer au contenu principal</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Haut de page</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Alerte de version"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Navigation dans le site" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Pesticides dans l’eau</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Interface en ligne de commande
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="data_schema.html">
+    Schéma des données produites
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api.html">
+    Référence de l’API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="gallery.html">
+    Galerie de cartes
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Recherche" aria-label="Recherche" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Recherche</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Thème">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Thème" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Clair"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Sombre"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="Paramètres système"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>Paramètres système</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Clair</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Sombre</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/strayMat/pesticides-eau" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Recherche" aria-label="Recherche" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Recherche</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="Sur cette page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Interface en ligne de commande
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="data_schema.html">
+    Schéma des données produites
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api.html">
+    Référence de l’API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="gallery.html">
+    Galerie de cartes
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Thème">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Thème" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Clair"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Sombre"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="Paramètres système"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>Paramètres système</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Clair</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Sombre</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/strayMat/pesticides-eau" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Réduire barre latérale</span>
+  <span class="pst-expand-sidebar-label">Développer barre latérale</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Navigation dans la section">
+  <p class="bd-links__title" role="heading" aria-level="1">Navigation dans la section</p>
+  <div class="bd-toc-item navbar-nav"></div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Fil d'Ariane" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="index.html" class="nav-link" aria-label="Accueil">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Interface en ligne de commande</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="interface-en-ligne-de-commande">
+<h1>Interface en ligne de commande<a class="headerlink" href="#interface-en-ligne-de-commande" title="Lien vers cette rubrique">#</a></h1>
+<p>La documentation des commandes est maintenue dans <code class="docutils literal notranslate"><span class="pre">pesticides_eau.cli</span></code>. Elle est disponible dans le
+terminal et reprise ci-dessous par Sphinx autodoc :</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>pesticides-eau<span class="w"> </span>--help
+<span class="gp">$ </span>pesticides-eau<span class="w"> </span>pesticides-captage<span class="w"> </span>--help
+<span class="gp">$ </span>pesticides-eau<span class="w"> </span>familles-pesticides<span class="w"> </span>--help
+<span class="gp">$ </span>pesticides-eau<span class="w"> </span>cartes-familles<span class="w"> </span>--help
+<span class="gp">$ </span>pesticides-eau<span class="w"> </span>carte-substance<span class="w"> </span>--help
+</pre></div>
+</div>
+<p id="module-pesticides_eau.cli">Interface Click du projet et documentation des commandes exécutables.</p>
+<p>Le point d’entrée console est <code class="docutils literal notranslate"><span class="pre">pesticides-eau</span></code>. Les docstrings des callbacks ci-dessous sont
+réutilisées par Click dans <code class="docutils literal notranslate"><span class="pre">--help</span></code> et par Sphinx autodoc dans la page web <code class="docutils literal notranslate"><span class="pre">cli.html</span></code>. La
+documentation publique est disponible à <a class="reference external" href="https://straymat.github.io/pesticides-eau/cli.html">https://straymat.github.io/pesticides-eau/cli.html</a> et le
+schéma de la table produite à <a class="reference external" href="https://straymat.github.io/pesticides-eau/data_schema.html">https://straymat.github.io/pesticides-eau/data_schema.html</a>.</p>
+<section id="groupe-principal">
+<h2>Groupe principal<a class="headerlink" href="#groupe-principal" title="Lien vers cette rubrique">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="pesticides_eau.cli.cli.callback">
+<span class="sig-name descname"><span class="pre">callback</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pesticides_eau.cli.cli.callback" title="Lien vers cette définition">#</a></dt>
+<dd><p>Construit les données d’exposition aux pesticides et leurs cartes communales.</p>
+<p>Commandes : <code class="docutils literal notranslate"><span class="pre">pesticides-captage</span></code> produit le Parquet des eaux brutes aux captages,
+<code class="docutils literal notranslate"><span class="pre">familles-pesticides</span></code> audite le référentiel PAR, <code class="docutils literal notranslate"><span class="pre">cartes-familles</span></code> additionne les substances
+dans chaque prélèvement et <code class="docutils literal notranslate"><span class="pre">carte-substance</span></code> produit une carte PNG par substance.</p>
+<p>Guide web : <a class="reference external" href="https://straymat.github.io/pesticides-eau/cli.html">https://straymat.github.io/pesticides-eau/cli.html</a>
+Schéma des données : <a class="reference external" href="https://straymat.github.io/pesticides-eau/data_schema.html">https://straymat.github.io/pesticides-eau/data_schema.html</a></p>
+<dl class="field-list simple">
+<dt class="field-odd">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="construction-de-la-table-des-pesticides">
+<h2>Construction de la table des pesticides<a class="headerlink" href="#construction-de-la-table-des-pesticides" title="Lien vers cette rubrique">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="pesticides_eau.cli.pesticides_captage.callback">
+<span class="sig-name descname"><span class="pre">callback</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">start_year</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end_year</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">months</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offline</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pesticides_eau.cli.pesticides_captage.callback" title="Lien vers cette définition">#</a></dt>
+<dd><p>Construit la table des pesticides aux captages par commune, année et substance.</p>
+<p>Seuls les fichiers CAP_PLV (prélèvements d’eaux brutes) et CAP_RES (résultats) sont lus ; les
+fichiers UDI, TTP, DIS et les autres installations sont ignorés.</p>
+<p>Les pesticides sont séparés des autres substances en deux étapes. D’abord, le référentiel PAR est
+filtré sur les familles dont le libellé commence par PESTICIDES ou dont le code est LP, LN ou LC
+(métabolites), en excluant les codes agrégés. Ensuite, une jointure interne entre les résultats et
+cette référence supprime les nitrates, les autres non-pesticides et les agrégats exclus. Les
+catégories et seuils DME sont joints par code SISE, avec repli sur les familles PAR si nécessaire.</p>
+<p>Les valeurs sont converties en µg/L, les résultats « &lt; » en zéro, les prélèvements republiés sont
+dédupliqués et la valeur maximale est conservée en cas de résultats répétés. La sortie contient une
+ligne par commune du captage x année x substance analysée, même sans quantification. Avec –months,
+les bornes d’années sont déduites des périodes mensuelles.</p>
+<p>URL source : <a class="reference external" href="https://www.data.gouv.fr/datasets/resultats-du-controle-sanitaire-de-leau-du-robinet">https://www.data.gouv.fr/datasets/resultats-du-controle-sanitaire-de-leau-du-robinet</a>
+Schéma complet : <a class="reference external" href="https://straymat.github.io/pesticides-eau/data_schema.html">https://straymat.github.io/pesticides-eau/data_schema.html</a></p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>start_year</strong> (<em>int</em>)</p></li>
+<li><p><strong>end_year</strong> (<em>int</em>)</p></li>
+<li><p><strong>months</strong> (<em>tuple</em><em>[</em><em>str</em><em>, </em><em>...</em><em>]</em>)</p></li>
+<li><p><strong>raw_dir</strong> (<em>Path</em>)</p></li>
+<li><p><strong>offline</strong> (<em>bool</em>)</p></li>
+<li><p><strong>output</strong> (<em>Path</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="audit-des-familles-du-referentiel-par">
+<h2>Audit des familles du référentiel PAR<a class="headerlink" href="#audit-des-familles-du-referentiel-par" title="Lien vers cette rubrique">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="pesticides_eau.cli.familles_pesticides.callback">
+<span class="sig-name descname"><span class="pre">callback</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_dir</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pesticides_eau.cli.familles_pesticides.callback" title="Lien vers cette définition">#</a></dt>
+<dd><p>Liste explicitement les paramètres PAR inclus et exclus par le pipeline.</p>
+<p>Chaque ligne de sortie donne le statut, le code et le libellé de famille, le code SISE, la substance
+et le motif. Le filtre est celui du pipeline : familles commençant par PESTICIDES ou codes LP, LN et
+LC, puis exclusion prioritaire des codes agrégés. La référence DME n’ajoute aucun code à cet audit.</p>
+<p>Sans –par, le référentiel en cache est réutilisé s’il existe, sinon le plus récent est téléchargé.
+Les doublons éventuels du fichier PAR sont conservés dans la sortie.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>par_path</strong> (<em>Path</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>raw_dir</strong> (<em>Path</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="sommes-et-cartes-par-famille">
+<h2>Sommes et cartes par famille<a class="headerlink" href="#sommes-et-cartes-par-famille" title="Lien vers cette rubrique">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="pesticides_eau.cli.cartes_familles.callback">
+<span class="sig-name descname"><span class="pre">callback</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">annee</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">par_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_dirs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maps_dirs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">communes</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pesticides_eau.cli.cartes_familles.callback" title="Lien vers cette définition">#</a></dt>
+<dd><p>Additionne les pesticides dans chaque prélèvement et carte le total et quatre familles.</p>
+<p>Les résultats sont dédupliqués par prélèvement et substance en gardant le maximum, convertis en
+µg/L puis sommés dans chaque prélèvement. Les valeurs <code class="docutils literal notranslate"><span class="pre">&lt;</span></code> valent zéro. Le total <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code>
+inclut toutes les familles retenues par le pipeline, dont les métabolites non pertinents <code class="docutils literal notranslate"><span class="pre">LN</span></code>.
+Les quatre familles les plus fréquentes sont choisies par nombre de communes quantifiées.</p>
+<p>Chaque carte communale représente le maximum annuel de ces sommes, et non la somme des maxima
+annuels des substances. Le <code class="docutils literal notranslate"><span class="pre">PESTOT</span></code> brut est conservé pour audit dans <code class="docutils literal notranslate"><span class="pre">total_brut_pestot</span></code>,
+mais n’alimente pas les cartes car sa couverture et ses valeurs sont incomplètes ou divergentes.</p>
+<p>Sans –data-dir, seuls les membres CAP_PLV et CAP_RES de l’archive sont extraits. Le second
+Parquet est écrit une fois puis relu pour produire les PNG. Schéma :
+<a class="reference external" href="https://straymat.github.io/pesticides-eau/data_schema.html">https://straymat.github.io/pesticides-eau/data_schema.html</a></p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>annee</strong> (<em>int</em>)</p></li>
+<li><p><strong>raw_dir</strong> (<em>Path</em>)</p></li>
+<li><p><strong>par_path</strong> (<em>Path</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>data_dirs</strong> (<em>tuple</em><em>[</em><em>Path</em><em>, </em><em>...</em><em>]</em>)</p></li>
+<li><p><strong>output</strong> (<em>Path</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>maps_dirs</strong> (<em>tuple</em><em>[</em><em>Path</em><em>, </em><em>...</em><em>]</em>)</p></li>
+<li><p><strong>communes</strong> (<em>Path</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="carte-dune-substance">
+<h2>Carte d’une substance<a class="headerlink" href="#carte-dune-substance" title="Lien vers cette rubrique">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="pesticides_eau.cli.carte_substance.callback">
+<span class="sig-name descname"><span class="pre">callback</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">substance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">annee</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">communes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pesticides_eau.cli.carte_substance.callback" title="Lien vers cette définition">#</a></dt>
+<dd><p>Cartographie les quantifications de SUBSTANCE (code SISE) pour une année.</p>
+<p>La commune du captage est colorée selon sa concentration maximale annuelle. Gris sombre : jamais
+analysé ; bleu clair : analysé sans quantification ; valeurs positives : échelle logarithmique du
+violet au rouge. Cette échelle continue n’est pas le code couleur de conformité DME.</p>
+<p>Seules la métropole et la Corse sont dessinées. Les communes détectées dans les DROM sont comptées
+et signalées comme non représentées. Le contour GeoJSON est téléchargé s’il est absent et seules
+les extensions .png sont acceptées pour la sortie.</p>
+<p>Schéma de l’entrée : <a class="reference external" href="https://straymat.github.io/pesticides-eau/data_schema.html">https://straymat.github.io/pesticides-eau/data_schema.html</a></p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>substance</strong> (<em>str</em>)</p></li>
+<li><p><strong>annee</strong> (<em>int</em>)</p></li>
+<li><p><strong>input_path</strong> (<em>Path</em>)</p></li>
+<li><p><strong>communes</strong> (<em>Path</em>)</p></li>
+<li><p><strong>output</strong> (<em>Path</em><em> | </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="index.html"
+       title="page précédente">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">précédent</p>
+        <p class="prev-next-title">Pesticides dans l’eau</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="data_schema.html"
+       title="page suivante">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">suivant</p>
+        <p class="prev-next-title">Schéma des données produites</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Sur cette page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#groupe-principal">Groupe principal</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.cli.cli.callback"><code class="docutils literal notranslate"><span class="pre">callback()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#construction-de-la-table-des-pesticides">Construction de la table des pesticides</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.cli.pesticides_captage.callback"><code class="docutils literal notranslate"><span class="pre">callback()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#audit-des-familles-du-referentiel-par">Audit des familles du référentiel PAR</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.cli.familles_pesticides.callback"><code class="docutils literal notranslate"><span class="pre">callback()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sommes-et-cartes-par-famille">Sommes et cartes par famille</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.cli.cartes_familles.callback"><code class="docutils literal notranslate"><span class="pre">callback()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#carte-dune-substance">Carte d’une substance</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.cli.carte_substance.callback"><code class="docutils literal notranslate"><span class="pre">callback()</span></code></a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="_sources/cli.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Montrer le code source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Créé en utilisant <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Construit avec le <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">thème PyData Sphinx</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
