@@ -26,6 +26,7 @@ pesticides-eau = "pesticides_eau.cli:cli"
 
 [project.urls]
 Repository = "https://github.com/strayMat/pesticides-eau"
+Documentation = "https://straymat.github.io/pesticides-eau/"
 
 [dependency-groups]
 dev = [

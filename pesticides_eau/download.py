@@ -1,4 +1,17 @@
-"""Téléchargement des archives SISE-Eaux « eau du robinet » depuis data.gouv.fr."""
+"""Télécharge les archives SISE-Eaux « eau du robinet » depuis data.gouv.fr.
+
+Le jeu source est « Résultats du contrôle sanitaire de l'eau du robinet » :
+https://www.data.gouv.fr/datasets/resultats-du-controle-sanitaire-de-leau-du-robinet
+
+``list_resources`` interroge l'API data.gouv.fr et associe chaque période à l'URL de son archive.
+Les archives annuelles ``eaurob-AAAA.zip`` et mensuelles ``eaurob-AAAAMM.zip`` sont reconnues, ainsi
+que le référentiel ``eaurob-ref-AAAAMMJJ.zip`` ; seul le référentiel le plus récent est retenu sous la
+clé ``ref``. ``download_period`` télécharge le ZIP dans ``data/raw``, l'extrait dans
+``data/raw/eaurob-PERIODE``, supprime le ZIP puis réutilise tout dossier d'extraction non vide.
+
+Le pipeline captage ne consomme ensuite que les fichiers ``CAP_PLV`` et ``CAP_RES`` de ces dossiers ;
+le téléchargement lui-même ne filtre pas les autres fichiers présents dans les archives.
+"""
 
 import logging
 import re
@@ -11,14 +24,20 @@ from pesticides_eau.constants import DATAGOUV_API, DATAGOUV_DATASET_SLUG, DIR2RA
 
 logger = logging.getLogger(__name__)
 
-# eaurob-2024.zip (annuel) ou eaurob-202601.zip (mensuel)
 RESOURCE_PATTERN = re.compile(r"eaurob-(\d{4}|\d{6})\.zip$")
-# Référentiels (PAR = paramètres) : eaurob-ref-AAAAMMJJ.zip
 REF_PATTERN = re.compile(r"eaurob-ref-(\d{8})\.zip$")
 REF_PERIOD = "ref"
 
 
 def _get_json(url: str) -> dict:
+    """Télécharge et décode un document JSON avec un délai maximal de 60 secondes.
+
+    Args:
+        url: URL HTTP(S) du document.
+
+    Returns:
+        Le contenu JSON décodé sous forme de dictionnaire.
+    """
     import json
 
     with urllib.request.urlopen(url, timeout=60) as resp:  # noqa: S310
@@ -27,7 +46,13 @@ def _get_json(url: str) -> dict:
 
 
 def list_resources() -> dict[str, str]:
-    """Retourne {période: url} pour les archives eaurob-AAAA.zip / eaurob-AAAAMM.zip, et {"ref": url} du référentiel."""
+    """Résout les URL des archives annuelles, mensuelles et du référentiel le plus récent.
+
+    Returns:
+        Un dictionnaire ``{période: url}``. Les périodes annuelles ont quatre chiffres, les périodes
+        mensuelles six, et le référentiel le plus récent est associé à la clé ``ref``. Les autres
+        ressources du jeu data.gouv.fr sont ignorées.
+    """
     meta = _get_json(f"{DATAGOUV_API}/{DATAGOUV_DATASET_SLUG}/")
     resources = {}
     refs = {}
@@ -37,15 +62,25 @@ def list_resources() -> dict[str, str]:
             resources[match.group(1)] = res["url"]
         elif match := REF_PATTERN.search(name):
             refs[match.group(1)] = res["url"]
-    if refs:  # référentiel le plus récent
+    if refs:
         resources[REF_PERIOD] = refs[max(refs)]
     return resources
 
 
 def download_period(period: str, raw_dir: Path = DIR2RAW, resources: dict[str, str] | None = None) -> Path:
-    """Télécharge et décompresse l'archive d'une période (« 2024 », « 202601 » ou « ref »).
+    """Télécharge et décompresse une archive annuelle, mensuelle ou le référentiel.
 
-    Retourne le dossier d'extraction. Ne retélécharge pas si le dossier existe déjà.
+    Args:
+        period: ``AAAA``, ``AAAAMM`` ou ``ref``.
+        raw_dir: Racine du cache des archives ; l'extraction va dans ``raw_dir/eaurob-{period}``.
+        resources: Correspondance période → URL déjà résolue. Si elle est absente, ``list_resources``
+            est appelée.
+
+    Returns:
+        Le dossier d'extraction. Un dossier existant et non vide est réutilisé sans téléchargement.
+
+    Raises:
+        KeyError: si la période demandée est absente des ressources disponibles.
     """
     extract_dir = raw_dir / f"eaurob-{period}"
     if extract_dir.exists() and any(extract_dir.iterdir()):

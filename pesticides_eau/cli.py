@@ -1,3 +1,11 @@
+"""Interface Click du projet et documentation des commandes exécutables.
+
+Le point d'entrée console est ``pesticides-eau``. Les docstrings des callbacks ci-dessous sont
+réutilisées par Click dans ``--help`` et par Sphinx autodoc dans la page web ``cli.html``. La
+documentation publique est disponible à https://straymat.github.io/pesticides-eau/cli.html et le
+schéma de la table produite à https://straymat.github.io/pesticides-eau/data_schema.html.
+"""
+
 import logging
 from pathlib import Path
 
@@ -25,12 +33,31 @@ logger = logging.getLogger(__name__)
 @click.group()
 @click.version_option(package_name="pesticides_eau")
 def cli() -> None:
-    pass
+    """Construit les données d'exposition aux pesticides et leurs cartes communales.
+
+    Commandes : ``pesticides-captage`` produit le Parquet des eaux brutes aux captages et
+    ``carte-substance`` produit une carte PNG à partir de ce Parquet.
+
+    Guide web : https://straymat.github.io/pesticides-eau/cli.html
+    Schéma des données : https://straymat.github.io/pesticides-eau/data_schema.html
+    """
 
 
 @cli.command("pesticides-captage")
-@click.option("--start-year", type=click.IntRange(MIN_YEAR, MAX_YEAR), default=MIN_YEAR, show_default=True)
-@click.option("--end-year", type=click.IntRange(MIN_YEAR, MAX_YEAR), default=MAX_YEAR, show_default=True)
+@click.option(
+    "--start-year",
+    type=click.IntRange(MIN_YEAR, MAX_YEAR),
+    default=MIN_YEAR,
+    show_default=True,
+    help="Première année des prélèvements à inclure.",
+)
+@click.option(
+    "--end-year",
+    type=click.IntRange(MIN_YEAR, MAX_YEAR),
+    default=MAX_YEAR,
+    show_default=True,
+    help="Dernière année des prélèvements à inclure.",
+)
 @click.option(
     "--months",
     multiple=True,
@@ -44,17 +71,40 @@ def cli() -> None:
     help="Dossier des archives extraites.",
 )
 @click.option("--offline", is_flag=True, help="Ne rien télécharger, utiliser uniquement --raw-dir.")
-@click.option("--output", type=click.Path(path_type=Path), default=DEFAULT_OUTPUT, show_default=True)
+@click.option(
+    "--output",
+    type=click.Path(path_type=Path),
+    default=DEFAULT_OUTPUT,
+    show_default=True,
+    help="Chemin du Parquet de sortie.",
+)
 def pesticides_captage(
     start_year: int, end_year: int, months: tuple[str, ...], raw_dir: Path, offline: bool, output: Path
 ) -> None:
-    """Pesticides mesurés aux captages (eaux brutes), par commune, année et substance."""
+    """Construit la table des pesticides aux captages par commune, année et substance.
+
+    Seuls les fichiers CAP_PLV (prélèvements d'eaux brutes) et CAP_RES (résultats) sont lus ; les
+    fichiers UDI, TTP, DIS et les autres installations sont ignorés.
+
+    Les pesticides sont séparés des autres substances en deux étapes. D'abord, le référentiel PAR est
+    filtré sur les familles dont le libellé commence par PESTICIDES ou dont le code est LP, LN ou LC
+    (métabolites), en excluant les codes agrégés. Ensuite, une jointure interne entre les résultats et
+    cette référence supprime les nitrates, les autres non-pesticides et les agrégats exclus. Les
+    catégories et seuils DME sont joints par code SISE, avec repli sur les familles PAR si nécessaire.
+
+    Les valeurs sont converties en µg/L, les résultats « < » en zéro, les prélèvements republiés sont
+    dédupliqués et la valeur maximale est conservée en cas de résultats répétés. La sortie contient une
+    ligne par commune du captage x année x substance analysée, même sans quantification. Avec --months,
+    les bornes d'années sont déduites des périodes mensuelles.
+
+    URL source : https://www.data.gouv.fr/datasets/resultats-du-controle-sanitaire-de-leau-du-robinet
+    Schéma complet : https://straymat.github.io/pesticides-eau/data_schema.html
+    """
     from pesticides_eau.captage import build_pesticides_captage_substance, find_par_file
     from pesticides_eau.download import REF_PERIOD, download_period, list_resources
 
     if months:
         periods = list(months)
-        # Mode test : les archives mensuelles ne couvrent que l'année en cours, on ne borne pas.
         start_year = min(int(m[:4]) for m in months)
         end_year = max(int(m[:4]) for m in months)
     else:
@@ -88,7 +138,7 @@ def pesticides_captage(
 
 @cli.command("carte-substance")
 @click.argument("substance")
-@click.option("--annee", type=click.IntRange(MIN_YEAR, MAX_YEAR), required=True)
+@click.option("--annee", type=click.IntRange(MIN_YEAR, MAX_YEAR), required=True, help="Année à cartographier.")
 @click.option(
     "--input",
     "input_path",
@@ -104,7 +154,11 @@ def pesticides_captage(
     show_default=True,
     help="Contours GeoJSON des communes, téléchargés si absents.",
 )
-@click.option("--output", type=click.Path(path_type=Path), help="Défaut : data/results/carte_SUBSTANCE_ANNEE.png.")
+@click.option(
+    "--output",
+    type=click.Path(path_type=Path),
+    help="PNG de sortie. Défaut : data/results/carte_SUBSTANCE_ANNEE.png.",
+)
 def carte_substance(
     substance: str,
     annee: int,
@@ -112,7 +166,18 @@ def carte_substance(
     communes: Path,
     output: Path | None,
 ) -> None:
-    """Carte PNG des communes où SUBSTANCE (code SISE) est quantifiée une année."""
+    """Cartographie les quantifications de SUBSTANCE (code SISE) pour une année.
+
+    La commune du captage est colorée selon sa concentration maximale annuelle. Gris sombre : jamais
+    analysé ; bleu clair : analysé sans quantification ; valeurs positives : échelle logarithmique du
+    violet au rouge. Cette échelle continue n'est pas le code couleur de conformité DME.
+
+    Seules la métropole et la Corse sont dessinées. Les communes détectées dans les DROM sont comptées
+    et signalées comme non représentées. Le contour GeoJSON est téléchargé s'il est absent et seules
+    les extensions .png sont acceptées pour la sortie.
+
+    Schéma de l'entrée : https://straymat.github.io/pesticides-eau/data_schema.html
+    """
     from pesticides_eau.map import write_substance_map
 
     code = substance.strip().upper()

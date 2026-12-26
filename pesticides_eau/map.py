@@ -1,4 +1,21 @@
-"""Cartes Matplotlib des quantifications d'une substance par commune."""
+"""Cartes Matplotlib des quantifications d'une substance par commune du captage.
+
+La fonction :func:`write_substance_map` lit le Parquet produit par ``pesticides-captage`` et dessine
+la métropole et la Corse. Pour une substance et une année, une commune quantifiée est colorée selon
+sa concentration maximale annuelle ; une commune analysée sans quantification est distinguée d'une
+commune jamais analysée. Les communes des DROM sont exclues des contours et comptées séparément.
+
+Les couleurs sont une **échelle continue de concentration**, pas les catégories de conformité DME :
+gris sombre pour NA, bleu clair pour « 0 quantifié », puis une progression violet → bleu → turquoise
+→ orange → rouge pour les valeurs positives. Les valeurs positives sont transformées en logarithme
+entre le minimum et le maximum de la carte. Le grain et la signification de ``conc_max`` sont
+documentés dans :mod:`pesticides_eau.data_schema`.
+
+Les contours viennent de France GeoJSON et sont simplifiés uniquement pour l'affichage. Le fichier est
+téléchargé dans ``data/raw/communes.geojson`` s'il est absent. Source :
+https://github.com/gregoiredavid/france-geojson (codes INSEE et tracés IGN/Admin Express 2018 sous
+Licence Ouverte).
+"""
 
 import json
 import math
@@ -21,6 +38,13 @@ from pesticides_eau.constants import COMMUNES_GEOJSON_URL
 
 
 def _simplify_ring(ring: list, tolerance: float = 0.01) -> list:
+    """Simplifie un anneau polygonal pour l'affichage sans modifier les données source.
+
+    Les coordonnées sont arrondies à trois décimales. Les points consécutifs plus proches que
+    ``tolerance`` sont fusionnés, tout en conservant le premier, le dernier et la fermeture de l'anneau.
+    Un anneau de quatre positions ou moins, ou dont la simplification deviendrait invalide, est renvoyé
+    dans sa version arrondie sans suppression de points.
+    """
     points = [[round(value, 3) for value in point] for point in ring]
     if len(points) <= 4:
         return points
@@ -39,6 +63,11 @@ def _simplify_ring(ring: list, tolerance: float = 0.01) -> list:
 
 
 def _simplify_geometry(geometry: dict) -> dict:
+    """Simplifie chaque anneau d'un Polygon ou MultiPolygon GeoJSON.
+
+    Raises:
+        ValueError: si le type de géométrie n'est pas ``Polygon`` ou ``MultiPolygon``.
+    """
     coordinates = geometry["coordinates"]
     if geometry["type"] == "Polygon":
         simplified = [_simplify_ring(ring) for ring in coordinates]
@@ -51,7 +80,20 @@ def _simplify_geometry(geometry: dict) -> dict:
 
 
 def load_communes(path: Path) -> dict:
-    """Charge les contours métropole + Corse, avec une précision adaptée à l'affichage national."""
+    """Charge et simplifie les contours de la métropole et de la Corse.
+
+    Args:
+        path: Cache GeoJSON local. S'il est absent, son dossier parent est créé et le fichier est
+            téléchargé depuis ``COMMUNES_GEOJSON_URL``.
+
+    Returns:
+        Une FeatureCollection GeoJSON. Les features sans géométrie ou sans coordonnées et les codes
+        commençant par ``97`` ou ``98`` (DROM) sont exclus. Seules les propriétés ``code`` et ``nom``
+        sont conservées.
+
+    Raises:
+        ValueError: si une géométrie conservée n'est ni un Polygon ni un MultiPolygon.
+    """
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         with urllib.request.urlopen(COMMUNES_GEOJSON_URL, timeout=120) as response, path.open("wb") as output:  # noqa: S310
@@ -77,7 +119,28 @@ ColorScale = list[list[float | str]]
 
 
 def _color_mapping(values: list[float]) -> tuple[Callable[[float], float], ColorScale, list[float], list[str], bool]:
-    """Distingue NA, zéro quantifié et concentrations positives sur une échelle logarithmique."""
+    """Construit la transformation et la palette de concentration d'une carte.
+
+    Les valeurs négatives sont les sentinelles internes « analysé sans quantification » et valent 0,5
+    après transformation ; zéro signifie « jamais analysé » et reste à 0. Les valeurs strictement
+    positives sont projetées entre 1 et 2 avec
+    ``1 + log10(valeur / minimum) / log10(maximum / minimum)``. Si toutes les valeurs positives sont
+    identiques, elles sont projetées à 1 et l'échelle n'est pas logarithmique.
+
+    Args:
+        values: Concentrations positives et sentinelles négatives/zéro de toutes les communes.
+
+    Returns:
+        Un tuple ``(transform, colorscale, tickvals, ticktext, log_scale)`` contenant la fonction de
+        transformation, les positions et couleurs de la palette, les graduations, leurs libellés et
+        l'indicateur d'échelle logarithmique.
+
+    Raises:
+        ValueError: si aucune concentration strictement positive n'est fournie.
+
+    Note:
+        Cette palette continue ne représente ni les seuils DME ni une conformité sanitaire.
+    """
     positive = [value for value in values if value > 0]
     if not positive:
         msg = "Au moins une concentration positive est nécessaire pour construire l'échelle."
@@ -120,6 +183,11 @@ def _color_mapping(values: list[float]) -> tuple[Callable[[float], float], Color
 
 
 def _geometry_path(geometry: dict) -> MplPath:
+    """Convertit un Polygon ou MultiPolygon GeoJSON en chemin composé Matplotlib.
+
+    Chaque anneau est fermé si nécessaire. Les géométries sans coordonnées exploitables produisent une
+    ``ValueError`` plutôt qu'un polygone vide silencieux.
+    """
     polygons = [geometry["coordinates"]] if geometry["type"] == "Polygon" else geometry["coordinates"]
     paths = []
     for polygon in polygons:
@@ -138,7 +206,27 @@ def _geometry_path(geometry: dict) -> MplPath:
 
 
 def build_substance_figure(table_path: Path, communes_path: Path, substance: str, annee: int) -> tuple[Figure, int]:
-    """Construit la carte et retourne aussi le nombre de communes détectées hors métropole."""
+    """Construit la figure d'une substance pour une année, sans l'écrire sur disque.
+
+    La table est filtrée par code SISE insensible à la casse et par année. Seules les lignes avec
+    ``n_prelevements_quantifies > 0`` sont dites détectées. Pour chaque contour communal, la valeur
+    utilisée est ``conc_max`` si la commune est détectée, la sentinelle ``-1`` si elle est analysée
+    sans quantification et ``0`` si elle est absente de la table pour cette substance et cette année.
+
+    Args:
+        table_path: Parquet produit par ``pesticides-captage``.
+        communes_path: GeoJSON des contours, téléchargé par :func:`load_communes` s'il est absent.
+        substance: Code SISE de la substance, nettoyé et converti en majuscules.
+        annee: Année à cartographier.
+
+    Returns:
+        La figure Matplotlib et le nombre de communes détectées hors métropole + Corse. Ces communes
+        sont comptées dans le sous-titre mais ne sont pas dessinées.
+
+    Raises:
+        FileNotFoundError: si le Parquet d'entrée est absent.
+        ValueError: si la substance n'a aucune quantification pour l'année demandée.
+    """
     if not table_path.exists():
         msg = f"Table absente : {table_path}. Exécutez d'abord `pesticides-eau pesticides-captage`."
         raise FileNotFoundError(msg)
@@ -228,7 +316,20 @@ def write_substance_map(
     annee: int,
     output: Path,
 ) -> int:
-    """Écrit une carte PNG et retourne le nombre de communes non représentées."""
+    """Écrit une carte PNG à 200 DPI et retourne le nombre de communes non représentées.
+
+    Args:
+        table_path: Parquet produit par ``pesticides-captage``.
+        communes_path: GeoJSON des contours communaux.
+        substance: Code SISE de la substance.
+        annee: Année à cartographier.
+        output: Chemin de destination, obligatoirement terminé par ``.png`` ; son dossier parent est
+            créé si nécessaire.
+
+    Raises:
+        ValueError: si l'extension n'est pas PNG ou si aucune quantification n'existe pour l'année.
+        FileNotFoundError: si le Parquet d'entrée est absent.
+    """
     if output.suffix.lower() != ".png":
         msg = "Le format de sortie doit être PNG, avec une extension .png."
         raise ValueError(msg)
