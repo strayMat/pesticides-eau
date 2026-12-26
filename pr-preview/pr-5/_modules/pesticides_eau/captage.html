@@ -551,6 +551,34 @@
 <span class="sd">    conservée par code SISE. Cette table sert ensuite de filtre par jointure interne dans le pipeline :</span>
 <span class="sd">    les nitrates et toutes les autres substances hors référence ne sont pas propagés.</span>
 
+<span class="sd">    Exemple daté — familles incluses dans ``PAR_20260812.csv`` :</span>
+
+<span class="sd">    Les 13 familles entièrement incluses, soit 477 paramètres, sont :</span>
+
+<span class="sd">    - ``AM`` — PESTICIDES AMIDES, ACETAMIDES, … (56) ;</span>
+<span class="sd">    - ``AR`` — PESTICIDES ARYLOXYACIDES (25) ;</span>
+<span class="sd">    - ``CR`` — PESTICIDES CARBAMATES (75) ;</span>
+<span class="sd">    - ``LC`` — MÉTABOLITES DONT LA PERTINENCE N'A PAS ÉTÉ CARACTÉRISÉE (140) ;</span>
+<span class="sd">    - ``LN`` — MÉTABOLITES NON PERTINENTS (14) ;</span>
+<span class="sd">    - ``LP`` — MÉTABOLITES PERTINENTS (22) ;</span>
+<span class="sd">    - ``NA`` — PESTICIDES NITROPHENOLS ET ALCOOLS (16) ;</span>
+<span class="sd">    - ``PS`` — PESTICIDES SULFONYLUREES (26) ;</span>
+<span class="sd">    - ``PT`` — PESTICIDES PYRETHRINOIDES (27) ;</span>
+<span class="sd">    - ``ST`` — PESTICIDES STROBILURINES (8) ;</span>
+<span class="sd">    - ``TC`` — PESTICIDES TRICETONES (3) ;</span>
+<span class="sd">    - ``TZ`` — PESTICIDES TRIAZOLES (33) ;</span>
+<span class="sd">    - ``US`` — PESTICIDES UREES SUBSTITUEES (32).</span>
+
+<span class="sd">    Quatre familles sont partiellement incluses après exclusion de codes agrégés :</span>
+
+<span class="sd">    - ``OC`` — PESTICIDES ORGANOCHLORES (38/40) ;</span>
+<span class="sd">    - ``OP`` — PESTICIDES ORGANOPHOSPHORES (105/106) ;</span>
+<span class="sd">    - ``PD`` — PESTICIDES DIVERS (271/273) ;</span>
+<span class="sd">    - ``TR`` — PESTICIDES TRIAZINES (27/31).</span>
+
+<span class="sd">    Cette liste illustre un référentiel daté, pas une liste figée. Pour auditer une autre version,</span>
+<span class="sd">    utiliser ``pesticides-eau familles-pesticides --par &lt;fichier&gt;``.</span>
+
 <span class="sd">    La jointure avec la référence DME est une jointure gauche afin de conserver les codes PAR absents</span>
 <span class="sd">    de DME. Les catégories et seuils DME non nuls ont priorité. À défaut, ``LP``, ``LN`` et ``LC``</span>
 <span class="sd">    déterminent la pertinence du métabolite ; les autres codes retenus sont des substances actives.</span>

@@ -637,6 +637,32 @@ les conversions sont faites explicitement dans les étapes suivantes.</p>
 <code class="docutils literal notranslate"><span class="pre">LP</span></code>, <code class="docutils literal notranslate"><span class="pre">LN</span></code> et <code class="docutils literal notranslate"><span class="pre">LC</span></code>. Les agrégats de <code class="docutils literal notranslate"><span class="pre">CODES_AGREGATS</span></code> sont exclus et une seule ligne est
 conservée par code SISE. Cette table sert ensuite de filtre par jointure interne dans le pipeline :
 les nitrates et toutes les autres substances hors référence ne sont pas propagés.</p>
+<p>Exemple daté — familles incluses dans <code class="docutils literal notranslate"><span class="pre">PAR_20260812.csv</span></code> :</p>
+<p>Les 13 familles entièrement incluses, soit 477 paramètres, sont :</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">AM</span></code> — PESTICIDES AMIDES, ACETAMIDES, … (56) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">AR</span></code> — PESTICIDES ARYLOXYACIDES (25) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CR</span></code> — PESTICIDES CARBAMATES (75) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">LC</span></code> — MÉTABOLITES DONT LA PERTINENCE N’A PAS ÉTÉ CARACTÉRISÉE (140) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">LN</span></code> — MÉTABOLITES NON PERTINENTS (14) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">LP</span></code> — MÉTABOLITES PERTINENTS (22) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">NA</span></code> — PESTICIDES NITROPHENOLS ET ALCOOLS (16) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PS</span></code> — PESTICIDES SULFONYLUREES (26) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PT</span></code> — PESTICIDES PYRETHRINOIDES (27) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ST</span></code> — PESTICIDES STROBILURINES (8) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TC</span></code> — PESTICIDES TRICETONES (3) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TZ</span></code> — PESTICIDES TRIAZOLES (33) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">US</span></code> — PESTICIDES UREES SUBSTITUEES (32).</p></li>
+</ul>
+<p>Quatre familles sont partiellement incluses après exclusion de codes agrégés :</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">OC</span></code> — PESTICIDES ORGANOCHLORES (38/40) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">OP</span></code> — PESTICIDES ORGANOPHOSPHORES (105/106) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PD</span></code> — PESTICIDES DIVERS (271/273) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TR</span></code> — PESTICIDES TRIAZINES (27/31).</p></li>
+</ul>
+<p>Cette liste illustre un référentiel daté, pas une liste figée. Pour auditer une autre version,
+utiliser <code class="docutils literal notranslate"><span class="pre">pesticides-eau</span> <span class="pre">familles-pesticides</span> <span class="pre">--par</span> <span class="pre">&lt;fichier&gt;</span></code>.</p>
 <p>La jointure avec la référence DME est une jointure gauche afin de conserver les codes PAR absents
 de DME. Les catégories et seuils DME non nuls ont priorité. À défaut, <code class="docutils literal notranslate"><span class="pre">LP</span></code>, <code class="docutils literal notranslate"><span class="pre">LN</span></code> et <code class="docutils literal notranslate"><span class="pre">LC</span></code>
 déterminent la pertinence du métabolite ; les autres codes retenus sont des substances actives.
