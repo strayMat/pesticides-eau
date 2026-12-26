@@ -2,7 +2,8 @@ Référence de l’API
 ==================
 
 Cette page est générée avec Sphinx autodoc depuis les docstrings du paquet. Elle décrit le
-téléchargement, la sélection des pesticides, les transformations, l’agrégation et les cartes.
+téléchargement, la sélection des pesticides, les transformations, les agrégations par substance et
+par prélèvement, ainsi que les cartes.
 
 .. automodule:: pesticides_eau
 
@@ -27,6 +28,13 @@ Pipeline des captages
    :members:
    :undoc-members:
    :private-members:
+
+Sommes par prélèvement et famille
+---------------------------------
+
+.. automodule:: pesticides_eau.family
+   :members:
+   :undoc-members:
 
 Téléchargement des sources
 --------------------------

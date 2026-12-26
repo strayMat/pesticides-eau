@@ -11,6 +11,7 @@ from pesticides_eau.cli import cli
 
 
 def test_data_schema_docstring_covers_source_urls_and_output_columns(raw_dir: Path) -> None:
+    """Les deux grains et toutes leurs colonnes sont documentés dans le module public."""
     con = ibis.duckdb.connect()
     table = build_pesticides_captage_substance(
         con,
@@ -26,8 +27,25 @@ def test_data_schema_docstring_covers_source_urls_and_output_columns(raw_dir: Pa
         "https://github.com/strayMat/pesticides-eau/blob/main/data/pesticides_captage_substance.parquet"
         in documentation
     )
+    assert (
+        "https://github.com/strayMat/pesticides-eau/blob/main/data/pesticides_prelevements_familles_2022.parquet"
+        in documentation
+    )
     for column in table.columns:
         assert f"``{column}``" in documentation
+    for column in [
+        "referenceprel",
+        "inseecommune",
+        "annee",
+        "code_famille",
+        "famille",
+        "valeur",
+        "n_substances_analysees",
+        "n_substances_quantifiees",
+        "total_brut_pestot",
+    ]:
+        assert f"``{column}``" in documentation
+    assert "métabolites non pertinents ``LN``" in documentation
 
 
 def test_cli_help_documents_pesticide_filter_and_schema_url() -> None:
@@ -40,3 +58,16 @@ def test_cli_help_documents_pesticide_filter_and_schema_url() -> None:
     assert "PESTICIDES" in output
     assert "jointure interne" in output
     assert "https://straymat.github.io/pesticides-eau/data_schema.html" in output
+
+
+def test_cli_help_documents_family_sum_method() -> None:
+    result = CliRunner().invoke(cli, ["cartes-familles", "--help"])
+    output = " ".join(result.output.split())
+
+    assert result.exit_code == 0
+    assert "dans chaque prélèvement" in output
+    assert "maximum annuel de ces sommes" in output
+    assert "métabolites non pertinents" in output
+    assert "LN" in output
+    assert "LP, TR, PD, OP, OC" in output
+    assert "total_brut_pestot" in output
