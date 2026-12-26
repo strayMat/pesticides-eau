@@ -1,9 +1,56 @@
-"""Table des pesticides mesurés aux captages, par commune du captage, année et substance.
+"""Construit la table des pesticides mesurés aux captages, par commune, année et substance.
 
-Source : SISE-Eaux, fichiers CAP_PLV / CAP_RES du jeu data.gouv « Résultats du contrôle sanitaire de
-l'eau du robinet ». La commune retenue est `inseecommune` du prélèvement. Les catégories et les seuils
-suivent la méthodologie Dans mon eau v2 du 14 novembre 2025, avec un repli sur les familles PAR pour
-les codes absents de cette référence.
+Source et périmètre
+-------------------
+Le pipeline lit le jeu SISE-Eaux « Résultats du contrôle sanitaire de l'eau du robinet » :
+https://www.data.gouv.fr/datasets/resultats-du-controle-sanitaire-de-leau-du-robinet
+
+Seuls les fichiers ``CAP_PLV_*.txt`` (prélèvements aux captages, eaux brutes) et ``CAP_RES_*.txt``
+(résultats associés) sont lus. Les fichiers des autres installations, notamment ``UDI_*``, ``TTP_*``
+et ``DIS_*``, sont ignorés. La commune retenue est ``inseecommune`` du prélèvement, c'est-à-dire la
+commune du point de surveillance du captage, et non la liste des communes desservies.
+
+Sélection des pesticides
+------------------------
+Les pesticides sont séparés des autres substances par **deux filtres complémentaires** :
+
+1. ``read_pesticides_ref`` ne conserve dans le référentiel PAR que les paramètres dont
+   ``libfamilleparam`` commence par ``PESTICIDES`` **ou** dont ``cdfamilleparam`` vaut ``LP``, ``LN``
+   ou ``LC``. Le premier critère capture les familles de pesticides ; le second capture les
+   métabolites pertinents (``LP``), non pertinents (``LN``) et pertinents par défaut (``LC``), même
+   lorsque leur libellé de famille ne commence pas par ``PESTICIDES``. Les codes d'agrégats listés
+   dans ``CODES_AGREGATS`` (totaux pesticides et regroupements de substances) sont exclus.
+2. ``build_pesticides_captage_substance`` effectue une **jointure interne** entre les résultats et
+   cette référence filtrée. Un code absent de la référence — nitrate, paramètre microbiologique,
+   total exclu ou autre substance — est donc supprimé du résultat final. Les lignes PAR sont aussi
+   dédupliquées par code SISE avant cette jointure.
+
+Catégorie et seuils DME
+-----------------------
+La référence ``references_dme_v2_14112025.csv`` est jointe par code SISE. Ses catégories et ses seuils
+ont priorité. Pour un code absent de cette référence, le repli PAR classe les familles ``LP``, ``LN``
+et ``LC`` comme métabolites respectivement pertinents, non pertinents et pertinents par défaut ; les
+autres paramètres retenus sont des substances actives. Les seuils de repli sont 0,1 µg/L pour la
+limite de qualité, 0,9 µg/L pour l'indicateur d'un métabolite non pertinent et 0,1/0,7 µg/L pour la
+valeur sanitaire des substances pertinentes sans valeur DME spécifique.
+
+Les changements de pertinence datés de R471811 et des métabolites ESA/NOA/OXA du métolachlore sont
+appliqués selon l'année. La méthodologie source est « Dans mon eau », version 2 du 14 novembre 2025,
+pages 8 à 18 :
+https://dansmoneau.fr/wp-content/uploads/sites/37/2025/11/methodologie-dme_v2_14112025.pdf
+
+Transformations et agrégation
+-----------------------------
+Les valeurs ``rsana`` sont converties en nombres, mises à zéro lorsque ``rssigne = "<"`` et converties
+de ng/L en µg/L. Les prélèvements republiés sont dédupliqués par ``referenceprel`` ; lorsque le même
+paramètre apparaît plusieurs fois dans un prélèvement, sa valeur maximale est conservée. La table
+finale est agrégée par commune du captage x année x substance et conserve les substances analysées
+même sans quantification.
+
+Le grain, l'URL des données et la description de chaque colonne sont centralisés dans
+:mod:`pesticides_eau.data_schema`. Les seuils DME y sont utilisés comme indicateurs sur les eaux
+brutes, pas comme un bilan de conformité de l'eau distribuée. Les sommes réglementaires par
+prélèvement ne sont pas calculées dans cette table agrégée par substance.
 """
 
 import logging
@@ -51,7 +98,19 @@ RECLASSEMENTS_NON_PERTINENTS = {
 
 
 def find_cap_files(dirs: Iterable[Path], kind: str) -> list[Path]:
-    """Fichiers CAP_PLV_* ou CAP_RES_* dans les dossiers extraits."""
+    """Trouve uniquement les fichiers CAP d'un type donné dans les dossiers fournis.
+
+    Args:
+        dirs: Dossiers d'archives extraites, parcourus récursivement.
+        kind: ``PLV`` pour les prélèvements ou ``RES`` pour les résultats.
+
+    Returns:
+        Les chemins ``CAP_PLV_*.txt`` ou ``CAP_RES_*.txt``, triés par dossier puis par nom.
+
+    Raises:
+        FileNotFoundError: si aucun fichier ne correspond. Les fichiers UDI, TTP, DIS et les autres types
+            d'installation ne sont jamais retournés.
+    """
     dirs = list(dirs)
     files = [f for d in dirs for f in sorted(Path(d).rglob(f"CAP_{kind}_*.txt"))]
     if not files:
@@ -61,7 +120,17 @@ def find_cap_files(dirs: Iterable[Path], kind: str) -> list[Path]:
 
 
 def find_par_file(ref_dir: Path) -> Path:
-    """Référentiel des paramètres le plus récent (PAR_AAAAMMJJ.csv)."""
+    """Retourne le référentiel PAR le plus récent selon le tri lexicographique des noms.
+
+    Args:
+        ref_dir: Dossier de l'archive ``eaurob-ref-AAAAMMJJ`` extraite.
+
+    Returns:
+        Le dernier chemin ``PAR_*.csv`` trié par nom, parcouru récursivement.
+
+    Raises:
+        FileNotFoundError: si le dossier ne contient aucun référentiel PAR.
+    """
     files = sorted(Path(ref_dir).rglob("PAR_*.csv"))
     if not files:
         msg = f"Aucun référentiel PAR_*.csv dans {ref_dir}"
@@ -70,19 +139,46 @@ def find_par_file(ref_dir: Path) -> Path:
 
 
 def _read(con: ibis.BaseBackend, files: list[Path]) -> ir.Table:
+    """Lit des CSV SISE en varchar, avec en-tête et union par nom de colonne.
+
+    La lecture en varchar évite que DuckDB ne devine des types différents entre archives mensuelles ;
+    les conversions sont faites explicitement dans les étapes suivantes.
+    """
     return con.read_csv([str(f) for f in files], all_varchar=True, union_by_name=True, header=True)
 
 
 def _null_string() -> ir.StringValue:
+    """Retourne une expression NULL typée string pour les branches Ibis."""
     return ibis.null().cast("string")
 
 
 def _null_float() -> ir.FloatingValue:
+    """Retourne une expression NULL typée float64 pour les branches Ibis."""
     return ibis.null().cast("float64")
 
 
 def read_pesticides_ref(con: ibis.BaseBackend, par_path: Path) -> ir.Table:
-    """Substances pesticides avec catégories et seuils DME, ou famille PAR en repli."""
+    """Construit la référence des seuls pesticides, avec catégories et seuils DME ou repli PAR.
+
+    Le filtre PAR retient ``libfamilleparam LIKE 'PESTICIDES%'`` ou les familles de métabolites
+    ``LP``, ``LN`` et ``LC``. Les agrégats de ``CODES_AGREGATS`` sont exclus et une seule ligne est
+    conservée par code SISE. Cette table sert ensuite de filtre par jointure interne dans le pipeline :
+    les nitrates et toutes les autres substances hors référence ne sont pas propagés.
+
+    La jointure avec la référence DME est une jointure gauche afin de conserver les codes PAR absents
+    de DME. Les catégories et seuils DME non nuls ont priorité. À défaut, ``LP``, ``LN`` et ``LC``
+    déterminent la pertinence du métabolite ; les autres codes retenus sont des substances actives.
+    Les replis de seuils sont 0,1 µg/L pour la qualité, 0,9 µg/L pour l'indicateur des métabolites non
+    pertinents et 0,1/0,7 µg/L pour leur valeur sanitaire lorsqu'elle est applicable.
+
+    Args:
+        con: Connexion Ibis utilisée pour lire les CSV.
+        par_path: Chemin du fichier ``PAR_*.csv`` le plus récent.
+
+    Returns:
+        Une expression Ibis avec une ligne par code SISE pesticide et les colonnes ``categorie_2``,
+        ``categorie_3``, ``limite_qualite``, ``limite_indicative`` et ``valeur_sanitaire``.
+    """
     par = _read(con, [par_path])
     par = (
         par.filter(
@@ -147,7 +243,12 @@ def read_pesticides_ref(con: ibis.BaseBackend, par_path: Path) -> ir.Table:
 
 
 def _valeur_ug_l(res: ir.Table) -> ir.FloatingValue:
-    """Valeur numérique en µg/L ; 0 si inférieure à la limite de quantification (rssigne '<')."""
+    """Convertit le résultat SISE en µg/L et transforme les non-quantifications en zéro.
+
+    Si ``rsana`` existe, cette colonne est utilisée et ``rssigne = "<"`` force la valeur à zéro.
+    Sinon, ``valtraduite`` est utilisée. Les virgules décimales sont remplacées par des points et les
+    valeurs ``ng/L`` sont divisées par 1 000 ; les autres unités sont supposées être déjà en µg/L.
+    """
     if "rsana" in res.columns:
         brute = res.rsana.replace(",", ".").try_cast("float64")
         brute = ibis.ifelse(res.rssigne.strip() == "<", 0.0, brute)
@@ -158,7 +259,12 @@ def _valeur_ug_l(res: ir.Table) -> ir.FloatingValue:
 
 
 def _appliquer_reclassements(mesures: ir.Table) -> ir.Table:
-    """Applique les changements de pertinence datés explicitement dans la méthodologie DME."""
+    """Applique les changements de pertinence DME en vigueur à l'année du prélèvement.
+
+    Pour chaque année de bascule de ``RECLASSEMENTS_NON_PERTINENTS``, les années antérieures sont
+    forcées à ``pertinent`` avec les seuils de 0,1 et 0,1/0,7 µg/L. À partir de l'année de bascule,
+    la catégorie et les seuils de la référence DME sont conservés.
+    """
     for annee_bascule, codes in RECLASSEMENTS_NON_PERTINENTS.items():
         avant = mesures.cdparametresiseeaux.isin(list(codes)) & (mesures.annee < annee_bascule)
         mesures = mesures.mutate(
@@ -181,7 +287,31 @@ def build_pesticides_captage_substance(
     start_year: int,
     end_year: int,
 ) -> ir.Table:
-    """Construit l'expression ibis de la table commune du captage x année x substance."""
+    """Construit l'expression Ibis commune du captage x année x substance pesticide.
+
+    Étapes du pipeline :
+
+    1. lire seulement ``CAP_PLV`` et ``CAP_RES`` avec :func:`find_cap_files` ;
+    2. extraire l'année, la commune INSEE, le captage, la nature de l'eau et le code BSS des
+       prélèvements, filtrer les bornes d'années et dédupliquer par ``referenceprel`` ;
+    3. convertir les résultats en µg/L avec :func:`_valeur_ug_l` ;
+    4. joindre les résultats à :func:`read_pesticides_ref` par une **jointure interne**, qui écarte
+       tous les paramètres non retenus comme pesticides, puis garder le maximum par prélèvement et
+       substance et joindre les prélèvements CAP ;
+    5. appliquer les reclassements DME annuels, puis agréger les comptes, dépassements et
+       concentrations par ``inseecommune``, ``annee`` et substance.
+
+    Args:
+        con: Connexion Ibis, normalement DuckDB.
+        data_dirs: Dossiers contenant les archives annuelles ou mensuelles extraites.
+        par_path: Référentiel PAR utilisé pour sélectionner les pesticides.
+        start_year: Première année incluse.
+        end_year: Dernière année incluse.
+
+    Returns:
+        Une expression Ibis triée par commune, année et code SISE. Le schéma détaillé, les types et
+        l'URL des données sont documentés dans :mod:`pesticides_eau.data_schema`.
+    """
     data_dirs = list(data_dirs)
     plv_raw = _read(con, find_cap_files(data_dirs, "PLV"))
     res_raw = _read(con, find_cap_files(data_dirs, "RES"))
