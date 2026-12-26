@@ -9,6 +9,7 @@ from click.testing import CliRunner
 
 from pesticides_eau.captage import find_par_file
 from pesticides_eau.cli import cli
+from pesticides_eau.constants import DEFAULT_FAMILY_MAP_CODES
 from pesticides_eau.family import TOTAL_FAMILY_CODE, build_family_samples, top_family_codes
 from pesticides_eau.map import build_family_figure, write_family_map
 
@@ -88,6 +89,10 @@ def test_family_map_uses_sample_sums_and_writes_png(raw_dir: Path, tmp_path: Pat
     assert output.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
 
 
+def test_default_family_map_codes_are_explicit() -> None:
+    assert DEFAULT_FAMILY_MAP_CODES == ("LP", "TR", "PD", "OP", "OC")
+
+
 def test_cartes_familles_cli_writes_parquet_and_copies_maps(raw_dir: Path, tmp_path: Path) -> None:
     communes_path = tmp_path / "communes.geojson"
     _communes_geojson(communes_path)
@@ -101,6 +106,12 @@ def test_cartes_familles_cli_writes_parquet_and_copies_maps(raw_dir: Path, tmp_p
             "cartes-familles",
             "--annee",
             "2025",
+            "--famille",
+            "LC",
+            "--famille",
+            "PD",
+            "--famille",
+            "TR",
             "--raw-dir",
             str(raw_dir),
             "--data-dir",

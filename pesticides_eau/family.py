@@ -9,6 +9,11 @@ Le total inclut toutes les substances retenues par le filtre PAR, y compris les 
 pertinents ``LN``. La colonne ``total_brut_pestot`` conserve le total ``PESTOT`` déjà présent dans les
 données brutes lorsqu'il existe ; elle est nulle sur les lignes de famille et sur les prélèvements sans
 ``PESTOT``. Les cartes utilisent ``valeur`` sur les lignes ``TOTAL``, pas ce total brut incomplet.
+
+Les cartes produites par défaut sont ``TOTAL``, ``LP``, ``TR``, ``PD``, ``OP`` et ``OC``. Ce choix
+éditorial est explicite, et non un classement de fréquence : ``LN`` reste dans le Parquet et dans
+``TOTAL``, mais n'a pas de carte par défaut. La fonction :func:`top_family_codes` reste disponible
+pour établir un classement différent.
 """
 
 from collections.abc import Iterable

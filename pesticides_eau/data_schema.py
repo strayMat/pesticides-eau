@@ -125,6 +125,9 @@ Les substances sont ensuite additionnées **dans chaque prélèvement**, sépar�
 et pour ``TOTAL``. Ce total inclut toutes les substances retenues par le filtre PAR du pipeline, y
 compris les métabolites non pertinents ``LN``. Les cartes prennent ensuite le maximum annuel de ces
 sommes dans chaque commune : elles ne somment pas les maxima annuels déjà calculés par substance.
+Les cartes produites par défaut sont ``TOTAL``, ``LP``, ``TR``, ``PD``, ``OP`` et ``OC``. Ce choix
+d'affichage ne retire aucune famille du Parquet et ne modifie pas ``TOTAL`` : ``LN`` y reste notamment
+incluse, sans carte par défaut. L'option ``--famille`` de la CLI permet de choisir une autre liste.
 
 .. list-table::
    :header-rows: 1
