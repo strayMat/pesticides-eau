@@ -403,6 +403,7 @@
 terminal et reprise ci-dessous par Sphinx autodoc :</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>pesticides-eau<span class="w"> </span>--help
 <span class="gp">$ </span>pesticides-eau<span class="w"> </span>pesticides-captage<span class="w"> </span>--help
+<span class="gp">$ </span>pesticides-eau<span class="w"> </span>familles-pesticides<span class="w"> </span>--help
 <span class="gp">$ </span>pesticides-eau<span class="w"> </span>carte-substance<span class="w"> </span>--help
 </pre></div>
 </div>
@@ -417,8 +418,8 @@ schéma de la table produite à <a class="reference external" href="https://stra
 <dt class="sig sig-object py" id="pesticides_eau.cli.cli.callback">
 <span class="sig-name descname"><span class="pre">callback</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pesticides_eau.cli.cli.callback" title="Lien vers cette définition">#</a></dt>
 <dd><p>Construit les données d’exposition aux pesticides et leurs cartes communales.</p>
-<p>Commandes : <code class="docutils literal notranslate"><span class="pre">pesticides-captage</span></code> produit le Parquet des eaux brutes aux captages et
-<code class="docutils literal notranslate"><span class="pre">carte-substance</span></code> produit une carte PNG à partir de ce Parquet.</p>
+<p>Commandes : <code class="docutils literal notranslate"><span class="pre">pesticides-captage</span></code> produit le Parquet des eaux brutes aux captages,
+<code class="docutils literal notranslate"><span class="pre">familles-pesticides</span></code> audite le référentiel PAR et <code class="docutils literal notranslate"><span class="pre">carte-substance</span></code> produit une carte PNG.</p>
 <p>Guide web : <a class="reference external" href="https://straymat.github.io/pesticides-eau/cli.html">https://straymat.github.io/pesticides-eau/cli.html</a>
 Schéma des données : <a class="reference external" href="https://straymat.github.io/pesticides-eau/data_schema.html">https://straymat.github.io/pesticides-eau/data_schema.html</a></p>
 <dl class="field-list simple">
@@ -457,6 +458,31 @@ Schéma complet : <a class="reference external" href="https://straymat.github.io
 <li><p><strong>raw_dir</strong> (<em>Path</em>)</p></li>
 <li><p><strong>offline</strong> (<em>bool</em>)</p></li>
 <li><p><strong>output</strong> (<em>Path</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="audit-des-familles-du-referentiel-par">
+<h2>Audit des familles du référentiel PAR<a class="headerlink" href="#audit-des-familles-du-referentiel-par" title="Lien vers cette rubrique">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="pesticides_eau.cli.familles_pesticides.callback">
+<span class="sig-name descname"><span class="pre">callback</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_dir</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pesticides_eau.cli.familles_pesticides.callback" title="Lien vers cette définition">#</a></dt>
+<dd><p>Liste explicitement les paramètres PAR inclus et exclus par le pipeline.</p>
+<p>Chaque ligne de sortie donne le statut, le code et le libellé de famille, le code SISE, la substance
+et le motif. Le filtre est celui du pipeline : familles commençant par PESTICIDES ou codes LP, LN et
+LC, puis exclusion prioritaire des codes agrégés. La référence DME n’ajoute aucun code à cet audit.</p>
+<p>Sans –par, le référentiel en cache est réutilisé s’il existe, sinon le plus récent est téléchargé.
+Les doublons éventuels du fichier PAR sont conservés dans la sortie.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>par_path</strong> (<em>Path</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>raw_dir</strong> (<em>Path</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
@@ -551,6 +577,10 @@ les extensions .png sont acceptées pour la sortie.</p>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#construction-de-la-table-des-pesticides">Construction de la table des pesticides</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.cli.pesticides_captage.callback"><code class="docutils literal notranslate"><span class="pre">callback()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#audit-des-familles-du-referentiel-par">Audit des familles du référentiel PAR</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.cli.familles_pesticides.callback"><code class="docutils literal notranslate"><span class="pre">callback()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#carte-dune-substance">Carte d’une substance</a><ul class="nav section-nav flex-column">

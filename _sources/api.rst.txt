@@ -13,6 +13,13 @@ Constantes
    :members:
    :undoc-members:
 
+Analyse du référentiel PAR
+--------------------------
+
+.. automodule:: pesticides_eau.analysis
+   :members:
+   :undoc-members:
+
 Pipeline des captages
 ---------------------
 

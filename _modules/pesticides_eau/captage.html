@@ -442,10 +442,16 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">ibis.expr.types</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ir</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ibis</span><span class="w"> </span><span class="kn">import</span> <span class="n">_</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">pesticides_eau.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">CODES_AGREGATS</span> <span class="k">as</span> <span class="n">CODES_AGREGATS</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pesticides_eau.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">FAMILLES_METABOLITES</span><span class="p">,</span>
+    <span class="n">pesticide_family_predicates</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pesticides_eau.constants</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">DME_REFERENCE</span><span class="p">,</span>
     <span class="n">INCERTITUDE_MESURE</span><span class="p">,</span>
-    <span class="n">PESTOT_CODE</span><span class="p">,</span>
     <span class="n">SEUIL_BRUTE_SUBSTANCE</span><span class="p">,</span>
     <span class="n">SEUIL_EDCH_SUBSTANCE</span><span class="p">,</span>
     <span class="n">SEUIL_METABOLITE_NON_PERTINENT</span><span class="p">,</span>
@@ -453,24 +459,6 @@
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
-<span class="n">FAMILLES_METABOLITES</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"LP"</span><span class="p">:</span> <span class="s2">"pertinent"</span><span class="p">,</span>
-    <span class="s2">"LN"</span><span class="p">:</span> <span class="s2">"non_pertinent"</span><span class="p">,</span>
-    <span class="s2">"LC"</span><span class="p">:</span> <span class="s2">"pertinent_par_defaut"</span><span class="p">,</span>
-<span class="p">}</span>
-<span class="n">CODES_AGREGATS</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="n">PESTOT_CODE</span><span class="p">,</span>
-    <span class="s2">"TOTALPESTICIDE"</span><span class="p">,</span>
-    <span class="s2">"TOTALPESTICIDEALL"</span><span class="p">,</span>
-    <span class="s2">"ATRZMET"</span><span class="p">,</span>
-    <span class="s2">"DD_S1"</span><span class="p">,</span>
-    <span class="s2">"MM_INC"</span><span class="p">,</span>
-    <span class="s2">"OCT"</span><span class="p">,</span>
-    <span class="s2">"OPT"</span><span class="p">,</span>
-    <span class="s2">"TBZMETA"</span><span class="p">,</span>
-    <span class="s2">"TERBMME"</span><span class="p">,</span>
-    <span class="s2">"TRZ_TOT"</span><span class="p">,</span>
-<span class="p">}</span>
 <span class="n">RECLASSEMENTS_NON_PERTINENTS</span> <span class="o">=</span> <span class="p">{</span>
     <span class="mi">2025</span><span class="p">:</span> <span class="p">(</span><span class="s2">"471811R"</span><span class="p">,</span> <span class="s2">"R471811"</span><span class="p">),</span>
     <span class="mi">2023</span><span class="p">:</span> <span class="p">(</span><span class="s2">"ESAMTC"</span><span class="p">,</span> <span class="s2">"MTCESA"</span><span class="p">,</span> <span class="s2">"MTCNOA"</span><span class="p">,</span> <span class="s2">"NOAMTC"</span><span class="p">),</span>
@@ -563,6 +551,34 @@
 <span class="sd">    conservée par code SISE. Cette table sert ensuite de filtre par jointure interne dans le pipeline :</span>
 <span class="sd">    les nitrates et toutes les autres substances hors référence ne sont pas propagés.</span>
 
+<span class="sd">    Exemple daté — familles incluses dans ``PAR_20260812.csv`` :</span>
+
+<span class="sd">    Les 13 familles entièrement incluses, soit 477 paramètres, sont :</span>
+
+<span class="sd">    - ``AM`` — PESTICIDES AMIDES, ACETAMIDES, … (56) ;</span>
+<span class="sd">    - ``AR`` — PESTICIDES ARYLOXYACIDES (25) ;</span>
+<span class="sd">    - ``CR`` — PESTICIDES CARBAMATES (75) ;</span>
+<span class="sd">    - ``LC`` — MÉTABOLITES DONT LA PERTINENCE N'A PAS ÉTÉ CARACTÉRISÉE (140) ;</span>
+<span class="sd">    - ``LN`` — MÉTABOLITES NON PERTINENTS (14) ;</span>
+<span class="sd">    - ``LP`` — MÉTABOLITES PERTINENTS (22) ;</span>
+<span class="sd">    - ``NA`` — PESTICIDES NITROPHENOLS ET ALCOOLS (16) ;</span>
+<span class="sd">    - ``PS`` — PESTICIDES SULFONYLUREES (26) ;</span>
+<span class="sd">    - ``PT`` — PESTICIDES PYRETHRINOIDES (27) ;</span>
+<span class="sd">    - ``ST`` — PESTICIDES STROBILURINES (8) ;</span>
+<span class="sd">    - ``TC`` — PESTICIDES TRICETONES (3) ;</span>
+<span class="sd">    - ``TZ`` — PESTICIDES TRIAZOLES (33) ;</span>
+<span class="sd">    - ``US`` — PESTICIDES UREES SUBSTITUEES (32).</span>
+
+<span class="sd">    Quatre familles sont partiellement incluses après exclusion de codes agrégés :</span>
+
+<span class="sd">    - ``OC`` — PESTICIDES ORGANOCHLORES (38/40) ;</span>
+<span class="sd">    - ``OP`` — PESTICIDES ORGANOPHOSPHORES (105/106) ;</span>
+<span class="sd">    - ``PD`` — PESTICIDES DIVERS (271/273) ;</span>
+<span class="sd">    - ``TR`` — PESTICIDES TRIAZINES (27/31).</span>
+
+<span class="sd">    Cette liste illustre un référentiel daté, pas une liste figée. Pour auditer une autre version,</span>
+<span class="sd">    utiliser ``pesticides-eau familles-pesticides --par &lt;fichier&gt;``.</span>
+
 <span class="sd">    La jointure avec la référence DME est une jointure gauche afin de conserver les codes PAR absents</span>
 <span class="sd">    de DME. Les catégories et seuils DME non nuls ont priorité. À défaut, ``LP``, ``LN`` et ``LC``</span>
 <span class="sd">    déterminent la pertinence du métabolite ; les autres codes retenus sont des substances actives.</span>
@@ -578,11 +594,9 @@
 <span class="sd">        ``categorie_3``, ``limite_qualite``, ``limite_indicative`` et ``valeur_sanitaire``.</span>
 <span class="sd">    """</span>
     <span class="n">par</span> <span class="o">=</span> <span class="n">_read</span><span class="p">(</span><span class="n">con</span><span class="p">,</span> <span class="p">[</span><span class="n">par_path</span><span class="p">])</span>
+    <span class="n">famille_pesticides</span><span class="p">,</span> <span class="n">famille_metabolite</span><span class="p">,</span> <span class="n">aggregate</span> <span class="o">=</span> <span class="n">pesticide_family_predicates</span><span class="p">(</span><span class="n">par</span><span class="p">)</span>
     <span class="n">par</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">par</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
-            <span class="n">par</span><span class="o">.</span><span class="n">libfamilleparam</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"PESTICIDES"</span><span class="p">)</span> <span class="o">|</span> <span class="n">par</span><span class="o">.</span><span class="n">cdfamilleparam</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">FAMILLES_METABOLITES</span><span class="p">)),</span>
-            <span class="o">~</span><span class="n">par</span><span class="o">.</span><span class="n">cdparametresiseeaux</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">CODES_AGREGATS</span><span class="p">)),</span>
-        <span class="p">)</span>
+        <span class="n">par</span><span class="o">.</span><span class="n">filter</span><span class="p">((</span><span class="n">famille_pesticides</span> <span class="o">|</span> <span class="n">famille_metabolite</span><span class="p">)</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">aggregate</span><span class="p">)</span>
         <span class="o">.</span><span class="n">select</span><span class="p">(</span>
             <span class="n">cdparametresiseeaux</span><span class="o">=</span><span class="n">par</span><span class="o">.</span><span class="n">cdparametresiseeaux</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span>
             <span class="n">libminparametre</span><span class="o">=</span><span class="n">par</span><span class="o">.</span><span class="n">libminparametre</span><span class="p">,</span>

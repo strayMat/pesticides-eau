@@ -439,6 +439,58 @@ mesure de 30 % dans les valeurs sanitaires de repli, par exemple <code class="do
 conformité de l’eau distribuée.</p>
 </section>
 </section>
+<section id="module-pesticides_eau.analysis">
+<span id="analyse-du-referentiel-par"></span><h2>Analyse du référentiel PAR<a class="headerlink" href="#module-pesticides_eau.analysis" title="Lien vers cette rubrique">#</a></h2>
+<p>Audit explicite de la sélection des pesticides dans le référentiel PAR.</p>
+<p>Le pipeline inclut les paramètres dont <code class="docutils literal notranslate"><span class="pre">libfamilleparam</span></code> commence par <code class="docutils literal notranslate"><span class="pre">PESTICIDES</span></code> ou dont
+<code class="docutils literal notranslate"><span class="pre">cdfamilleparam</span></code> vaut <code class="docutils literal notranslate"><span class="pre">LP</span></code> (métabolite pertinent), <code class="docutils literal notranslate"><span class="pre">LN</span></code> (non pertinent) ou <code class="docutils literal notranslate"><span class="pre">LC</span></code> (pertinent par
+défaut). Les codes de <code class="docutils literal notranslate"><span class="pre">CODES_AGREGATS</span></code> sont ensuite exclus, y compris lorsque leur famille est
+incluse. Tous les autres paramètres sont hors périmètre.</p>
+<p><a class="reference internal" href="#pesticides_eau.analysis.pesticide_family_predicates" title="pesticides_eau.analysis.pesticide_family_predicates"><code class="xref py py-func docutils literal notranslate"><span class="pre">pesticide_family_predicates()</span></code></a> partage ces règles avec <a class="reference internal" href="#module-pesticides_eau.captage" title="pesticides_eau.captage"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pesticides_eau.captage</span></code></a>.
+<a class="reference internal" href="#pesticides_eau.analysis.audit_pesticides_ref" title="pesticides_eau.analysis.audit_pesticides_ref"><code class="xref py py-func docutils literal notranslate"><span class="pre">audit_pesticides_ref()</span></code></a> les applique à chaque ligne du fichier PAR et retourne le code SISE, la
+substance, la famille, un booléen <code class="docutils literal notranslate"><span class="pre">inclus</span></code> et un <code class="docutils literal notranslate"><span class="pre">motif</span></code> explicite. La référence DME n’intervient
+pas dans cet audit : elle enrichit les catégories et seuils après la sélection PAR, sans ajouter de
+codes.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="pesticides_eau.analysis.pesticide_family_predicates">
+<span class="sig-name descname"><span class="pre">pesticide_family_predicates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">par</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pesticides_eau/analysis.html#pesticide_family_predicates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pesticides_eau.analysis.pesticide_family_predicates" title="Lien vers cette définition">#</a></dt>
+<dd><p>Retourne les indicateurs famille pesticide, famille métabolite et agrégat.</p>
+<p>Les valeurs nulles sont traitées comme <code class="docutils literal notranslate"><span class="pre">False</span></code>. Dans le pipeline, cela équivaut au rejet des
+lignes incomplètes par le filtre, tout en permettant à l’audit de les afficher explicitement.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>par</strong> (<em>Table</em>)</p>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p>tuple[<em>BooleanValue</em>, <em>BooleanValue</em>, <em>BooleanValue</em>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pesticides_eau.analysis.audit_pesticides_ref">
+<span class="sig-name descname"><span class="pre">audit_pesticides_ref</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">con</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">par_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pesticides_eau/analysis.html#audit_pesticides_ref"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pesticides_eau.analysis.audit_pesticides_ref" title="Lien vers cette définition">#</a></dt>
+<dd><p>Audite chaque paramètre du référentiel PAR avec le filtre exact du pipeline.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>con</strong> (<em>BaseBackend</em>) – Connexion Ibis utilisée pour lire le CSV.</p></li>
+<li><p><strong>par_path</strong> (<em>Path</em>) – Fichier <code class="docutils literal notranslate"><span class="pre">PAR_*.csv</span></code> à analyser.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Renvoie<span class="colon">:</span></dt>
+<dd class="field-even"><p>Une expression Ibis triée avec les colonnes <code class="docutils literal notranslate"><span class="pre">code_sise</span></code>, <code class="docutils literal notranslate"><span class="pre">substance</span></code>, <code class="docutils literal notranslate"><span class="pre">code_famille</span></code>,
+<code class="docutils literal notranslate"><span class="pre">famille</span></code>, <code class="docutils literal notranslate"><span class="pre">inclus</span></code> et <code class="docutils literal notranslate"><span class="pre">motif</span></code>. Les doublons éventuels du PAR sont conservés pour rendre
+l’audit fidèle au fichier source. Le motif <code class="docutils literal notranslate"><span class="pre">code</span> <span class="pre">agrégat</span> <span class="pre">exclu</span></code> est prioritaire sur les
+motifs de famille.</p>
+</dd>
+<dt class="field-odd">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>Table</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
 <section id="module-pesticides_eau.captage">
 <span id="pipeline-des-captages"></span><h2>Pipeline des captages<a class="headerlink" href="#module-pesticides_eau.captage" title="Lien vers cette rubrique">#</a></h2>
 <p>Construit la table des pesticides mesurés aux captages, par commune, année et substance.</p>
@@ -585,6 +637,32 @@ les conversions sont faites explicitement dans les étapes suivantes.</p>
 <code class="docutils literal notranslate"><span class="pre">LP</span></code>, <code class="docutils literal notranslate"><span class="pre">LN</span></code> et <code class="docutils literal notranslate"><span class="pre">LC</span></code>. Les agrégats de <code class="docutils literal notranslate"><span class="pre">CODES_AGREGATS</span></code> sont exclus et une seule ligne est
 conservée par code SISE. Cette table sert ensuite de filtre par jointure interne dans le pipeline :
 les nitrates et toutes les autres substances hors référence ne sont pas propagés.</p>
+<p>Exemple daté — familles incluses dans <code class="docutils literal notranslate"><span class="pre">PAR_20260812.csv</span></code> :</p>
+<p>Les 13 familles entièrement incluses, soit 477 paramètres, sont :</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">AM</span></code> — PESTICIDES AMIDES, ACETAMIDES, … (56) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">AR</span></code> — PESTICIDES ARYLOXYACIDES (25) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CR</span></code> — PESTICIDES CARBAMATES (75) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">LC</span></code> — MÉTABOLITES DONT LA PERTINENCE N’A PAS ÉTÉ CARACTÉRISÉE (140) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">LN</span></code> — MÉTABOLITES NON PERTINENTS (14) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">LP</span></code> — MÉTABOLITES PERTINENTS (22) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">NA</span></code> — PESTICIDES NITROPHENOLS ET ALCOOLS (16) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PS</span></code> — PESTICIDES SULFONYLUREES (26) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PT</span></code> — PESTICIDES PYRETHRINOIDES (27) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ST</span></code> — PESTICIDES STROBILURINES (8) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TC</span></code> — PESTICIDES TRICETONES (3) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TZ</span></code> — PESTICIDES TRIAZOLES (33) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">US</span></code> — PESTICIDES UREES SUBSTITUEES (32).</p></li>
+</ul>
+<p>Quatre familles sont partiellement incluses après exclusion de codes agrégés :</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">OC</span></code> — PESTICIDES ORGANOCHLORES (38/40) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">OP</span></code> — PESTICIDES ORGANOPHOSPHORES (105/106) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PD</span></code> — PESTICIDES DIVERS (271/273) ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TR</span></code> — PESTICIDES TRIAZINES (27/31).</p></li>
+</ul>
+<p>Cette liste illustre un référentiel daté, pas une liste figée. Pour auditer une autre version,
+utiliser <code class="docutils literal notranslate"><span class="pre">pesticides-eau</span> <span class="pre">familles-pesticides</span> <span class="pre">--par</span> <span class="pre">&lt;fichier&gt;</span></code>.</p>
 <p>La jointure avec la référence DME est une jointure gauche afin de conserver les codes PAR absents
 de DME. Les catégories et seuils DME non nuls ont priorité. À défaut, <code class="docutils literal notranslate"><span class="pre">LP</span></code>, <code class="docutils literal notranslate"><span class="pre">LN</span></code> et <code class="docutils literal notranslate"><span class="pre">LC</span></code>
 déterminent la pertinence du métabolite ; les autres codes retenus sont des substances actives.
@@ -987,6 +1065,11 @@ créé si nécessaire.</p></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#chemins-et-configuration">Chemins et configuration</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sources">Sources</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#periode-et-seuils">Période et seuils</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-pesticides_eau.analysis">Analyse du référentiel PAR</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.analysis.pesticide_family_predicates"><code class="docutils literal notranslate"><span class="pre">pesticide_family_predicates()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.analysis.audit_pesticides_ref"><code class="docutils literal notranslate"><span class="pre">audit_pesticides_ref()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-pesticides_eau.captage">Pipeline des captages</a><ul class="nav section-nav flex-column">

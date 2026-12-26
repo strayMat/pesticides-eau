@@ -8,6 +8,7 @@ terminal et reprise ci-dessous par Sphinx autodoc :
 
    $ pesticides-eau --help
    $ pesticides-eau pesticides-captage --help
+   $ pesticides-eau familles-pesticides --help
    $ pesticides-eau carte-substance --help
 
 .. automodule:: pesticides_eau.cli
@@ -21,6 +22,11 @@ Construction de la table des pesticides
 ---------------------------------------
 
 .. autofunction:: pesticides_eau.cli.pesticides_captage.callback
+
+Audit des familles du référentiel PAR
+-------------------------------------
+
+.. autofunction:: pesticides_eau.cli.familles_pesticides.callback
 
 Carte d’une substance
 ---------------------
