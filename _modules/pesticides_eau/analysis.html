@@ -397,6 +397,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">ibis</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">ibis.expr.types</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ir</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pesticides_eau.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">PESTOT_CODE</span>
 
@@ -474,6 +475,24 @@
         <span class="n">inclus</span><span class="o">=</span><span class="n">inclus</span><span class="p">,</span>
         <span class="n">motif</span><span class="o">=</span><span class="n">motif</span><span class="p">,</span>
     <span class="p">)</span><span class="o">.</span><span class="n">order_by</span><span class="p">(</span><span class="n">ibis</span><span class="o">.</span><span class="n">desc</span><span class="p">(</span><span class="s2">"inclus"</span><span class="p">),</span> <span class="s2">"code_famille"</span><span class="p">,</span> <span class="s2">"famille"</span><span class="p">,</span> <span class="s2">"code_sise"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="format_audit_summary">
+<a class="viewcode-back" href="../../api.html#pesticides_eau.analysis.format_audit_summary">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">format_audit_summary</span><span class="p">(</span><span class="n">audit</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Met en forme le décompte des paramètres inclus et exclus, avec la source auditée.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        audit: Résultat de :func:`audit_pesticides_ref` exécuté, avec la colonne booléenne ``inclus``.</span>
+<span class="sd">        source: Chemin du fichier ``PAR_*.csv`` analysé.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Une chaîne de la forme ``"N paramètres inclus, M paramètres exclus.\\nSource : ..."``.</span>
+<span class="sd">    """</span>
+    <span class="n">n_inclus</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">audit</span><span class="p">[</span><span class="s2">"inclus"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+    <span class="n">n_exclus</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">audit</span><span class="p">)</span> <span class="o">-</span> <span class="n">n_inclus</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n_inclus</span><span class="si">}</span><span class="s2"> paramètres inclus, </span><span class="si">{</span><span class="n">n_exclus</span><span class="si">}</span><span class="s2"> paramètres exclus.</span><span class="se">\n</span><span class="s2">Source : </span><span class="si">{</span><span class="n">source</span><span class="si">}</span><span class="s2">"</span></div>
 
 </pre></div>
 

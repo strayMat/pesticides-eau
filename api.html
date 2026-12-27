@@ -495,6 +495,26 @@ motifs de famille.</p>
 </dl>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="pesticides_eau.analysis.format_audit_summary">
+<span class="sig-name descname"><span class="pre">format_audit_summary</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">audit</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pesticides_eau/analysis.html#format_audit_summary"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pesticides_eau.analysis.format_audit_summary" title="Lien vers cette définition">#</a></dt>
+<dd><p>Met en forme le décompte des paramètres inclus et exclus, avec la source auditée.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>audit</strong> (<em>DataFrame</em>) – Résultat de <a class="reference internal" href="#pesticides_eau.analysis.audit_pesticides_ref" title="pesticides_eau.analysis.audit_pesticides_ref"><code class="xref py py-func docutils literal notranslate"><span class="pre">audit_pesticides_ref()</span></code></a> exécuté, avec la colonne booléenne <code class="docutils literal notranslate"><span class="pre">inclus</span></code>.</p></li>
+<li><p><strong>source</strong> (<em>Path</em><em> | </em><em>str</em>) – Chemin du fichier <code class="docutils literal notranslate"><span class="pre">PAR_*.csv</span></code> analysé.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Renvoie<span class="colon">:</span></dt>
+<dd class="field-even"><p>Une chaîne de la forme <code class="docutils literal notranslate"><span class="pre">&quot;N</span> <span class="pre">paramètres</span> <span class="pre">inclus,</span> <span class="pre">M</span> <span class="pre">paramètres</span> <span class="pre">exclus.\nSource</span> <span class="pre">:</span> <span class="pre">...&quot;</span></code>.</p>
+</dd>
+<dt class="field-odd">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
 </section>
 <section id="module-pesticides_eau.captage">
 <span id="pipeline-des-captages"></span><h2>Pipeline des captages<a class="headerlink" href="#module-pesticides_eau.captage" title="Lien vers cette rubrique">#</a></h2>
@@ -667,7 +687,7 @@ les nitrates et toutes les autres substances hors référence ne sont pas propag
 <li><p><code class="docutils literal notranslate"><span class="pre">TR</span></code> — PESTICIDES TRIAZINES (27/31).</p></li>
 </ul>
 <p>Cette liste illustre un référentiel daté, pas une liste figée. Pour auditer une autre version,
-utiliser <code class="docutils literal notranslate"><span class="pre">pesticides-eau</span> <span class="pre">familles-pesticides</span> <span class="pre">--par</span> <span class="pre">&lt;fichier&gt;</span></code>.</p>
+utiliser le notebook <code class="docutils literal notranslate"><span class="pre">notebooks/audit_familles_pesticides.py</span></code>.</p>
 <p>La jointure avec la référence DME est une jointure gauche afin de conserver les codes PAR absents
 de DME. Les catégories et seuils DME non nuls ont priorité. À défaut, <code class="docutils literal notranslate"><span class="pre">LP</span></code>, <code class="docutils literal notranslate"><span class="pre">LN</span></code> et <code class="docutils literal notranslate"><span class="pre">LC</span></code>
 déterminent la pertinence du métabolite ; les autres codes retenus sont des substances actives.
@@ -726,10 +746,27 @@ la catégorie et les seuils de la référence DME sont conservés.</p>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="pesticides_eau.captage.build_pesticides_captage_substance">
-<span class="sig-name descname"><span class="pre">build_pesticides_captage_substance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">con</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_dirs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">par_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_year</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end_year</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pesticides_eau/captage.html#build_pesticides_captage_substance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pesticides_eau.captage.build_pesticides_captage_substance" title="Lien vers cette définition">#</a></dt>
-<dd><p>Construit l’expression Ibis commune du captage x année x substance pesticide.</p>
-<p>Étapes du pipeline :</p>
+<dt class="sig sig-object py" id="pesticides_eau.captage._lire_resultats">
+<span class="sig-name descname"><span class="pre">_lire_resultats</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">con</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_dirs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pesticides_eau/captage.html#_lire_resultats"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pesticides_eau.captage._lire_resultats" title="Lien vers cette définition">#</a></dt>
+<dd><p>Lit les fichiers <code class="docutils literal notranslate"><span class="pre">CAP_RES</span></code> en µg/L avec <code class="docutils literal notranslate"><span class="pre">referenceprel</span></code> et le code SISE nettoyé.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>con</strong> (<em>BaseBackend</em>)</p></li>
+<li><p><strong>data_dirs</strong> (<em>Iterable</em><em>[</em><em>Path</em><em>]</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Table</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pesticides_eau.captage.prepare_measurements">
+<span class="sig-name descname"><span class="pre">prepare_measurements</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">con</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_dirs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">par_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_year</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end_year</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pesticides_eau/captage.html#prepare_measurements"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pesticides_eau.captage.prepare_measurements" title="Lien vers cette définition">#</a></dt>
+<dd><p>Prépare les mesures pesticide par prélèvement et substance, seuils DME appliqués.</p>
+<p>Socle commun aux trois tables (substance, famille aux captages, sommes par prélèvement) :</p>
 <ol class="arabic simple">
 <li><p>lire seulement <code class="docutils literal notranslate"><span class="pre">CAP_PLV</span></code> et <code class="docutils literal notranslate"><span class="pre">CAP_RES</span></code> avec <a class="reference internal" href="#pesticides_eau.captage.find_cap_files" title="pesticides_eau.captage.find_cap_files"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_cap_files()</span></code></a> ;</p></li>
 <li><p>extraire l’année, la commune INSEE, le captage, la nature de l’eau et le code BSS des
@@ -738,9 +775,76 @@ prélèvements, filtrer les bornes d’années et dédupliquer par <code class="
 <li><p>joindre les résultats à <a class="reference internal" href="#pesticides_eau.captage.read_pesticides_ref" title="pesticides_eau.captage.read_pesticides_ref"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_pesticides_ref()</span></code></a> par une <strong>jointure interne</strong>, qui écarte
 tous les paramètres non retenus comme pesticides, puis garder le maximum par prélèvement et
 substance et joindre les prélèvements CAP ;</p></li>
-<li><p>appliquer les reclassements DME annuels, puis agréger les comptes, dépassements et
-concentrations par <code class="docutils literal notranslate"><span class="pre">inseecommune</span></code>, <code class="docutils literal notranslate"><span class="pre">annee</span></code> et substance.</p></li>
+<li><p>appliquer les reclassements DME annuels (<a class="reference internal" href="#pesticides_eau.captage._appliquer_reclassements" title="pesticides_eau.captage._appliquer_reclassements"><code class="xref py py-func docutils literal notranslate"><span class="pre">_appliquer_reclassements()</span></code></a>).</p></li>
 </ol>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>con</strong> (<em>BaseBackend</em>) – Connexion Ibis, normalement DuckDB.</p></li>
+<li><p><strong>data_dirs</strong> (<em>Iterable</em><em>[</em><em>Path</em><em>]</em>) – Dossiers contenant les archives annuelles ou mensuelles extraites.</p></li>
+<li><p><strong>par_path</strong> (<em>Path</em>) – Référentiel PAR utilisé pour sélectionner les pesticides.</p></li>
+<li><p><strong>start_year</strong> (<em>int</em>) – Première année incluse.</p></li>
+<li><p><strong>end_year</strong> (<em>int</em>) – Dernière année incluse.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Renvoie<span class="colon">:</span></dt>
+<dd class="field-even"><p>Une ligne par prélèvement x substance pesticide, avec <code class="docutils literal notranslate"><span class="pre">referenceprel</span></code>, <code class="docutils literal notranslate"><span class="pre">valeur</span></code> (µg/L,
+non-quantifications à zéro), les colonnes de toute substance retenue
+(<code class="xref py py-data docutils literal notranslate"><span class="pre">COLONNES_SUBSTANCE</span></code>) et celles du prélèvement : <code class="docutils literal notranslate"><span class="pre">code_captage</span></code>, <code class="docutils literal notranslate"><span class="pre">inseecommune</span></code>,
+<code class="docutils literal notranslate"><span class="pre">nature_eau</span></code>, <code class="docutils literal notranslate"><span class="pre">codebss</span></code> et <code class="docutils literal notranslate"><span class="pre">annee</span></code>.</p>
+</dd>
+<dt class="field-odd">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>Table</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pesticides_eau.captage._indicateurs_seuils">
+<span class="sig-name descname"><span class="pre">_indicateurs_seuils</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mesures</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pesticides_eau/captage.html#_indicateurs_seuils"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pesticides_eau.captage._indicateurs_seuils" title="Lien vers cette définition">#</a></dt>
+<dd><p>Ajoute les indicateurs booléens de quantification et de dépassement des seuils DME.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>mesures</strong> (<em>Table</em>)</p>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Table</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pesticides_eau.captage._aggregate_commune">
+<span class="sig-name descname"><span class="pre">_aggregate_commune</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">table</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maille</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metriques</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pesticides_eau/captage.html#_aggregate_commune"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pesticides_eau.captage._aggregate_commune" title="Lien vers cette définition">#</a></dt>
+<dd><p>Agrège des lignes par prélèvement au grain commune du captage x année + <code class="docutils literal notranslate"><span class="pre">maille</span></code>.</p>
+<p>La table doit porter <code class="docutils literal notranslate"><span class="pre">referenceprel</span></code>, <code class="docutils literal notranslate"><span class="pre">code_captage</span></code>, <code class="docutils literal notranslate"><span class="pre">nature_eau</span></code> et les indicateurs
+booléens <code class="docutils literal notranslate"><span class="pre">est_quantifie</span></code>, <code class="docutils literal notranslate"><span class="pre">est_depassement</span></code>, <code class="docutils literal notranslate"><span class="pre">est_depassement_indicatif</span></code> et
+<code class="docutils literal notranslate"><span class="pre">est_depassement_sanitaire</span></code> (voir <a class="reference internal" href="#pesticides_eau.captage._indicateurs_seuils" title="pesticides_eau.captage._indicateurs_seuils"><code class="xref py py-func docutils literal notranslate"><span class="pre">_indicateurs_seuils()</span></code></a>), calculés sur la quantité qui
+intéresse l’appelant (substance ou famille). Les <code class="docutils literal notranslate"><span class="pre">metriques</span></code> propres à chaque grain sont
+agrégées dans le même passage ; <code class="docutils literal notranslate"><span class="pre">ratio_depassements</span></code> est ajouté ensuite.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>table</strong> (<em>Table</em>)</p></li>
+<li><p><strong>maille</strong> (<em>list</em><em>[</em><em>str</em><em>]</em>)</p></li>
+<li><p><strong>metriques</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Value</em><em>]</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Table</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pesticides_eau.captage.build_pesticides_captage_substance">
+<span class="sig-name descname"><span class="pre">build_pesticides_captage_substance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">con</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_dirs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">par_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_year</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end_year</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pesticides_eau/captage.html#build_pesticides_captage_substance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pesticides_eau.captage.build_pesticides_captage_substance" title="Lien vers cette définition">#</a></dt>
+<dd><p>Construit l’expression Ibis commune du captage x année x substance pesticide.</p>
+<p>Les mesures par prélèvement et substance viennent de <a class="reference internal" href="#pesticides_eau.captage.prepare_measurements" title="pesticides_eau.captage.prepare_measurements"><code class="xref py py-func docutils literal notranslate"><span class="pre">prepare_measurements()</span></code></a> (lecture des
+seuls <code class="docutils literal notranslate"><span class="pre">CAP_PLV</span></code> et <code class="docutils literal notranslate"><span class="pre">CAP_RES</span></code>, filtre PAR, conversion en µg/L, reclassements DME annuels).
+Elles sont ensuite agrégées par <code class="docutils literal notranslate"><span class="pre">inseecommune</span></code>, <code class="docutils literal notranslate"><span class="pre">annee</span></code> et substance via
+<a class="reference internal" href="#pesticides_eau.captage._aggregate_commune" title="pesticides_eau.captage._aggregate_commune"><code class="xref py py-func docutils literal notranslate"><span class="pre">_aggregate_commune()</span></code></a>, avec les compteurs propres aux substances : dépassement du seuil
+eaux brutes de 2 µg/L, concentration moyenne et codes BSS des captages.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1275,6 +1379,7 @@ créé si nécessaire.</p></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-pesticides_eau.analysis">Analyse du référentiel PAR</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.analysis.pesticide_family_predicates"><code class="docutils literal notranslate"><span class="pre">pesticide_family_predicates()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.analysis.audit_pesticides_ref"><code class="docutils literal notranslate"><span class="pre">audit_pesticides_ref()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.analysis.format_audit_summary"><code class="docutils literal notranslate"><span class="pre">format_audit_summary()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-pesticides_eau.captage">Pipeline des captages</a><ul class="nav section-nav flex-column">
@@ -1290,6 +1395,10 @@ créé si nécessaire.</p></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.captage.read_pesticides_ref"><code class="docutils literal notranslate"><span class="pre">read_pesticides_ref()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.captage._valeur_ug_l"><code class="docutils literal notranslate"><span class="pre">_valeur_ug_l()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.captage._appliquer_reclassements"><code class="docutils literal notranslate"><span class="pre">_appliquer_reclassements()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.captage._lire_resultats"><code class="docutils literal notranslate"><span class="pre">_lire_resultats()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.captage.prepare_measurements"><code class="docutils literal notranslate"><span class="pre">prepare_measurements()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.captage._indicateurs_seuils"><code class="docutils literal notranslate"><span class="pre">_indicateurs_seuils()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.captage._aggregate_commune"><code class="docutils literal notranslate"><span class="pre">_aggregate_commune()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.captage.build_pesticides_captage_substance"><code class="docutils literal notranslate"><span class="pre">build_pesticides_captage_substance()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.captage.build_pesticides_captage_famille"><code class="docutils literal notranslate"><span class="pre">build_pesticides_captage_famille()</span></code></a></li>
 </ul>

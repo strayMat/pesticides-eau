@@ -465,6 +465,19 @@
     <span class="mi">2022</span><span class="p">:</span> <span class="p">(</span><span class="s2">"OXAMTC"</span><span class="p">,</span> <span class="s2">"MTCOXA"</span><span class="p">),</span>
 <span class="p">}</span>
 
+<span class="n">COLONNES_SUBSTANCE</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"cdparametresiseeaux"</span><span class="p">,</span>
+    <span class="s2">"libminparametre"</span><span class="p">,</span>
+    <span class="s2">"casparam"</span><span class="p">,</span>
+    <span class="s2">"cdfamilleparam"</span><span class="p">,</span>
+    <span class="s2">"libfamilleparam"</span><span class="p">,</span>
+    <span class="s2">"categorie_2"</span><span class="p">,</span>
+    <span class="s2">"categorie_3"</span><span class="p">,</span>
+    <span class="s2">"limite_qualite"</span><span class="p">,</span>
+    <span class="s2">"limite_indicative"</span><span class="p">,</span>
+    <span class="s2">"valeur_sanitaire"</span><span class="p">,</span>
+<span class="p">)</span>
+
 
 <div class="viewcode-block" id="find_cap_files">
 <a class="viewcode-back" href="../../api.html#pesticides_eau.captage.find_cap_files">[docs]</a>
@@ -577,7 +590,7 @@
 <span class="sd">    - ``TR`` — PESTICIDES TRIAZINES (27/31).</span>
 
 <span class="sd">    Cette liste illustre un référentiel daté, pas une liste figée. Pour auditer une autre version,</span>
-<span class="sd">    utiliser ``pesticides-eau familles-pesticides --par &lt;fichier&gt;``.</span>
+<span class="sd">    utiliser le notebook ``notebooks/audit_familles_pesticides.py``.</span>
 
 <span class="sd">    La jointure avec la référence DME est une jointure gauche afin de conserver les codes PAR absents</span>
 <span class="sd">    de DME. Les catégories et seuils DME non nuls ont priorité. À défaut, ``LP``, ``LN`` et ``LC``</span>
@@ -703,18 +716,31 @@
 
 
 
-<div class="viewcode-block" id="build_pesticides_captage_substance">
-<a class="viewcode-back" href="../../api.html#pesticides_eau.captage.build_pesticides_captage_substance">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">build_pesticides_captage_substance</span><span class="p">(</span>
+<div class="viewcode-block" id="_lire_resultats">
+<a class="viewcode-back" href="../../api.html#pesticides_eau.captage._lire_resultats">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_lire_resultats</span><span class="p">(</span><span class="n">con</span><span class="p">:</span> <span class="n">ibis</span><span class="o">.</span><span class="n">BaseBackend</span><span class="p">,</span> <span class="n">data_dirs</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Path</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">ir</span><span class="o">.</span><span class="n">Table</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Lit les fichiers ``CAP_RES`` en µg/L avec ``referenceprel`` et le code SISE nettoyé."""</span>
+    <span class="n">res_raw</span> <span class="o">=</span> <span class="n">_read</span><span class="p">(</span><span class="n">con</span><span class="p">,</span> <span class="n">find_cap_files</span><span class="p">(</span><span class="n">data_dirs</span><span class="p">,</span> <span class="s2">"RES"</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">res_raw</span><span class="o">.</span><span class="n">select</span><span class="p">(</span>
+        <span class="s2">"referenceprel"</span><span class="p">,</span>
+        <span class="n">cdparametresiseeaux</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">cdparametresiseeaux</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span>
+        <span class="n">valeur</span><span class="o">=</span><span class="n">_valeur_ug_l</span><span class="p">(</span><span class="n">res_raw</span><span class="p">),</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="prepare_measurements">
+<a class="viewcode-back" href="../../api.html#pesticides_eau.captage.prepare_measurements">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">prepare_measurements</span><span class="p">(</span>
     <span class="n">con</span><span class="p">:</span> <span class="n">ibis</span><span class="o">.</span><span class="n">BaseBackend</span><span class="p">,</span>
     <span class="n">data_dirs</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Path</span><span class="p">],</span>
     <span class="n">par_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
     <span class="n">start_year</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
     <span class="n">end_year</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ir</span><span class="o">.</span><span class="n">Table</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Construit l'expression Ibis commune du captage x année x substance pesticide.</span>
+<span class="w">    </span><span class="sd">"""Prépare les mesures pesticide par prélèvement et substance, seuils DME appliqués.</span>
 
-<span class="sd">    Étapes du pipeline :</span>
+<span class="sd">    Socle commun aux trois tables (substance, famille aux captages, sommes par prélèvement) :</span>
 
 <span class="sd">    1. lire seulement ``CAP_PLV`` et ``CAP_RES`` avec :func:`find_cap_files` ;</span>
 <span class="sd">    2. extraire l'année, la commune INSEE, le captage, la nature de l'eau et le code BSS des</span>
@@ -723,8 +749,7 @@
 <span class="sd">    4. joindre les résultats à :func:`read_pesticides_ref` par une **jointure interne**, qui écarte</span>
 <span class="sd">       tous les paramètres non retenus comme pesticides, puis garder le maximum par prélèvement et</span>
 <span class="sd">       substance et joindre les prélèvements CAP ;</span>
-<span class="sd">    5. appliquer les reclassements DME annuels, puis agréger les comptes, dépassements et</span>
-<span class="sd">       concentrations par ``inseecommune``, ``annee`` et substance.</span>
+<span class="sd">    5. appliquer les reclassements DME annuels (:func:`_appliquer_reclassements`).</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        con: Connexion Ibis, normalement DuckDB.</span>
@@ -734,13 +759,13 @@
 <span class="sd">        end_year: Dernière année incluse.</span>
 
 <span class="sd">    Returns:</span>
-<span class="sd">        Une expression Ibis triée par commune, année et code SISE. Le schéma détaillé, les types et</span>
-<span class="sd">        l'URL des données sont documentés dans :mod:`pesticides_eau.data_schema`.</span>
+<span class="sd">        Une ligne par prélèvement x substance pesticide, avec ``referenceprel``, ``valeur`` (µg/L,</span>
+<span class="sd">        non-quantifications à zéro), les colonnes de toute substance retenue</span>
+<span class="sd">        (:data:`COLONNES_SUBSTANCE`) et celles du prélèvement : ``code_captage``, ``inseecommune``,</span>
+<span class="sd">        ``nature_eau``, ``codebss`` et ``annee``.</span>
 <span class="sd">    """</span>
     <span class="n">data_dirs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">data_dirs</span><span class="p">)</span>
     <span class="n">plv_raw</span> <span class="o">=</span> <span class="n">_read</span><span class="p">(</span><span class="n">con</span><span class="p">,</span> <span class="n">find_cap_files</span><span class="p">(</span><span class="n">data_dirs</span><span class="p">,</span> <span class="s2">"PLV"</span><span class="p">))</span>
-    <span class="n">res_raw</span> <span class="o">=</span> <span class="n">_read</span><span class="p">(</span><span class="n">con</span><span class="p">,</span> <span class="n">find_cap_files</span><span class="p">(</span><span class="n">data_dirs</span><span class="p">,</span> <span class="s2">"RES"</span><span class="p">))</span>
-
     <span class="n">plv</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">plv_raw</span><span class="o">.</span><span class="n">select</span><span class="p">(</span>
             <span class="s2">"referenceprel"</span><span class="p">,</span>
@@ -753,59 +778,105 @@
         <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">_</span><span class="o">.</span><span class="n">annee</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="n">start_year</span><span class="p">,</span> <span class="n">end_year</span><span class="p">),</span> <span class="n">_</span><span class="o">.</span><span class="n">inseecommune</span><span class="o">.</span><span class="n">notnull</span><span class="p">())</span>
         <span class="o">.</span><span class="n">distinct</span><span class="p">(</span><span class="n">on</span><span class="o">=</span><span class="s2">"referenceprel"</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="s2">"first"</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="n">res</span> <span class="o">=</span> <span class="n">res_raw</span><span class="o">.</span><span class="n">select</span><span class="p">(</span>
-        <span class="s2">"referenceprel"</span><span class="p">,</span>
-        <span class="n">cdparametresiseeaux</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">cdparametresiseeaux</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span>
-        <span class="n">valeur</span><span class="o">=</span><span class="n">_valeur_ug_l</span><span class="p">(</span><span class="n">res_raw</span><span class="p">),</span>
-    <span class="p">)</span>
-
+    <span class="n">res</span> <span class="o">=</span> <span class="n">_lire_resultats</span><span class="p">(</span><span class="n">con</span><span class="p">,</span> <span class="n">data_dirs</span><span class="p">)</span>
     <span class="n">ref</span> <span class="o">=</span> <span class="n">read_pesticides_ref</span><span class="p">(</span><span class="n">con</span><span class="p">,</span> <span class="n">par_path</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">code_substance</span><span class="o">=</span><span class="s2">"cdparametresiseeaux"</span><span class="p">)</span>
     <span class="n">joined</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">res</span><span class="o">.</span><span class="n">cdparametresiseeaux</span> <span class="o">==</span> <span class="n">ref</span><span class="o">.</span><span class="n">code_substance</span><span class="p">)</span>
-    <span class="n">colonnes_substance</span> <span class="o">=</span> <span class="p">[</span>
-        <span class="s2">"cdparametresiseeaux"</span><span class="p">,</span>
-        <span class="s2">"libminparametre"</span><span class="p">,</span>
-        <span class="s2">"casparam"</span><span class="p">,</span>
-        <span class="s2">"cdfamilleparam"</span><span class="p">,</span>
-        <span class="s2">"libfamilleparam"</span><span class="p">,</span>
-        <span class="s2">"categorie_2"</span><span class="p">,</span>
-        <span class="s2">"categorie_3"</span><span class="p">,</span>
-        <span class="s2">"limite_qualite"</span><span class="p">,</span>
-        <span class="s2">"limite_indicative"</span><span class="p">,</span>
-        <span class="s2">"valeur_sanitaire"</span><span class="p">,</span>
-    <span class="p">]</span>
     <span class="n">mesures</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">joined</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"referenceprel"</span><span class="p">,</span> <span class="s2">"valeur"</span><span class="p">,</span> <span class="o">*</span><span class="n">colonnes_substance</span><span class="p">)</span>
-        <span class="o">.</span><span class="n">group_by</span><span class="p">([</span><span class="s2">"referenceprel"</span><span class="p">,</span> <span class="o">*</span><span class="n">colonnes_substance</span><span class="p">])</span>
+        <span class="n">joined</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"referenceprel"</span><span class="p">,</span> <span class="s2">"valeur"</span><span class="p">,</span> <span class="o">*</span><span class="n">COLONNES_SUBSTANCE</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">group_by</span><span class="p">([</span><span class="s2">"referenceprel"</span><span class="p">,</span> <span class="o">*</span><span class="n">COLONNES_SUBSTANCE</span><span class="p">])</span>
         <span class="o">.</span><span class="n">aggregate</span><span class="p">(</span><span class="n">valeur</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
         <span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">plv</span><span class="p">,</span> <span class="s2">"referenceprel"</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="n">mesures</span> <span class="o">=</span> <span class="n">_appliquer_reclassements</span><span class="p">(</span><span class="n">mesures</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_appliquer_reclassements</span><span class="p">(</span><span class="n">mesures</span><span class="p">)</span></div>
 
-    <span class="n">quantifie</span> <span class="o">=</span> <span class="n">_</span><span class="o">.</span><span class="n">valeur</span> <span class="o">&gt;</span> <span class="mi">0</span>
-    <span class="n">maille</span> <span class="o">=</span> <span class="p">[</span>
-        <span class="s2">"inseecommune"</span><span class="p">,</span>
-        <span class="s2">"annee"</span><span class="p">,</span>
-        <span class="o">*</span><span class="n">colonnes_substance</span><span class="p">,</span>
-    <span class="p">]</span>
-    <span class="n">agg</span> <span class="o">=</span> <span class="n">mesures</span><span class="o">.</span><span class="n">group_by</span><span class="p">(</span><span class="n">maille</span><span class="p">)</span><span class="o">.</span><span class="n">aggregate</span><span class="p">(</span>
+
+
+<div class="viewcode-block" id="_indicateurs_seuils">
+<a class="viewcode-back" href="../../api.html#pesticides_eau.captage._indicateurs_seuils">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_indicateurs_seuils</span><span class="p">(</span><span class="n">mesures</span><span class="p">:</span> <span class="n">ir</span><span class="o">.</span><span class="n">Table</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ir</span><span class="o">.</span><span class="n">Table</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Ajoute les indicateurs booléens de quantification et de dépassement des seuils DME."""</span>
+    <span class="k">return</span> <span class="n">mesures</span><span class="o">.</span><span class="n">mutate</span><span class="p">(</span>
+        <span class="n">est_quantifie</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">est_depassement</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span> <span class="o">&gt;</span> <span class="n">_</span><span class="o">.</span><span class="n">limite_qualite</span><span class="p">,</span>
+        <span class="n">est_depassement_indicatif</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span> <span class="o">&gt;</span> <span class="n">_</span><span class="o">.</span><span class="n">limite_indicative</span><span class="p">,</span>
+        <span class="n">est_depassement_sanitaire</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span> <span class="o">&gt;</span> <span class="n">_</span><span class="o">.</span><span class="n">valeur_sanitaire</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="_aggregate_commune">
+<a class="viewcode-back" href="../../api.html#pesticides_eau.captage._aggregate_commune">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_aggregate_commune</span><span class="p">(</span>
+    <span class="n">table</span><span class="p">:</span> <span class="n">ir</span><span class="o">.</span><span class="n">Table</span><span class="p">,</span>
+    <span class="n">maille</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="n">metriques</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ir</span><span class="o">.</span><span class="n">Value</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ir</span><span class="o">.</span><span class="n">Table</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Agrège des lignes par prélèvement au grain commune du captage x année + ``maille``.</span>
+
+<span class="sd">    La table doit porter ``referenceprel``, ``code_captage``, ``nature_eau`` et les indicateurs</span>
+<span class="sd">    booléens ``est_quantifie``, ``est_depassement``, ``est_depassement_indicatif`` et</span>
+<span class="sd">    ``est_depassement_sanitaire`` (voir :func:`_indicateurs_seuils`), calculés sur la quantité qui</span>
+<span class="sd">    intéresse l'appelant (substance ou famille). Les ``metriques`` propres à chaque grain sont</span>
+<span class="sd">    agrégées dans le même passage ; ``ratio_depassements`` est ajouté ensuite.</span>
+<span class="sd">    """</span>
+    <span class="n">agg</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">group_by</span><span class="p">(</span><span class="n">maille</span><span class="p">)</span><span class="o">.</span><span class="n">aggregate</span><span class="p">(</span>
         <span class="n">n_captages</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">code_captage</span><span class="o">.</span><span class="n">nunique</span><span class="p">(),</span>
         <span class="n">n_captages_eso</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">code_captage</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">nature_eau</span> <span class="o">==</span> <span class="s2">"ESO"</span><span class="p">),</span>
         <span class="n">n_captages_esu</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">code_captage</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">nature_eau</span> <span class="o">==</span> <span class="s2">"ESU"</span><span class="p">),</span>
         <span class="n">n_prelevements</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(),</span>
-        <span class="n">n_prelevements_quantifies</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">quantifie</span><span class="p">),</span>
-        <span class="n">n_depassements</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span> <span class="o">&gt;</span> <span class="n">_</span><span class="o">.</span><span class="n">limite_qualite</span><span class="p">),</span>
-        <span class="n">n_depassements_indicatifs</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span> <span class="o">&gt;</span> <span class="n">_</span><span class="o">.</span><span class="n">limite_indicative</span><span class="p">),</span>
-        <span class="n">n_sup_valeur_sanitaire</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span> <span class="o">&gt;</span> <span class="n">_</span><span class="o">.</span><span class="n">valeur_sanitaire</span><span class="p">),</span>
-        <span class="n">n_prel_sup_2</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span> <span class="o">&gt;</span> <span class="n">SEUIL_BRUTE_SUBSTANCE</span><span class="p">),</span>
-        <span class="n">conc_max</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
-        <span class="n">conc_moyenne</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">quantifie</span><span class="p">),</span>
-        <span class="n">codes_bss</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">codebss</span><span class="o">.</span><span class="n">collect</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">codebss</span><span class="o">.</span><span class="n">notnull</span><span class="p">(),</span> <span class="n">distinct</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">order_by</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">codebss</span><span class="p">),</span>
+        <span class="n">n_prelevements_quantifies</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">est_quantifie</span><span class="p">),</span>
+        <span class="n">n_depassements</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">est_depassement</span><span class="p">),</span>
+        <span class="n">n_depassements_indicatifs</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">est_depassement_indicatif</span><span class="p">),</span>
+        <span class="n">n_sup_valeur_sanitaire</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">est_depassement_sanitaire</span><span class="p">),</span>
+        <span class="o">**</span><span class="n">metriques</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">agg</span> <span class="o">=</span> <span class="n">agg</span><span class="o">.</span><span class="n">mutate</span><span class="p">(</span><span class="n">ratio_depassements</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">n_depassements</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s2">"float64"</span><span class="p">)</span> <span class="o">/</span> <span class="n">_</span><span class="o">.</span><span class="n">n_prelevements</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">agg</span><span class="o">.</span><span class="n">mutate</span><span class="p">(</span><span class="n">ratio_depassements</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">n_depassements</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s2">"float64"</span><span class="p">)</span> <span class="o">/</span> <span class="n">_</span><span class="o">.</span><span class="n">n_prelevements</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="build_pesticides_captage_substance">
+<a class="viewcode-back" href="../../api.html#pesticides_eau.captage.build_pesticides_captage_substance">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_pesticides_captage_substance</span><span class="p">(</span>
+    <span class="n">con</span><span class="p">:</span> <span class="n">ibis</span><span class="o">.</span><span class="n">BaseBackend</span><span class="p">,</span>
+    <span class="n">data_dirs</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Path</span><span class="p">],</span>
+    <span class="n">par_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+    <span class="n">start_year</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">end_year</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ir</span><span class="o">.</span><span class="n">Table</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Construit l'expression Ibis commune du captage x année x substance pesticide.</span>
+
+<span class="sd">    Les mesures par prélèvement et substance viennent de :func:`prepare_measurements` (lecture des</span>
+<span class="sd">    seuls ``CAP_PLV`` et ``CAP_RES``, filtre PAR, conversion en µg/L, reclassements DME annuels).</span>
+<span class="sd">    Elles sont ensuite agrégées par ``inseecommune``, ``annee`` et substance via</span>
+<span class="sd">    :func:`_aggregate_commune`, avec les compteurs propres aux substances : dépassement du seuil</span>
+<span class="sd">    eaux brutes de 2 µg/L, concentration moyenne et codes BSS des captages.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        con: Connexion Ibis, normalement DuckDB.</span>
+<span class="sd">        data_dirs: Dossiers contenant les archives annuelles ou mensuelles extraites.</span>
+<span class="sd">        par_path: Référentiel PAR utilisé pour sélectionner les pesticides.</span>
+<span class="sd">        start_year: Première année incluse.</span>
+<span class="sd">        end_year: Dernière année incluse.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Une expression Ibis triée par commune, année et code SISE. Le schéma détaillé, les types et</span>
+<span class="sd">        l'URL des données sont documentés dans :mod:`pesticides_eau.data_schema`.</span>
+<span class="sd">    """</span>
+    <span class="n">mesures</span> <span class="o">=</span> <span class="n">_indicateurs_seuils</span><span class="p">(</span><span class="n">prepare_measurements</span><span class="p">(</span><span class="n">con</span><span class="p">,</span> <span class="n">data_dirs</span><span class="p">,</span> <span class="n">par_path</span><span class="p">,</span> <span class="n">start_year</span><span class="p">,</span> <span class="n">end_year</span><span class="p">))</span>
+    <span class="n">agg</span> <span class="o">=</span> <span class="n">_aggregate_commune</span><span class="p">(</span>
+        <span class="n">mesures</span><span class="p">,</span>
+        <span class="p">[</span><span class="s2">"inseecommune"</span><span class="p">,</span> <span class="s2">"annee"</span><span class="p">,</span> <span class="o">*</span><span class="n">COLONNES_SUBSTANCE</span><span class="p">],</span>
+        <span class="p">{</span>
+            <span class="s2">"n_prel_sup_2"</span><span class="p">:</span> <span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span> <span class="o">&gt;</span> <span class="n">SEUIL_BRUTE_SUBSTANCE</span><span class="p">),</span>
+            <span class="s2">"conc_max"</span><span class="p">:</span> <span class="n">_</span><span class="o">.</span><span class="n">valeur</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
+            <span class="s2">"conc_moyenne"</span><span class="p">:</span> <span class="n">_</span><span class="o">.</span><span class="n">valeur</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">est_quantifie</span><span class="p">),</span>
+            <span class="s2">"codes_bss"</span><span class="p">:</span> <span class="n">_</span><span class="o">.</span><span class="n">codebss</span><span class="o">.</span><span class="n">collect</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">codebss</span><span class="o">.</span><span class="n">notnull</span><span class="p">(),</span> <span class="n">distinct</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">order_by</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">codebss</span><span class="p">),</span>
+        <span class="p">},</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="n">agg</span><span class="o">.</span><span class="n">select</span><span class="p">(</span>
         <span class="s2">"inseecommune"</span><span class="p">,</span>
         <span class="s2">"annee"</span><span class="p">,</span>
-        <span class="o">*</span><span class="n">colonnes_substance</span><span class="p">,</span>
+        <span class="o">*</span><span class="n">COLONNES_SUBSTANCE</span><span class="p">,</span>
         <span class="s2">"n_captages"</span><span class="p">,</span>
         <span class="s2">"n_captages_eso"</span><span class="p">,</span>
         <span class="s2">"n_captages_esu"</span><span class="p">,</span>
@@ -851,53 +922,7 @@
 <span class="sd">        Une expression Ibis triée par commune, année et code famille, avec une ligne par</span>
 <span class="sd">        commune x année x famille de pesticides.</span>
 <span class="sd">    """</span>
-    <span class="n">data_dirs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">data_dirs</span><span class="p">)</span>
-    <span class="n">plv_raw</span> <span class="o">=</span> <span class="n">_read</span><span class="p">(</span><span class="n">con</span><span class="p">,</span> <span class="n">find_cap_files</span><span class="p">(</span><span class="n">data_dirs</span><span class="p">,</span> <span class="s2">"PLV"</span><span class="p">))</span>
-    <span class="n">res_raw</span> <span class="o">=</span> <span class="n">_read</span><span class="p">(</span><span class="n">con</span><span class="p">,</span> <span class="n">find_cap_files</span><span class="p">(</span><span class="n">data_dirs</span><span class="p">,</span> <span class="s2">"RES"</span><span class="p">))</span>
-
-    <span class="n">plv</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">plv_raw</span><span class="o">.</span><span class="n">select</span><span class="p">(</span>
-            <span class="s2">"referenceprel"</span><span class="p">,</span>
-            <span class="n">code_captage</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">cdreseau</span><span class="p">,</span>
-            <span class="n">inseecommune</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">inseecommune</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lpad</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">),</span>
-            <span class="n">nature_eau</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">inae</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span>
-            <span class="n">codebss</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">codebss</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">nullif</span><span class="p">(</span><span class="s2">""</span><span class="p">),</span>
-            <span class="n">annee</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">dateprel</span><span class="o">.</span><span class="n">re_extract</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(\d</span><span class="si">{4}</span><span class="s2">)"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">try_cast</span><span class="p">(</span><span class="s2">"int32"</span><span class="p">),</span>
-        <span class="p">)</span>
-        <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">_</span><span class="o">.</span><span class="n">annee</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="n">start_year</span><span class="p">,</span> <span class="n">end_year</span><span class="p">),</span> <span class="n">_</span><span class="o">.</span><span class="n">inseecommune</span><span class="o">.</span><span class="n">notnull</span><span class="p">())</span>
-        <span class="o">.</span><span class="n">distinct</span><span class="p">(</span><span class="n">on</span><span class="o">=</span><span class="s2">"referenceprel"</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="s2">"first"</span><span class="p">)</span>
-    <span class="p">)</span>
-    <span class="n">res</span> <span class="o">=</span> <span class="n">res_raw</span><span class="o">.</span><span class="n">select</span><span class="p">(</span>
-        <span class="s2">"referenceprel"</span><span class="p">,</span>
-        <span class="n">cdparametresiseeaux</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">cdparametresiseeaux</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span>
-        <span class="n">valeur</span><span class="o">=</span><span class="n">_valeur_ug_l</span><span class="p">(</span><span class="n">res_raw</span><span class="p">),</span>
-    <span class="p">)</span>
-
-    <span class="n">ref</span> <span class="o">=</span> <span class="n">read_pesticides_ref</span><span class="p">(</span><span class="n">con</span><span class="p">,</span> <span class="n">par_path</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">code_substance</span><span class="o">=</span><span class="s2">"cdparametresiseeaux"</span><span class="p">)</span>
-    <span class="n">joined</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">res</span><span class="o">.</span><span class="n">cdparametresiseeaux</span> <span class="o">==</span> <span class="n">ref</span><span class="o">.</span><span class="n">code_substance</span><span class="p">)</span>
-    <span class="n">colonnes_reclassement</span> <span class="o">=</span> <span class="p">[</span>
-        <span class="s2">"cdparametresiseeaux"</span><span class="p">,</span>
-        <span class="s2">"cdfamilleparam"</span><span class="p">,</span>
-        <span class="s2">"libfamilleparam"</span><span class="p">,</span>
-        <span class="s2">"categorie_2"</span><span class="p">,</span>
-        <span class="s2">"categorie_3"</span><span class="p">,</span>
-        <span class="s2">"limite_qualite"</span><span class="p">,</span>
-        <span class="s2">"limite_indicative"</span><span class="p">,</span>
-        <span class="s2">"valeur_sanitaire"</span><span class="p">,</span>
-    <span class="p">]</span>
-    <span class="n">mesures</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">joined</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"referenceprel"</span><span class="p">,</span> <span class="s2">"valeur"</span><span class="p">,</span> <span class="o">*</span><span class="n">colonnes_reclassement</span><span class="p">)</span>
-        <span class="o">.</span><span class="n">group_by</span><span class="p">([</span><span class="s2">"referenceprel"</span><span class="p">,</span> <span class="o">*</span><span class="n">colonnes_reclassement</span><span class="p">])</span>
-        <span class="o">.</span><span class="n">aggregate</span><span class="p">(</span><span class="n">valeur</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
-        <span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">plv</span><span class="p">,</span> <span class="s2">"referenceprel"</span><span class="p">)</span>
-    <span class="p">)</span>
-    <span class="n">mesures</span> <span class="o">=</span> <span class="n">_appliquer_reclassements</span><span class="p">(</span><span class="n">mesures</span><span class="p">)</span>
-
-    <span class="n">quantifie</span> <span class="o">=</span> <span class="n">_</span><span class="o">.</span><span class="n">valeur</span> <span class="o">&gt;</span> <span class="mi">0</span>
-    <span class="n">depasse</span> <span class="o">=</span> <span class="n">_</span><span class="o">.</span><span class="n">valeur</span> <span class="o">&gt;</span> <span class="n">_</span><span class="o">.</span><span class="n">limite_qualite</span>
-    <span class="n">depasse_indicatif</span> <span class="o">=</span> <span class="n">_</span><span class="o">.</span><span class="n">valeur</span> <span class="o">&gt;</span> <span class="n">_</span><span class="o">.</span><span class="n">limite_indicative</span>
-    <span class="n">depasse_sanitaire</span> <span class="o">=</span> <span class="n">_</span><span class="o">.</span><span class="n">valeur</span> <span class="o">&gt;</span> <span class="n">_</span><span class="o">.</span><span class="n">valeur_sanitaire</span>
-
+    <span class="n">mesures</span> <span class="o">=</span> <span class="n">_indicateurs_seuils</span><span class="p">(</span><span class="n">prepare_measurements</span><span class="p">(</span><span class="n">con</span><span class="p">,</span> <span class="n">data_dirs</span><span class="p">,</span> <span class="n">par_path</span><span class="p">,</span> <span class="n">start_year</span><span class="p">,</span> <span class="n">end_year</span><span class="p">))</span>
     <span class="n">par_prelevement_famille</span> <span class="o">=</span> <span class="n">mesures</span><span class="o">.</span><span class="n">group_by</span><span class="p">([</span>
         <span class="s2">"referenceprel"</span><span class="p">,</span>
         <span class="s2">"code_captage"</span><span class="p">,</span>
@@ -909,28 +934,23 @@
     <span class="p">])</span><span class="o">.</span><span class="n">aggregate</span><span class="p">(</span>
         <span class="n">n_substances</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">cdparametresiseeaux</span><span class="o">.</span><span class="n">nunique</span><span class="p">(),</span>
         <span class="n">concentration_somme</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
-        <span class="n">a_quantification</span><span class="o">=</span><span class="n">quantifie</span><span class="o">.</span><span class="n">any</span><span class="p">(),</span>
-        <span class="n">a_depassement</span><span class="o">=</span><span class="n">depasse</span><span class="o">.</span><span class="n">any</span><span class="p">(),</span>
-        <span class="n">a_depassement_indicatif</span><span class="o">=</span><span class="n">depasse_indicatif</span><span class="o">.</span><span class="n">any</span><span class="p">(),</span>
-        <span class="n">a_depassement_sanitaire</span><span class="o">=</span><span class="n">depasse_sanitaire</span><span class="o">.</span><span class="n">any</span><span class="p">(),</span>
+        <span class="n">est_quantifie</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">est_quantifie</span><span class="o">.</span><span class="n">any</span><span class="p">(),</span>
+        <span class="n">est_depassement</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">est_depassement</span><span class="o">.</span><span class="n">any</span><span class="p">(),</span>
+        <span class="n">est_depassement_indicatif</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">est_depassement_indicatif</span><span class="o">.</span><span class="n">any</span><span class="p">(),</span>
+        <span class="n">est_depassement_sanitaire</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">est_depassement_sanitaire</span><span class="o">.</span><span class="n">any</span><span class="p">(),</span>
         <span class="n">conc_max</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
     <span class="p">)</span>
 
-    <span class="n">agg</span> <span class="o">=</span> <span class="n">par_prelevement_famille</span><span class="o">.</span><span class="n">group_by</span><span class="p">([</span><span class="s2">"inseecommune"</span><span class="p">,</span> <span class="s2">"annee"</span><span class="p">,</span> <span class="s2">"cdfamilleparam"</span><span class="p">,</span> <span class="s2">"libfamilleparam"</span><span class="p">])</span><span class="o">.</span><span class="n">aggregate</span><span class="p">(</span>
-        <span class="n">n_captages</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">code_captage</span><span class="o">.</span><span class="n">nunique</span><span class="p">(),</span>
-        <span class="n">n_captages_eso</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">code_captage</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">nature_eau</span> <span class="o">==</span> <span class="s2">"ESO"</span><span class="p">),</span>
-        <span class="n">n_captages_esu</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">code_captage</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">nature_eau</span> <span class="o">==</span> <span class="s2">"ESU"</span><span class="p">),</span>
-        <span class="n">n_prelevements</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(),</span>
-        <span class="n">n_prelevements_quantifies</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">a_quantification</span><span class="p">),</span>
-        <span class="n">n_depassements</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">a_depassement</span><span class="p">),</span>
-        <span class="n">n_depassements_indicatifs</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">a_depassement_indicatif</span><span class="p">),</span>
-        <span class="n">n_sup_valeur_sanitaire</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">a_depassement_sanitaire</span><span class="p">),</span>
-        <span class="n">n_substances_max</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">n_substances</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
-        <span class="n">conc_max</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">conc_max</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
-        <span class="n">conc_somme_max</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">concentration_somme</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
-        <span class="n">conc_somme_moyenne</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">concentration_somme</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">concentration_somme</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">),</span>
+    <span class="n">agg</span> <span class="o">=</span> <span class="n">_aggregate_commune</span><span class="p">(</span>
+        <span class="n">par_prelevement_famille</span><span class="p">,</span>
+        <span class="p">[</span><span class="s2">"inseecommune"</span><span class="p">,</span> <span class="s2">"annee"</span><span class="p">,</span> <span class="s2">"cdfamilleparam"</span><span class="p">,</span> <span class="s2">"libfamilleparam"</span><span class="p">],</span>
+        <span class="p">{</span>
+            <span class="s2">"n_substances_max"</span><span class="p">:</span> <span class="n">_</span><span class="o">.</span><span class="n">n_substances</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
+            <span class="s2">"conc_max"</span><span class="p">:</span> <span class="n">_</span><span class="o">.</span><span class="n">conc_max</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
+            <span class="s2">"conc_somme_max"</span><span class="p">:</span> <span class="n">_</span><span class="o">.</span><span class="n">concentration_somme</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
+            <span class="s2">"conc_somme_moyenne"</span><span class="p">:</span> <span class="n">_</span><span class="o">.</span><span class="n">concentration_somme</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">concentration_somme</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">),</span>
+        <span class="p">},</span>
     <span class="p">)</span>
-    <span class="n">agg</span> <span class="o">=</span> <span class="n">agg</span><span class="o">.</span><span class="n">mutate</span><span class="p">(</span><span class="n">ratio_depassements</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">n_depassements</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s2">"float64"</span><span class="p">)</span> <span class="o">/</span> <span class="n">_</span><span class="o">.</span><span class="n">n_prelevements</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">agg</span><span class="o">.</span><span class="n">select</span><span class="p">(</span>
         <span class="s2">"inseecommune"</span><span class="p">,</span>
         <span class="s2">"annee"</span><span class="p">,</span>

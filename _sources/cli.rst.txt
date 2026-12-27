@@ -8,7 +8,6 @@ terminal et reprise ci-dessous par Sphinx autodoc :
 
    $ pesticides-eau --help
    $ pesticides-eau pipeline-captage-substance --help
-   $ pesticides-eau familles-pesticides --help
    $ pesticides-eau pipeline-familles-prelevements --help
    $ pesticides-eau plot-carte-substance --help
 
@@ -23,11 +22,6 @@ Construction de la table des pesticides
 ---------------------------------------
 
 .. autofunction:: pesticides_eau.cli.pipeline_captage_substance.callback
-
-Audit des familles du référentiel PAR
--------------------------------------
-
-.. autofunction:: pesticides_eau.cli.familles_pesticides.callback
 
 Sommes et cartes par famille
 ----------------------------
