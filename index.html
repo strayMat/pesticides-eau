@@ -360,7 +360,7 @@
   <section id="pesticides-dans-leau">
 <h1>Pesticides dans l’eau<a class="headerlink" href="#pesticides-dans-leau" title="Lien vers cette rubrique">#</a></h1>
 <p>Construction de données d’exposition aux pesticides dans les eaux brutes aux captages, à partir du contrôle sanitaire SISE-Eaux.</p>
-<p>La documentation de référence est générée depuis les docstrings du code : elle décrit la sélection des pesticides, les transformations, la CLI, le schéma du Parquet et les cartes. Les concentrations sont exprimées en µg/L.</p>
+<p>La documentation de référence est générée depuis les docstrings du code : elle décrit la sélection des pesticides, les transformations, la CLI, les schémas des deux Parquet et les cartes. Les concentrations et les sommes sont exprimées en µg/L.</p>
 <div class="toctree-wrapper compound">
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Documentation</span></p>
 <ul>
@@ -368,20 +368,23 @@
 <li class="toctree-l2"><a class="reference internal" href="cli.html#groupe-principal">Groupe principal</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cli.html#construction-de-la-table-des-pesticides">Construction de la table des pesticides</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cli.html#audit-des-familles-du-referentiel-par">Audit des familles du référentiel PAR</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cli.html#sommes-et-cartes-par-famille">Sommes et cartes par famille</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cli.html#carte-dune-substance">Carte d’une substance</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="data_schema.html">Schéma des données produites</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="data_schema.html#url-des-donnees">URL des données</a></li>
-<li class="toctree-l2"><a class="reference internal" href="data_schema.html#fichier-produit-et-grain">Fichier produit et grain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="data_schema.html#premier-fichier-agregation-par-substance">Premier fichier : agrégation par substance</a></li>
 <li class="toctree-l2"><a class="reference internal" href="data_schema.html#schema-des-colonnes">Schéma des colonnes</a></li>
-<li class="toctree-l2"><a class="reference internal" href="data_schema.html#limites-du-schema">Limites du schéma</a></li>
+<li class="toctree-l2"><a class="reference internal" href="data_schema.html#second-fichier-sommes-par-prelevement-et-famille">Second fichier : sommes par prélèvement et famille</a></li>
+<li class="toctree-l2"><a class="reference internal" href="data_schema.html#limites-des-schemas">Limites des schémas</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">Référence de l’API</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="api.html#module-pesticides_eau.constants">Constantes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api.html#module-pesticides_eau.analysis">Analyse du référentiel PAR</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api.html#module-pesticides_eau.captage">Pipeline des captages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#module-pesticides_eau.family">Sommes par prélèvement et famille</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api.html#module-pesticides_eau.download">Téléchargement des sources</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api.html#module-pesticides_eau.map">Cartes communales</a></li>
 </ul>
@@ -391,7 +394,11 @@
 <div class="toctree-wrapper compound">
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Cartes</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="gallery.html">Galerie de cartes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gallery.html">Galerie de cartes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="gallery.html#sommes-par-prelevement-total-et-familles-2022">Sommes par prélèvement : total et familles 2022</a></li>
+<li class="toctree-l2"><a class="reference internal" href="gallery.html#substances-les-plus-quantifiees-en-2022">Substances les plus quantifiées en 2022</a></li>
+</ul>
+</li>
 </ul>
 </div>
 </section>

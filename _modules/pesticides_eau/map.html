@@ -406,6 +406,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">ibis</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ibis</span><span class="w"> </span><span class="kn">import</span> <span class="n">_</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.backends.backend_agg</span><span class="w"> </span><span class="kn">import</span> <span class="n">FigureCanvasAgg</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.cm</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScalarMappable</span>
@@ -601,49 +602,23 @@
 
 
 
-<div class="viewcode-block" id="build_substance_figure">
-<a class="viewcode-back" href="../../api.html#pesticides_eau.map.build_substance_figure">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">build_substance_figure</span><span class="p">(</span><span class="n">table_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">communes_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">substance</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">annee</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Figure</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Construit la figure d'une substance pour une année, sans l'écrire sur disque.</span>
+<div class="viewcode-block" id="_build_commune_figure">
+<a class="viewcode-back" href="../../api.html#pesticides_eau.map._build_commune_figure">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_build_commune_figure</span><span class="p">(</span>
+    <span class="n">analyzed</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+    <span class="n">detected</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+    <span class="n">communes_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">value_label</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">colorbar_label</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Figure</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Dessine des valeurs communales indexées par ``inseecommune``.</span>
 
-<span class="sd">    La table est filtrée par code SISE insensible à la casse et par année. Seules les lignes avec</span>
-<span class="sd">    ``n_prelevements_quantifies &gt; 0`` sont dites détectées. Pour chaque contour communal, la valeur</span>
-<span class="sd">    utilisée est ``conc_max`` si la commune est détectée, la sentinelle ``-1`` si elle est analysée</span>
-<span class="sd">    sans quantification et ``0`` si elle est absente de la table pour cette substance et cette année.</span>
-
-<span class="sd">    Args:</span>
-<span class="sd">        table_path: Parquet produit par ``pesticides-captage``.</span>
-<span class="sd">        communes_path: GeoJSON des contours, téléchargé par :func:`load_communes` s'il est absent.</span>
-<span class="sd">        substance: Code SISE de la substance, nettoyé et converti en majuscules.</span>
-<span class="sd">        annee: Année à cartographier.</span>
-
-<span class="sd">    Returns:</span>
-<span class="sd">        La figure Matplotlib et le nombre de communes détectées hors métropole + Corse. Ces communes</span>
-<span class="sd">        sont comptées dans le sous-titre mais ne sont pas dessinées.</span>
-
-<span class="sd">    Raises:</span>
-<span class="sd">        FileNotFoundError: si le Parquet d'entrée est absent.</span>
-<span class="sd">        ValueError: si la substance n'a aucune quantification pour l'année demandée.</span>
+<span class="sd">    ``analyzed`` et ``detected`` doivent contenir ``conc_max`` et ``n_prelevements_quantifies`` ;</span>
+<span class="sd">    ``detected`` est le sous-ensemble des communes avec au moins une quantification. Les valeurs</span>
+<span class="sd">    ``title``, ``value_label`` et ``colorbar_label`` permettent de réutiliser le rendu pour les</span>
+<span class="sd">    substances et les sommes par famille sans dupliquer la logique cartographique.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">table_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Table absente : </span><span class="si">{</span><span class="n">table_path</span><span class="si">}</span><span class="s2">. Exécutez d'abord `pesticides-eau pesticides-captage`."</span>
-        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-    <span class="n">con</span> <span class="o">=</span> <span class="n">ibis</span><span class="o">.</span><span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span>
-    <span class="n">table</span> <span class="o">=</span> <span class="n">con</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">table_path</span><span class="p">)</span>
-    <span class="n">code</span> <span class="o">=</span> <span class="n">substance</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span>
-    <span class="n">analyzed</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">table</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
-            <span class="n">_</span><span class="o">.</span><span class="n">cdparametresiseeaux</span> <span class="o">==</span> <span class="n">code</span><span class="p">,</span>
-            <span class="n">_</span><span class="o">.</span><span class="n">annee</span> <span class="o">==</span> <span class="n">annee</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="o">.</span><span class="n">execute</span><span class="p">()</span>
-        <span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"inseecommune"</span><span class="p">,</span> <span class="n">drop</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-    <span class="p">)</span>
-    <span class="n">detected</span> <span class="o">=</span> <span class="n">analyzed</span><span class="p">[</span><span class="n">analyzed</span><span class="o">.</span><span class="n">n_prelevements_quantifies</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span>
-    <span class="k">if</span> <span class="n">detected</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
-        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Aucune quantification de </span><span class="si">{</span><span class="n">code</span><span class="si">}</span><span class="s2"> en </span><span class="si">{</span><span class="n">annee</span><span class="si">}</span><span class="s2"> dans </span><span class="si">{</span><span class="n">table_path</span><span class="si">}</span><span class="s2">."</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-
     <span class="n">geojson</span> <span class="o">=</span> <span class="n">load_communes</span><span class="p">(</span><span class="n">communes_path</span><span class="p">)</span>
     <span class="n">features</span> <span class="o">=</span> <span class="n">geojson</span><span class="p">[</span><span class="s2">"features"</span><span class="p">]</span>
     <span class="n">feature_codes</span> <span class="o">=</span> <span class="p">{</span><span class="n">feature</span><span class="p">[</span><span class="s2">"properties"</span><span class="p">][</span><span class="s2">"code"</span><span class="p">]</span> <span class="k">for</span> <span class="n">feature</span> <span class="ow">in</span> <span class="n">features</span><span class="p">}</span>
@@ -683,15 +658,14 @@
     <span class="n">ax</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="s2">"equal"</span><span class="p">,</span> <span class="n">adjustable</span><span class="o">=</span><span class="s2">"box"</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">"off"</span><span class="p">)</span>
 
-    <span class="n">name</span> <span class="o">=</span> <span class="n">detected</span><span class="o">.</span><span class="n">libminparametre</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="n">subtitle</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">detected</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span><span class="si">}</span><span class="s2"> communes représentées"</span>
     <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
         <span class="n">subtitle</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">sur </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">detected</span><span class="p">)</span><span class="si">}</span><span class="s2"> quantifiées (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span><span class="si">}</span><span class="s2"> hors métropole + Corse)"</span>
-    <span class="n">subtitle</span> <span class="o">+=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">Couleur = concentration maximale annuelle"</span>
+    <span class="n">subtitle</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Couleur = </span><span class="si">{</span><span class="n">value_label</span><span class="si">}</span><span class="s2">"</span>
     <span class="k">if</span> <span class="n">log_scale</span><span class="p">:</span>
         <span class="n">subtitle</span> <span class="o">+=</span> <span class="s2">" (échelle log)"</span>
     <span class="n">subtitle</span> <span class="o">+=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">NA = jamais analysé ; 0 quantifié = analysé sans quantification"</span>
-    <span class="n">figure</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">code</span><span class="si">}</span><span class="s2">) — quantifications en </span><span class="si">{</span><span class="n">annee</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mf">0.97</span><span class="p">)</span>
+    <span class="n">figure</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mf">0.97</span><span class="p">)</span>
     <span class="n">figure</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.90</span><span class="p">,</span> <span class="n">subtitle</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">"top"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">linespacing</span><span class="o">=</span><span class="mf">1.4</span><span class="p">)</span>
 
     <span class="n">colorbar</span> <span class="o">=</span> <span class="n">figure</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span>
@@ -702,9 +676,129 @@
     <span class="p">)</span>
     <span class="n">colorbar</span><span class="o">.</span><span class="n">set_ticks</span><span class="p">(</span><span class="n">tickvals</span><span class="p">)</span>
     <span class="n">colorbar</span><span class="o">.</span><span class="n">set_ticklabels</span><span class="p">(</span><span class="n">ticktext</span><span class="p">)</span>
-    <span class="n">colorbar</span><span class="o">.</span><span class="n">set_label</span><span class="p">(</span><span class="s2">"Conc. max (µg/L)</span><span class="se">\n</span><span class="s2">échelle log"</span> <span class="k">if</span> <span class="n">log_scale</span> <span class="k">else</span> <span class="s2">"Conc. max (µg/L)"</span><span class="p">)</span>
+    <span class="n">colorbar</span><span class="o">.</span><span class="n">set_label</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">colorbar_label</span><span class="si">}</span><span class="se">\n</span><span class="s2">échelle log"</span> <span class="k">if</span> <span class="n">log_scale</span> <span class="k">else</span> <span class="n">colorbar_label</span><span class="p">)</span>
     <span class="n">figure</span><span class="o">.</span><span class="n">subplots_adjust</span><span class="p">(</span><span class="n">left</span><span class="o">=</span><span class="mf">0.02</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="mf">0.88</span><span class="p">,</span> <span class="n">top</span><span class="o">=</span><span class="mf">0.76</span><span class="p">,</span> <span class="n">bottom</span><span class="o">=</span><span class="mf">0.04</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">figure</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="build_substance_figure">
+<a class="viewcode-back" href="../../api.html#pesticides_eau.map.build_substance_figure">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_substance_figure</span><span class="p">(</span><span class="n">table_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">communes_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">substance</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">annee</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Figure</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Construit la figure d'une substance pour une année, sans l'écrire sur disque.</span>
+
+<span class="sd">    La table est filtrée par code SISE insensible à la casse et par année. Seules les lignes avec</span>
+<span class="sd">    ``n_prelevements_quantifies &gt; 0`` sont dites détectées. Pour chaque contour communal, la valeur</span>
+<span class="sd">    utilisée est ``conc_max`` si la commune est détectée, la sentinelle ``-1`` si elle est analysée</span>
+<span class="sd">    sans quantification et ``0`` si elle est absente de la table pour cette substance et cette année.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        table_path: Parquet produit par ``pesticides-captage``.</span>
+<span class="sd">        communes_path: GeoJSON des contours, téléchargé par :func:`load_communes` s'il est absent.</span>
+<span class="sd">        substance: Code SISE de la substance, nettoyé et converti en majuscules.</span>
+<span class="sd">        annee: Année à cartographier.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        La figure Matplotlib et le nombre de communes détectées hors métropole + Corse.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        FileNotFoundError: si le Parquet d'entrée est absent.</span>
+<span class="sd">        ValueError: si la substance n'a aucune quantification pour l'année demandée.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">table_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Table absente : </span><span class="si">{</span><span class="n">table_path</span><span class="si">}</span><span class="s2">. Exécutez d'abord `pesticides-eau pesticides-captage`."</span>
+        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+    <span class="n">con</span> <span class="o">=</span> <span class="n">ibis</span><span class="o">.</span><span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span>
+    <span class="n">table</span> <span class="o">=</span> <span class="n">con</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">table_path</span><span class="p">)</span>
+    <span class="n">code</span> <span class="o">=</span> <span class="n">substance</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span>
+    <span class="n">analyzed</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">table</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
+            <span class="n">_</span><span class="o">.</span><span class="n">cdparametresiseeaux</span> <span class="o">==</span> <span class="n">code</span><span class="p">,</span>
+            <span class="n">_</span><span class="o">.</span><span class="n">annee</span> <span class="o">==</span> <span class="n">annee</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="o">.</span><span class="n">execute</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"inseecommune"</span><span class="p">,</span> <span class="n">drop</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">detected</span> <span class="o">=</span> <span class="n">analyzed</span><span class="p">[</span><span class="n">analyzed</span><span class="o">.</span><span class="n">n_prelevements_quantifies</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">detected</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Aucune quantification de </span><span class="si">{</span><span class="n">code</span><span class="si">}</span><span class="s2"> en </span><span class="si">{</span><span class="n">annee</span><span class="si">}</span><span class="s2"> dans </span><span class="si">{</span><span class="n">table_path</span><span class="si">}</span><span class="s2">."</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+    <span class="n">name</span> <span class="o">=</span> <span class="n">detected</span><span class="o">.</span><span class="n">libminparametre</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">title</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">code</span><span class="si">}</span><span class="s2">) — quantifications en </span><span class="si">{</span><span class="n">annee</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">return</span> <span class="n">_build_commune_figure</span><span class="p">(</span>
+        <span class="n">analyzed</span><span class="p">,</span>
+        <span class="n">detected</span><span class="p">,</span>
+        <span class="n">communes_path</span><span class="p">,</span>
+        <span class="n">title</span><span class="p">,</span>
+        <span class="s2">"concentration maximale annuelle"</span><span class="p">,</span>
+        <span class="s2">"Conc. max (µg/L)"</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="build_family_figure">
+<a class="viewcode-back" href="../../api.html#pesticides_eau.map.build_family_figure">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_family_figure</span><span class="p">(</span>
+    <span class="n">samples_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+    <span class="n">communes_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+    <span class="n">code_famille</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">annee</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Figure</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Construit la carte d'un total ou d'une famille à partir des sommes par prélèvement.</span>
+
+<span class="sd">    Les lignes du second Parquet sont agrégées par commune : ``conc_max`` est le maximum annuel des</span>
+<span class="sd">    sommes calculées dans chaque prélèvement. ``n_prelevements_quantifies`` compte les prélèvements</span>
+<span class="sd">    dont cette somme est strictement positive. ``TOTAL`` représente tous les pesticides inclus ;</span>
+<span class="sd">    les autres codes représentent une famille PAR.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        samples_path: Second Parquet produit par ``pesticides-eau cartes-familles``.</span>
+<span class="sd">        communes_path: GeoJSON des contours communaux.</span>
+<span class="sd">        code_famille: ``TOTAL`` ou code famille PAR, converti en majuscules.</span>
+<span class="sd">        annee: Année à cartographier.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        La figure Matplotlib et le nombre de communes détectées hors métropole + Corse.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        FileNotFoundError: si le second Parquet est absent.</span>
+<span class="sd">        ValueError: si le code famille n'a aucune quantification pour l'année demandée.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">samples_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Table absente : </span><span class="si">{</span><span class="n">samples_path</span><span class="si">}</span><span class="s2">. Exécutez d'abord `pesticides-eau cartes-familles`."</span>
+        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+    <span class="n">con</span> <span class="o">=</span> <span class="n">ibis</span><span class="o">.</span><span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span>
+    <span class="n">code</span> <span class="o">=</span> <span class="n">code_famille</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span>
+    <span class="n">analyzed</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">con</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">samples_path</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">_</span><span class="o">.</span><span class="n">code_famille</span> <span class="o">==</span> <span class="n">code</span><span class="p">,</span> <span class="n">_</span><span class="o">.</span><span class="n">annee</span> <span class="o">==</span> <span class="n">annee</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">group_by</span><span class="p">(</span><span class="s2">"inseecommune"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">aggregate</span><span class="p">(</span>
+            <span class="n">n_prelevements</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(),</span>
+            <span class="n">n_prelevements_quantifies</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">referenceprel</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">),</span>
+            <span class="n">conc_max</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
+            <span class="n">conc_moyenne</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">where</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">valeur</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">),</span>
+            <span class="n">famille</span><span class="o">=</span><span class="n">_</span><span class="o">.</span><span class="n">famille</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
+        <span class="p">)</span>
+        <span class="o">.</span><span class="n">execute</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"inseecommune"</span><span class="p">,</span> <span class="n">drop</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">detected</span> <span class="o">=</span> <span class="n">analyzed</span><span class="p">[</span><span class="n">analyzed</span><span class="o">.</span><span class="n">n_prelevements_quantifies</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">detected</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Aucune quantification de </span><span class="si">{</span><span class="n">code</span><span class="si">}</span><span class="s2"> en </span><span class="si">{</span><span class="n">annee</span><span class="si">}</span><span class="s2"> dans </span><span class="si">{</span><span class="n">samples_path</span><span class="si">}</span><span class="s2">."</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+    <span class="n">name</span> <span class="o">=</span> <span class="n">analyzed</span><span class="o">.</span><span class="n">famille</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">title</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">code</span><span class="si">}</span><span class="s2">) — sommes par prélèvement en </span><span class="si">{</span><span class="n">annee</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">return</span> <span class="n">_build_commune_figure</span><span class="p">(</span>
+        <span class="n">analyzed</span><span class="p">,</span>
+        <span class="n">detected</span><span class="p">,</span>
+        <span class="n">communes_path</span><span class="p">,</span>
+        <span class="n">title</span><span class="p">,</span>
+        <span class="s2">"somme des substances dans chaque prélèvement, maximum annuel"</span><span class="p">,</span>
+        <span class="s2">"Somme max (µg/L)"</span><span class="p">,</span>
+    <span class="p">)</span></div>
 
 
 
@@ -735,6 +829,38 @@
         <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Le format de sortie doit être PNG, avec une extension .png."</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
     <span class="n">figure</span><span class="p">,</span> <span class="n">missing</span> <span class="o">=</span> <span class="n">build_substance_figure</span><span class="p">(</span><span class="n">table_path</span><span class="p">,</span> <span class="n">communes_path</span><span class="p">,</span> <span class="n">substance</span><span class="p">,</span> <span class="n">annee</span><span class="p">)</span>
+    <span class="n">output</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">figure</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">facecolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">missing</span></div>
+
+
+
+<div class="viewcode-block" id="write_family_map">
+<a class="viewcode-back" href="../../api.html#pesticides_eau.map.write_family_map">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">write_family_map</span><span class="p">(</span>
+    <span class="n">samples_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+    <span class="n">communes_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+    <span class="n">code_famille</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">annee</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">output</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Écrit en PNG la carte d'un total ou d'une famille et retourne les communes hors zone.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        samples_path: Second Parquet des sommes par prélèvement et famille.</span>
+<span class="sd">        communes_path: GeoJSON des contours communaux.</span>
+<span class="sd">        code_famille: ``TOTAL`` ou code famille PAR.</span>
+<span class="sd">        annee: Année à cartographier.</span>
+<span class="sd">        output: Destination ``.png`` ; son dossier parent est créé si nécessaire.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: si l'extension n'est pas PNG ou si aucune quantification n'existe.</span>
+<span class="sd">        FileNotFoundError: si le second Parquet est absent.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">output</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">".png"</span><span class="p">:</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Le format de sortie doit être PNG, avec une extension .png."</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+    <span class="n">figure</span><span class="p">,</span> <span class="n">missing</span> <span class="o">=</span> <span class="n">build_family_figure</span><span class="p">(</span><span class="n">samples_path</span><span class="p">,</span> <span class="n">communes_path</span><span class="p">,</span> <span class="n">code_famille</span><span class="p">,</span> <span class="n">annee</span><span class="p">)</span>
     <span class="n">output</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">figure</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">facecolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">missing</span></div>
