@@ -16,6 +16,6 @@ Le fichier conserve uniquement les paramètres `pesticide` ayant une sous-catég
 - `limite_indicative` ;
 - `valeur_sanitaire` (colonne `valeur_sanitaire_1` de la source, VST déjà divisées par 0,7 lorsque la méthodologie l’applique).
 
-Les codes absents de cette référence sont classés dans `pesticides_eau/captage.py` à partir des familles du référentiel PAR : `LP` = pertinent, `LN` = non pertinent et `LC` = pertinent par défaut. Les seuils de qualité de 0,1 µg/L, indicatif de 0,9 µg/L et sanitaire de 0,1/0,7 µg/L sont alors appliqués selon cette catégorie.
+Les codes absents de cette référence sont classés dans `pesticides_eau/pipeline/captage.py` à partir des familles du référentiel PAR : `LP` = pertinent, `LN` = non pertinent et `LC` = pertinent par défaut. Les seuils de qualité de 0,1 µg/L, indicatif de 0,9 µg/L et sanitaire de 0,1/0,7 µg/L sont alors appliqués selon cette catégorie.
 
 Le projet Data For Good est publié sous licence MIT ; le texte de sa licence est conservé dans `LICENSE-dans-mon-eau.txt`.

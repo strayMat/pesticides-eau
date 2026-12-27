@@ -16,7 +16,7 @@
 #
 # **Les périmètres sont différents : cette comparaison est indicative et ne constitue pas un bilan de conformité.**
 #
-# - **Notre base** : eaux brutes aux **captages** (`CAP_PLV` / `CAP_RES`), agrégées par commune du captage x année x substance dans `data/pesticides_captage_substance.parquet`.
+# - **Notre base** : eaux brutes aux **captages** (`CAP_PLV` / `CAP_RES`), agrégées par commune du captage x année x substance dans `data/processed/pesticides_captage_substance.parquet`.
 # - **Côté Dans mon eau (DME)** : eau distribuée par **unités de distribution (UDI)** (`DIS_PLV` / `DIS_RESULT`), rattachée aux communes desservies par `DIS_COM_UDI`.
 #
 # La base DuckDB de DME v1 n'étant pas lisible publiquement, ce notebook utilise les **fichiers sources publics officiels consommés par le pipeline DME v1**, et non une copie de `data.duckdb`. Le référentiel DME versionné dans ce projet sert uniquement à identifier les codes pesticides.

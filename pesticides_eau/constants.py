@@ -2,12 +2,14 @@
 
 Chemins et configuration
 ------------------------
-``DIR2ROOT`` est la racine du projet, ``DIR2DATA`` son dossier ``data`` et ``DIR2RAW`` le cache des
-archives extraites. ``DEFAULT_OUTPUT`` est le Parquet produit par le pipeline, ``DEFAULT_FAMILY_OUTPUT``
-celui des sommes 2022 par prélèvement et famille, et ``DEFAULT_COMMUNES_GEOJSON`` le cache des contours
-communaux. ``DEFAULT_FAMILY_MAP_CODES`` définit les cinq familles cartographiées par défaut, dans
-l'ordre ``LP``, ``TR``, ``PD``, ``OP`` et ``OC``. ``DME_REFERENCE`` pointe vers la référence
-« Dans mon eau » versionnée dans le paquet.
+``DIR2ROOT`` est la racine du projet, ``DIR2DATA`` son dossier ``data``, ``DIR2PROCESSED`` le
+sous-dossier ``data/processed`` des Parquet produits par les pipelines et ``DIR2RAW`` le cache des
+archives extraites. ``DEFAULT_OUTPUT`` est le Parquet produit par le pipeline par substance,
+``DEFAULT_OUTPUT_FAMILLE`` celui du pipeline par famille, et ``DEFAULT_COMMUNES_GEOJSON`` le cache des
+contours communaux. ``DEFAULT_FAMILY_MAP_CODES`` définit les cinq familles cartographiées par défaut,
+dans l'ordre ``LP``, ``TR``, ``PD``, ``OP`` et ``OC``. ``TOTAL_FAMILY_CODE`` et
+``TOTAL_FAMILY_LABEL`` identifient la ligne ``TOTAL`` ajoutée avant l'agrégation communale.
+``DME_REFERENCE`` pointe vers la référence « Dans mon eau » versionnée dans ``data/dme``.
 ``LOG_LEVEL`` est lu dans l'environnement.
 
 Sources
@@ -39,9 +41,10 @@ LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
 
 DIR2ROOT = Path(__file__).parent.parent.absolute()
 DIR2DATA = DIR2ROOT / "data"
+DIR2PROCESSED = DIR2DATA / "processed"
 DIR2RAW = DIR2DATA / "raw"
 DIR2RESULTS = DIR2DATA / "results"
-DME_REFERENCE = Path(__file__).parent / "data" / "references_dme_v2_14112025.csv"
+DME_REFERENCE = DIR2DATA / "dme" / "references_dme_v2_14112025.csv"
 
 DATAGOUV_DATASET_SLUG = "resultats-du-controle-sanitaire-de-leau-du-robinet"
 DATAGOUV_API = "https://www.data.gouv.fr/api/1/datasets"
@@ -63,7 +66,8 @@ SEUIL_BRUTE_TOTAL = 5.0
 SEUIL_METABOLITE_NON_PERTINENT = 0.9
 INCERTITUDE_MESURE = 0.7
 
-DEFAULT_OUTPUT = DIR2DATA / "pesticides_captage_substance.parquet"
-DEFAULT_FAMILY_OUTPUT = DIR2DATA / "pesticides_prelevements_familles_2022.parquet"
+DEFAULT_OUTPUT = DIR2PROCESSED / "pesticides_captage_substance.parquet"
 DEFAULT_FAMILY_MAP_CODES = ("LP", "TR", "PD", "OP", "OC")
-DEFAULT_OUTPUT_FAMILLE = DIR2DATA / "pesticides_captage_famille.parquet"
+DEFAULT_OUTPUT_FAMILLE = DIR2PROCESSED / "pesticides_captage_famille.parquet"
+TOTAL_FAMILY_CODE = "TOTAL"
+TOTAL_FAMILY_LABEL = "Tous les pesticides inclus"

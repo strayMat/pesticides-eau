@@ -28,10 +28,10 @@
 # %%
 import ibis
 
-from pesticides_eau.analysis import audit_pesticides_ref, format_audit_summary
-from pesticides_eau.captage import find_par_file
+from pesticides_eau.analysis.utils import audit_pesticides_ref, format_audit_summary
 from pesticides_eau.constants import DIR2RAW
-from pesticides_eau.download import REF_PERIOD, download_period
+from pesticides_eau.pipeline.captage import find_par_file
+from pesticides_eau.pipeline.download import REF_PERIOD, download_period
 
 # Mettre ici un chemin explicite pour auditer un autre fichier PAR, sinon le dernier référentiel.
 PAR_PATH = None

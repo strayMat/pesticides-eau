@@ -7,33 +7,28 @@ schéma de la table produite à https://straymat.github.io/pesticides-eau/data_s
 """
 
 import logging
-import shutil
 from pathlib import Path
 
 import click
 import ibis
 
-from pesticides_eau.captage import (
-    build_pesticides_captage_famille,
-    build_pesticides_captage_substance,
-    find_par_file,
-)
 from pesticides_eau.constants import (
     DEFAULT_COMMUNES_GEOJSON,
-    DEFAULT_FAMILY_MAP_CODES,
-    DEFAULT_FAMILY_OUTPUT,
     DEFAULT_OUTPUT,
     DEFAULT_OUTPUT_FAMILLE,
-    DIR2DATA,
     DIR2RAW,
     DIR2RESULTS,
-    DIR2ROOT,
     FIRST_PUBLISHED_YEAR,
     LOG_LEVEL,
     MAX_YEAR,
     MIN_YEAR,
 )
-from pesticides_eau.download import REF_PERIOD, download_period, list_resources
+from pesticides_eau.pipeline.captage import (
+    build_pesticides_captage_famille,
+    build_pesticides_captage_substance,
+    find_par_file,
+)
+from pesticides_eau.pipeline.download import REF_PERIOD, download_period, list_resources
 
 logging.basicConfig(
     level=logging.getLevelName(LOG_LEVEL),
@@ -95,8 +90,8 @@ def cli() -> None:
 
     Commandes : ``pipeline-captage-substance`` produit le Parquet des eaux brutes aux captages par
     substance, ``pipeline-captage-familles`` produit le Parquet agrégé par famille aux captages,
-    ``pipeline-familles-prelevements`` additionne les substances dans chaque prélèvement et
-    ``plot-carte-substance`` produit une carte PNG par substance.
+    ``plot-carte-substance`` produit une carte PNG par substance et ``plot-carte-famille`` une carte
+    PNG par famille PAR ou pour le total ``TOTAL``.
 
     Guide web : https://straymat.github.io/pesticides-eau/cli.html
     Schéma des données : https://straymat.github.io/pesticides-eau/data_schema.html
@@ -208,135 +203,24 @@ def pipeline_captage_familles(
     """Construit la table des pesticides aux captages agrégée par commune, année et famille.
 
     Même source et mêmes filtres que ``pipeline-captage-substance``, mais l'agrégation finale se fait par
-    famille PAR (``cdfamilleparam``) au lieu de par substance. Les comptes de prélèvements sont des
-    nombres distincts : un prélèvement analysant plusieurs substances de la même famille n'est compté
-    qu'une fois. Les dépassements comptent les prélèvements où au moins une substance de la famille
-    dépasse son propre seuil DME.
+    famille PAR (``cdfamilleparam``) au lieu de par substance. Une ligne ``TOTAL`` est ajoutée pour
+    chaque prélèvement avant l'agrégation communale : elle somme toutes les substances retenues par le
+    filtre PAR, y compris les métabolites non pertinents ``LN``. Pour chaque famille comme pour
+    ``TOTAL``, ``conc_somme_max`` est le maximum annuel par commune de la somme calculée dans un
+    prélèvement, et non la somme des maxima annuels des substances.
+
+    Les comptes de prélèvements sont des nombres distincts : un prélèvement analysant plusieurs
+    substances de la même famille n'est compté qu'une fois. Les dépassements comptent les prélèvements
+    où au moins une substance de la famille dépasse son propre seuil DME.
 
     URL source : https://www.data.gouv.fr/datasets/resultats-du-controle-sanitaire-de-leau-du-robinet
+    Schéma complet : https://straymat.github.io/pesticides-eau/data_schema.html
     """
     periods, start_year, end_year = _resolve_periods(start_year, end_year, months)
     data_dirs, par_path = _load_captage_inputs(periods, raw_dir, offline)
     con = ibis.duckdb.connect()
     table = build_pesticides_captage_famille(con, data_dirs, par_path, start_year, end_year)
     _write_parquet(con, table, output, "commune x année x famille")
-
-
-@cli.command("pipeline-familles-prelevements")
-@click.option("--annee", type=click.IntRange(MIN_YEAR, MAX_YEAR), default=2022, show_default=True)
-@click.option(
-    "--famille",
-    "family_codes",
-    multiple=True,
-    default=DEFAULT_FAMILY_MAP_CODES,
-    show_default=True,
-    help="Famille PAR à cartographier, répétable. Défaut : LP, TR, PD, OP, OC.",
-)
-@click.option(
-    "--raw-dir",
-    type=click.Path(path_type=Path),
-    default=DIR2RAW,
-    show_default=True,
-    help="Cache des archives sources et du référentiel PAR.",
-)
-@click.option(
-    "--par",
-    "par_path",
-    type=click.Path(path_type=Path, exists=True, dir_okay=False),
-    help="Fichier PAR_*.csv. Défaut : dernier référentiel dans --raw-dir/eaurob-ref.",
-)
-@click.option(
-    "--data-dir",
-    "data_dirs",
-    type=click.Path(path_type=Path, exists=True, file_okay=False),
-    multiple=True,
-    help="Dossier CAP_PLV/CAP_RES, répétable. Défaut : extraction capacitaire de l'archive de l'année.",
-)
-@click.option(
-    "--output",
-    type=click.Path(path_type=Path),
-    help="Second Parquet. Défaut : data/pesticides_prelevements_familles_ANNEE.parquet.",
-)
-@click.option(
-    "--maps-dir",
-    "maps_dirs",
-    type=click.Path(path_type=Path),
-    multiple=True,
-    default=(DIR2RESULTS, DIR2ROOT / "docs" / "_static"),
-    show_default=True,
-    help="Dossier des PNG, répétable. Les cartes sont copiées dans chaque dossier.",
-)
-@click.option(
-    "--communes",
-    type=click.Path(path_type=Path),
-    default=DEFAULT_COMMUNES_GEOJSON,
-    show_default=True,
-    help="Contours GeoJSON des communes, téléchargés si absents.",
-)
-def pipeline_familles_prelevements(
-    annee: int,
-    family_codes: tuple[str, ...],
-    raw_dir: Path,
-    par_path: Path | None,
-    data_dirs: tuple[Path, ...],
-    output: Path | None,
-    maps_dirs: tuple[Path, ...],
-    communes: Path,
-) -> None:
-    """Additionne les pesticides dans chaque prélèvement et carte le total et cinq familles.
-
-    Les résultats sont dédupliqués par prélèvement et substance en gardant le maximum, convertis en
-    µg/L puis sommés dans chaque prélèvement. Les valeurs ``<`` valent zéro. Le total ``TOTAL``
-    inclut toutes les familles retenues par le pipeline, dont les métabolites non pertinents ``LN``.
-    Par défaut, les cartes sont ``TOTAL``, ``LP``, ``TR``, ``PD``, ``OP`` et ``OC``, dans cet ordre.
-    Ce choix est explicite et ne dépend pas du classement de fréquence : ``LN`` reste dans le Parquet
-    et dans ``TOTAL``, mais n'a pas de carte par défaut. L'option ``--famille`` répétable permet de
-    choisir une autre liste de familles.
-
-    Chaque carte communale représente le maximum annuel de ces sommes, et non la somme des maxima
-    annuels des substances. Le ``PESTOT`` brut est conservé pour audit dans ``total_brut_pestot``,
-    mais n'alimente pas les cartes car sa couverture et ses valeurs sont incomplètes ou divergentes.
-
-    Sans --data-dir, seuls les membres CAP_PLV et CAP_RES de l'archive sont extraits. Le second
-    Parquet est écrit une fois puis relu pour produire les PNG. Schéma :
-    https://straymat.github.io/pesticides-eau/data_schema.html
-    """
-    from pesticides_eau.family import TOTAL_FAMILY_CODE, build_family_samples
-    from pesticides_eau.map import write_family_map
-
-    if par_path is None:
-        par_path = find_par_file(download_period(REF_PERIOD, raw_dir))
-    if not data_dirs:
-        data_dirs = (
-            download_period(
-                str(annee),
-                raw_dir,
-                patterns=(rf"CAP_PLV_{annee}\.txt", rf"CAP_RES_{annee}\.txt"),
-            ),
-        )
-    output = output or (
-        DEFAULT_FAMILY_OUTPUT if annee == 2022 else DIR2DATA / f"pesticides_prelevements_familles_{annee}.parquet"
-    )
-    con = ibis.duckdb.connect()
-    try:
-        samples = build_family_samples(con, data_dirs, par_path, annee)
-        output.parent.mkdir(parents=True, exist_ok=True)
-        samples.to_parquet(output)
-        codes = [TOTAL_FAMILY_CODE, *(code.strip().upper() for code in family_codes)]
-        codes = list(dict.fromkeys(codes))
-        for code in codes:
-            destination = maps_dirs[0] / f"carte_{code}_{annee}.png"
-            missing = write_family_map(output, communes, code, annee, destination)
-            for maps_dir in maps_dirs[1:]:
-                maps_dir.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(destination, maps_dir / destination.name)
-            if missing:
-                click.secho(f"{code} : {missing} communes hors métropole + Corse non représentées.", fg="yellow")
-    except (FileNotFoundError, KeyError, ValueError) as error:
-        raise click.ClickException(str(error)) from error
-    n = con.read_parquet(output).count().execute()
-    click.secho(f"{n} lignes (prélèvement x famille) écrites dans {output}", fg="green")
-    click.secho(f"Cartes {', '.join(codes)} écrites dans {', '.join(map(str, maps_dirs))}", fg="green")
 
 
 @cli.command("plot-carte-substance")
@@ -381,7 +265,7 @@ def plot_carte_substance(
 
     Schéma de l'entrée : https://straymat.github.io/pesticides-eau/data_schema.html
     """
-    from pesticides_eau.map import write_substance_map
+    from pesticides_eau.analysis.map import write_substance_map
 
     code = substance.strip().upper()
     output = output or DIR2RESULTS / f"carte_{code}_{annee}.png"
@@ -391,6 +275,66 @@ def plot_carte_substance(
         raise click.ClickException(str(error)) from error
     if missing:
         click.secho(f"{missing} communes détectées hors métropole + Corse ne sont pas représentées.", fg="yellow")
+    click.secho(f"Carte PNG écrite dans {output}", fg="green")
+
+
+@cli.command("plot-carte-famille")
+@click.argument("code_famille")
+@click.option("--annee", type=click.IntRange(MIN_YEAR, MAX_YEAR), required=True, help="Année à cartographier.")
+@click.option(
+    "--input",
+    "input_path",
+    type=click.Path(path_type=Path),
+    default=DEFAULT_OUTPUT_FAMILLE,
+    show_default=True,
+    help="Table parquet produite par pipeline-captage-familles.",
+)
+@click.option(
+    "--communes",
+    type=click.Path(path_type=Path),
+    default=DEFAULT_COMMUNES_GEOJSON,
+    show_default=True,
+    help="Contours GeoJSON des communes, téléchargés si absents.",
+)
+@click.option(
+    "--output",
+    type=click.Path(path_type=Path),
+    help="PNG de sortie. Défaut : data/results/carte_FAMILLE_ANNEE.png.",
+)
+def plot_carte_famille(
+    code_famille: str,
+    annee: int,
+    input_path: Path,
+    communes: Path,
+    output: Path | None,
+) -> None:
+    """Cartographie une famille PAR ou le total TOTAL pour une année.
+
+    Le code famille est un code PAR (LP, TR, PD, OP, OC, LN, LC, etc.) ou ``TOTAL``. La commune du
+    captage est colorée selon ``conc_somme_max``, maximum annuel des
+    sommes des substances calculées dans chaque prélèvement, et non la somme des maxima annuels des
+    substances. ``TOTAL`` inclut toutes les substances retenues par le filtre PAR, y compris les
+    métabolites non pertinents ``LN``. Les cartes de la galerie utilisent explicitement ``TOTAL``,
+    ``LP``, ``TR``, ``PD``, ``OP`` et ``OC`` ; ce choix d'affichage ne retire aucune famille de la
+    table.
+
+    Gris sombre : jamais analysé ; bleu clair : analysé sans quantification ; valeurs positives :
+    échelle logarithmique du violet au rouge. Seules la métropole et la Corse sont dessinées. Les
+    communes détectées dans les DROM sont comptées et signalées comme non représentées. Seules les
+    extensions .png sont acceptées pour la sortie.
+
+    Schéma de l'entrée : https://straymat.github.io/pesticides-eau/data_schema.html
+    """
+    from pesticides_eau.analysis.map import write_family_map
+
+    code = code_famille.strip().upper()
+    output = output or DIR2RESULTS / f"carte_{code}_{annee}.png"
+    try:
+        missing = write_family_map(input_path, communes, code, annee, output)
+    except (FileNotFoundError, ValueError) as error:
+        raise click.ClickException(str(error)) from error
+    if missing:
+        click.secho(f"{code} : {missing} communes hors métropole + Corse non représentées.", fg="yellow")
     click.secho(f"Carte PNG écrite dans {output}", fg="green")
 
 

@@ -24,8 +24,8 @@
 import ibis
 from ibis import _
 
+from pesticides_eau.analysis.map import write_substance_map
 from pesticides_eau.constants import DEFAULT_COMMUNES_GEOJSON, DEFAULT_OUTPUT, DIR2DATA, DIR2RESULTS
-from pesticides_eau.map import write_substance_map
 
 ANNEE = 2022
 con = ibis.duckdb.connect()

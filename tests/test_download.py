@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from pesticides_eau.download import download_period
+from pesticides_eau.pipeline.download import download_period
 
 
 def _archive() -> bytes:
@@ -24,7 +24,7 @@ def test_download_period_extracts_only_matching_members(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "pesticides_eau.download.urllib.request.urlopen",
+        "pesticides_eau.pipeline.download.urllib.request.urlopen",
         lambda *args, **kwargs: io.BytesIO(_archive()),
     )
 
@@ -47,7 +47,7 @@ def test_download_period_rejects_patterns_without_members(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "pesticides_eau.download.urllib.request.urlopen",
+        "pesticides_eau.pipeline.download.urllib.request.urlopen",
         lambda *args, **kwargs: io.BytesIO(_archive()),
     )
 

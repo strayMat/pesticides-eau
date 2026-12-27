@@ -5,11 +5,11 @@ Le pipeline inclut les paramètres dont ``libfamilleparam`` commence par ``PESTI
 défaut). Les codes de ``CODES_AGREGATS`` sont ensuite exclus, y compris lorsque leur famille est
 incluse. Tous les autres paramètres sont hors périmètre.
 
-:func:`pesticide_family_predicates` partage ces règles avec :mod:`pesticides_eau.captage`.
-:func:`audit_pesticides_ref` les applique à chaque ligne du fichier PAR et retourne le code SISE, la
-substance, la famille, un booléen ``inclus`` et un ``motif`` explicite. La référence DME n'intervient
-pas dans cet audit : elle enrichit les catégories et seuils après la sélection PAR, sans ajouter de
-codes.
+:func:`pesticides_eau.pipeline.utils.pesticide_family_predicates` partage ces règles avec
+:mod:`pesticides_eau.pipeline.captage`. :func:`audit_pesticides_ref` les applique à
+chaque ligne du fichier PAR et retourne le code SISE, la substance, la famille, un booléen ``inclus``
+et un ``motif`` explicite. La référence DME n'intervient pas dans cet audit : elle enrichit les
+catégories et seuils après la sélection PAR, sans ajouter de codes.
 """
 
 from pathlib import Path
@@ -18,38 +18,7 @@ import ibis
 import ibis.expr.types as ir
 import pandas as pd
 
-from pesticides_eau.constants import PESTOT_CODE
-
-FAMILLES_METABOLITES = {
-    "LP": "pertinent",
-    "LN": "non_pertinent",
-    "LC": "pertinent_par_defaut",
-}
-CODES_AGREGATS = {
-    PESTOT_CODE,
-    "TOTALPESTICIDE",
-    "TOTALPESTICIDEALL",
-    "ATRZMET",
-    "DD_S1",
-    "MM_INC",
-    "OCT",
-    "OPT",
-    "TBZMETA",
-    "TERBMME",
-    "TRZ_TOT",
-}
-
-
-def pesticide_family_predicates(par: ir.Table) -> tuple[ir.BooleanValue, ir.BooleanValue, ir.BooleanValue]:
-    """Retourne les indicateurs famille pesticide, famille métabolite et agrégat.
-
-    Les valeurs nulles sont traitées comme ``False``. Dans le pipeline, cela équivaut au rejet des
-    lignes incomplètes par le filtre, tout en permettant à l'audit de les afficher explicitement.
-    """
-    famille_pesticides = par.libfamilleparam.startswith("PESTICIDES").fill_null(False)
-    famille_metabolite = par.cdfamilleparam.isin(list(FAMILLES_METABOLITES)).fill_null(False)
-    aggregate = par.cdparametresiseeaux.strip().isin(list(CODES_AGREGATS)).fill_null(False)
-    return famille_pesticides, famille_metabolite, aggregate
+from pesticides_eau.pipeline.utils import pesticide_family_predicates
 
 
 def audit_pesticides_ref(con: ibis.BaseBackend, par_path: Path) -> ir.Table:

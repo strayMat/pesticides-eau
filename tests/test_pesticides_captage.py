@@ -5,14 +5,14 @@ import pandas as pd
 import pytest
 from click.testing import CliRunner
 
-from pesticides_eau.captage import (
+from pesticides_eau.cli import cli
+from pesticides_eau.pipeline.captage import (
     build_pesticides_captage_famille,
     build_pesticides_captage_substance,
     find_par_file,
     read_pesticides_ref,
 )
-from pesticides_eau.cli import cli
-from pesticides_eau.download import REF_PATTERN, RESOURCE_PATTERN
+from pesticides_eau.pipeline.download import REF_PATTERN, RESOURCE_PATTERN
 
 
 def _build(raw_dir: Path, start: int = 2010, end: int = 2025) -> pd.DataFrame:
@@ -177,11 +177,15 @@ def test_grain_commune_annee_famille(raw_dir: Path) -> None:
     df = _build_famille(raw_dir)
     assert set(df.index) == {
         ("01001", 2024, "TR"),
+        ("01001", 2024, "TOTAL"),
         ("01001", 2025, "TR"),
         ("01001", 2025, "PD"),
         ("01001", 2025, "LC"),
+        ("01001", 2025, "TOTAL"),
         ("2A004", 2022, "LP"),
+        ("2A004", 2022, "TOTAL"),
         ("2A004", 2025, "LP"),
+        ("2A004", 2025, "TOTAL"),
     }
 
 
@@ -236,6 +240,29 @@ def test_famille_reclassement_annuel(raw_dir: Path) -> None:
     assert apres.conc_max == 0
 
 
+def test_famille_total_somme_par_prelevement(raw_dir: Path) -> None:
+    df = _build_famille(raw_dir)
+    total_2025 = df.loc[("01001", 2025, "TOTAL")]
+    assert total_2025.libfamilleparam == "Tous les pesticides inclus"
+    assert total_2025.n_captages == 2
+    assert total_2025.n_prelevements == 2
+    assert total_2025.n_prelevements_quantifies == 2
+    assert total_2025.n_substances_max == 2
+    assert total_2025.conc_max == pytest.approx(2.5)
+    assert total_2025.conc_somme_max == pytest.approx(2.5)
+    assert total_2025.n_depassements == 1
+    assert total_2025.n_depassements_indicatifs == 1
+    assert total_2025.n_sup_valeur_sanitaire == 0
+
+    assert df.loc[("01001", 2024, "TOTAL")].conc_somme_max == pytest.approx(1.0)
+    assert df.loc[("2A004", 2022, "TOTAL")].conc_somme_max == pytest.approx(0.2)
+    total_2025_corse = df.loc[("2A004", 2025, "TOTAL")]
+    assert total_2025_corse.n_prelevements == 1
+    assert total_2025_corse.n_prelevements_quantifies == 0
+    assert total_2025_corse.conc_max == 0
+    assert total_2025_corse.conc_somme_max == 0
+
+
 def test_cli_familles_offline(raw_dir: Path, tmp_path: Path) -> None:
     out = tmp_path / "out_famille.parquet"
     result = CliRunner().invoke(
@@ -256,5 +283,5 @@ def test_cli_familles_offline(raw_dir: Path, tmp_path: Path) -> None:
     assert result.exit_code == 0, result.output
     df = pd.read_parquet(out)
     assert sorted(df.inseecommune.unique()) == ["01001", "2A004"]
-    assert set(df.cdfamilleparam) == {"TR", "PD", "LC", "LP"}
+    assert set(df.cdfamilleparam) == {"TR", "PD", "LC", "LP", "TOTAL"}
     assert "libfamilleparam" in df.columns

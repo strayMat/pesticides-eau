@@ -61,19 +61,21 @@ import ibis
 import ibis.expr.types as ir
 from ibis import _
 
-from pesticides_eau.analysis import (
-    CODES_AGREGATS as CODES_AGREGATS,
-)
-from pesticides_eau.analysis import (
-    FAMILLES_METABOLITES,
-    pesticide_family_predicates,
-)
 from pesticides_eau.constants import (
     DME_REFERENCE,
     INCERTITUDE_MESURE,
     SEUIL_BRUTE_SUBSTANCE,
     SEUIL_EDCH_SUBSTANCE,
     SEUIL_METABOLITE_NON_PERTINENT,
+    TOTAL_FAMILY_CODE,
+    TOTAL_FAMILY_LABEL,
+)
+from pesticides_eau.pipeline.utils import (
+    CODES_AGREGATS as CODES_AGREGATS,
+)
+from pesticides_eau.pipeline.utils import (
+    FAMILLES_METABOLITES,
+    pesticide_family_predicates,
 )
 
 logger = logging.getLogger(__name__)
@@ -330,7 +332,7 @@ def prepare_measurements(
 ) -> ir.Table:
     """Prépare les mesures pesticide par prélèvement et substance, seuils DME appliqués.
 
-    Socle commun aux trois tables (substance, famille aux captages, sommes par prélèvement) :
+    Socle commun aux deux tables (substance et famille aux captages) :
 
     1. lire seulement ``CAP_PLV`` et ``CAP_RES`` avec :func:`find_cap_files` ;
     2. extraire l'année, la commune INSEE, le captage, la nature de l'eau et le code BSS des
@@ -485,6 +487,12 @@ def build_pesticides_captage_famille(
 
     L'agrégation par famille part des mêmes mesures au niveau prélèvement x substance que
     :func:`build_pesticides_captage_substance`, puis regroupe par famille PAR (``cdfamilleparam``).
+    Une ligne ``TOTAL`` (libellé « Tous les pesticides inclus ») est ajoutée par prélèvement avant
+    l'agrégation communale : elle somme toutes les substances retenues par le filtre PAR, y compris
+    les métabolites non pertinents ``LN``. Pour ``TOTAL`` comme pour une famille, ``conc_max`` est
+    le maximum d'une concentration individuelle et ``conc_somme_max`` le maximum annuel par commune
+    de la somme calculée dans un prélèvement.
+
     Les comptes de prélèvements sont des nombres distincts : un prélèvement analysant plusieurs
     substances de la même famille n'est compté qu'une fois. Les dépassements comptent les
     prélèvements où au moins une substance de la famille dépasse son propre seuil.
@@ -498,7 +506,7 @@ def build_pesticides_captage_famille(
 
     Returns:
         Une expression Ibis triée par commune, année et code famille, avec une ligne par
-        commune x année x famille de pesticides.
+        commune x année x famille de pesticides, ligne ``TOTAL`` incluse.
     """
     mesures = _indicateurs_seuils(prepare_measurements(con, data_dirs, par_path, start_year, end_year))
     par_prelevement_famille = mesures.group_by([
@@ -517,6 +525,47 @@ def build_pesticides_captage_famille(
         est_depassement_indicatif=_.est_depassement_indicatif.any(),
         est_depassement_sanitaire=_.est_depassement_sanitaire.any(),
         conc_max=_.valeur.max(),
+    )
+    total_prelevement = (
+        mesures.group_by([
+            "referenceprel",
+            "code_captage",
+            "inseecommune",
+            "annee",
+            "nature_eau",
+        ])
+        .aggregate(
+            n_substances=_.cdparametresiseeaux.nunique(),
+            concentration_somme=_.valeur.sum(),
+            est_quantifie=_.est_quantifie.any(),
+            est_depassement=_.est_depassement.any(),
+            est_depassement_indicatif=_.est_depassement_indicatif.any(),
+            est_depassement_sanitaire=_.est_depassement_sanitaire.any(),
+            conc_max=_.valeur.max(),
+        )
+        .mutate(
+            cdfamilleparam=ibis.literal(TOTAL_FAMILY_CODE),
+            libfamilleparam=ibis.literal(TOTAL_FAMILY_LABEL),
+        )
+    )
+    colonnes_prelevement = [
+        "referenceprel",
+        "code_captage",
+        "inseecommune",
+        "annee",
+        "nature_eau",
+        "cdfamilleparam",
+        "libfamilleparam",
+        "n_substances",
+        "concentration_somme",
+        "est_quantifie",
+        "est_depassement",
+        "est_depassement_indicatif",
+        "est_depassement_sanitaire",
+        "conc_max",
+    ]
+    par_prelevement_famille = par_prelevement_famille.select(*colonnes_prelevement).union(
+        total_prelevement.select(*colonnes_prelevement), distinct=False
     )
 
     agg = _aggregate_commune(

@@ -15,7 +15,7 @@
 # # Communes quantifiées et valeurs non nulles — 2022
 #
 # Ce notebook lit uniquement le Parquet 2022 versionné
-# `data/pesticides_captage_substance.parquet`, au grain **commune du captage x année x substance**.
+# `data/processed/pesticides_captage_substance.parquet`, au grain **commune du captage x année x substance**.
 # Il ne relit pas les fichiers bruts et ne recalcule pas les concentrations.
 #
 # Les indicateurs sont comptés en **communes distinctes** :

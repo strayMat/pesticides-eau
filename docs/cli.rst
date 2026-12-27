@@ -8,8 +8,9 @@ terminal et reprise ci-dessous par Sphinx autodoc :
 
    $ pesticides-eau --help
    $ pesticides-eau pipeline-captage-substance --help
-   $ pesticides-eau pipeline-familles-prelevements --help
+   $ pesticides-eau pipeline-captage-familles --help
    $ pesticides-eau plot-carte-substance --help
+   $ pesticides-eau plot-carte-famille --help
 
 .. automodule:: pesticides_eau.cli
 
@@ -23,12 +24,17 @@ Construction de la table des pesticides
 
 .. autofunction:: pesticides_eau.cli.pipeline_captage_substance.callback
 
-Sommes et cartes par famille
-----------------------------
+Construction de la table par famille
+------------------------------------
 
-.. autofunction:: pesticides_eau.cli.pipeline_familles_prelevements.callback
+.. autofunction:: pesticides_eau.cli.pipeline_captage_familles.callback
 
 Carte d’une substance
 ---------------------
 
 .. autofunction:: pesticides_eau.cli.plot_carte_substance.callback
+
+Carte d’une famille ou du total
+-------------------------------
+
+.. autofunction:: pesticides_eau.cli.plot_carte_famille.callback

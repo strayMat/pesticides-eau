@@ -1,13 +1,16 @@
 # Ignore all files in this dir...
 *
 
-# ... except for the versioned Parquet inputs and the map artifacts.
+# ... except for the versioned Parquet outputs, the references and the map artifacts.
 !.gitignore
-!pesticides_captage_substance.parquet
-!pesticides_prelevements_familles_2022.parquet
-!pesticides_captage_famille.parquet
-!pesticides_captage_substance_*.parquet
-!pesticides_captage_famille_*.parquet
+!processed/
+processed/*
+!processed/pesticides_captage_substance.parquet
+!processed/pesticides_captage_famille.parquet
+!processed/pesticides_captage_substance_*.parquet
+!processed/pesticides_captage_famille_*.parquet
+!dme/
+!dme/**
 !results/
 results/*
 !results/*.png

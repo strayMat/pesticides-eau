@@ -336,20 +336,21 @@ def build_substance_figure(table_path: Path, communes_path: Path, substance: str
 
 
 def build_family_figure(
-    samples_path: Path,
+    table_path: Path,
     communes_path: Path,
     code_famille: str,
     annee: int,
 ) -> tuple[Figure, int]:
-    """Construit la carte d'un total ou d'une famille à partir des sommes par prélèvement.
+    """Construit la carte d'un total ou d'une famille à partir de la table par famille.
 
-    Les lignes du second Parquet sont agrégées par commune : ``conc_max`` est le maximum annuel des
-    sommes calculées dans chaque prélèvement. ``n_prelevements_quantifies`` compte les prélèvements
-    dont cette somme est strictement positive. ``TOTAL`` représente tous les pesticides inclus ;
-    les autres codes représentent une famille PAR.
+    La table est produite par ``pesticides-eau pipeline-captage-familles`` : une ligne par commune,
+    année et code famille PAR, plus une ligne ``TOTAL``. La valeur cartographiée est
+    ``conc_somme_max``, maximum annuel dans la commune des sommes calculées dans chaque prélèvement.
+    ``n_prelevements_quantifies`` compte les prélèvements dont la somme est strictement positive.
+    ``TOTAL`` représente tous les pesticides inclus ; les autres codes représentent une famille PAR.
 
     Args:
-        samples_path: Second Parquet produit par ``pesticides-eau pipeline-familles-prelevements``.
+        table_path: Parquet produit par ``pesticides-eau pipeline-captage-familles``.
         communes_path: GeoJSON des contours communaux.
         code_famille: ``TOTAL`` ou code famille PAR, converti en majuscules.
         annee: Année à cartographier.
@@ -358,31 +359,30 @@ def build_family_figure(
         La figure Matplotlib et le nombre de communes détectées hors métropole + Corse.
 
     Raises:
-        FileNotFoundError: si le second Parquet est absent.
+        FileNotFoundError: si la table par famille est absente.
         ValueError: si le code famille n'a aucune quantification pour l'année demandée.
     """
-    if not samples_path.exists():
-        msg = f"Table absente : {samples_path}. Exécutez d'abord `pesticides-eau pipeline-familles-prelevements`."
+    if not table_path.exists():
+        msg = f"Table absente : {table_path}. Exécutez d'abord `pesticides-eau pipeline-captage-familles`."
         raise FileNotFoundError(msg)
     con = ibis.duckdb.connect()
     code = code_famille.strip().upper()
     analyzed = (
-        con.read_parquet(samples_path)
-        .filter(_.code_famille == code, _.annee == annee)
-        .group_by("inseecommune")
-        .aggregate(
-            n_prelevements=_.referenceprel.nunique(),
-            n_prelevements_quantifies=_.referenceprel.nunique(where=_.valeur > 0),
-            conc_max=_.valeur.max(),
-            conc_moyenne=_.valeur.mean(where=_.valeur > 0),
-            famille=_.famille.max(),
+        con.read_parquet(table_path)
+        .filter(_.cdfamilleparam == code, _.annee == annee)
+        .select(
+            "inseecommune",
+            n_prelevements=_.n_prelevements,
+            n_prelevements_quantifies=_.n_prelevements_quantifies,
+            conc_max=_.conc_somme_max,
+            famille=_.libfamilleparam,
         )
         .execute()
         .set_index("inseecommune", drop=False)
     )
     detected = analyzed[analyzed.n_prelevements_quantifies > 0]
     if detected.empty:
-        msg = f"Aucune quantification de {code} en {annee} dans {samples_path}."
+        msg = f"Aucune quantification de {code} en {annee} dans {table_path}."
         raise ValueError(msg)
 
     name = analyzed.famille.dropna().iloc[0]
@@ -428,7 +428,7 @@ def write_substance_map(
 
 
 def write_family_map(
-    samples_path: Path,
+    table_path: Path,
     communes_path: Path,
     code_famille: str,
     annee: int,
@@ -437,7 +437,7 @@ def write_family_map(
     """Écrit en PNG la carte d'un total ou d'une famille et retourne les communes hors zone.
 
     Args:
-        samples_path: Second Parquet des sommes par prélèvement et famille.
+        table_path: Parquet produit par ``pesticides-eau pipeline-captage-familles``.
         communes_path: GeoJSON des contours communaux.
         code_famille: ``TOTAL`` ou code famille PAR.
         annee: Année à cartographier.
@@ -445,12 +445,12 @@ def write_family_map(
 
     Raises:
         ValueError: si l'extension n'est pas PNG ou si aucune quantification n'existe.
-        FileNotFoundError: si le second Parquet est absent.
+        FileNotFoundError: si la table par famille est absente.
     """
     if output.suffix.lower() != ".png":
         msg = "Le format de sortie doit être PNG, avec une extension .png."
         raise ValueError(msg)
-    figure, missing = build_family_figure(samples_path, communes_path, code_famille, annee)
+    figure, missing = build_family_figure(table_path, communes_path, code_famille, annee)
     output.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(output, format="png", dpi=200, facecolor="white")
     return missing

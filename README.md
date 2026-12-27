@@ -10,7 +10,7 @@ La documentation de référence est générée depuis les docstrings du code et 
 
 - [Guide de la CLI](https://straymat.github.io/pesticides-eau/cli.html) : commandes, options, sélection des pesticides et transformations ;
 - [Schéma des données produites](https://straymat.github.io/pesticides-eau/data_schema.html) : URL du jeu source et des deux tables versionnées, grains, types et description de chaque colonne ;
-- [Référence de l’API](https://straymat.github.io/pesticides-eau/api.html) : téléchargement, pipeline des captages, sommes par famille et cartes, générée par Sphinx autodoc ;
+- [Référence de l’API](https://straymat.github.io/pesticides-eau/api.html) : téléchargement, pipeline des captages, audit du référentiel PAR et cartes, générée par Sphinx autodoc ;
 - [Galerie de cartes](https://straymat.github.io/pesticides-eau/gallery.html).
 
 Ces pages sont la référence pour les règles de filtrage, les catégories DME, les seuils et le schéma de sortie ; le README ne duplique pas ces détails.
@@ -28,16 +28,16 @@ make pipeline-captage-substance
 uv run pesticides-eau pipeline-captage-substance --start-year 2022 --end-year 2022
 uv run pesticides-eau pipeline-captage-substance --months 202601 --months 202602
 uv run pesticides-eau pipeline-captage-familles --start-year 2016 --end-year 2025
-uv run pesticides-eau pipeline-familles-prelevements --annee 2022
 uv run pesticides-eau plot-carte-substance ADET --annee 2022
 uv run pesticides-eau plot-carte-substance ATRZ --annee 2022 --output data/results/carte_ATRZ_2022.png
+uv run pesticides-eau plot-carte-famille TOTAL --annee 2022
+uv run pesticides-eau plot-carte-famille LP --annee 2022 --output data/results/carte_LP_2022.png
 ```
 
 Les tables versionnées sont :
 
-- [`data/pesticides_captage_substance.parquet`](data/pesticides_captage_substance.parquet) : grain commune x année x substance, produit par `pipeline-captage-substance` ; les tables annuelles `data/pesticides_captage_substance_ANNEE.parquet` (2016 à 2025) sont également versionnées ;
-- `data/pesticides_captage_famille_ANNEE.parquet` : grain commune x année x famille PAR pour 2016 à 2025, produit par `pipeline-captage-familles` ;
-- [`data/pesticides_prelevements_familles_2022.parquet`](data/pesticides_prelevements_familles_2022.parquet) : grain prélèvement x famille, avec une ligne `TOTAL` par prélèvement, produit par `pipeline-familles-prelevements`.
+- [`data/processed/pesticides_captage_substance.parquet`](data/processed/pesticides_captage_substance.parquet) : grain commune x année x substance, produit par `pipeline-captage-substance` ; les tables annuelles `data/processed/pesticides_captage_substance_ANNEE.parquet` (2016 à 2025) sont également versionnées ;
+- `data/processed/pesticides_captage_famille_ANNEE.parquet` : grain commune x année x famille PAR pour 2016 à 2025, produit par `pipeline-captage-familles`, avec une ligne `TOTAL` par commune et année qui somme toutes les substances retenues par le filtre PAR, métabolites non pertinents `LN` inclus.
 
 Leur méthodologie et leur schéma de référence sont dans la [documentation des données](https://straymat.github.io/pesticides-eau/data_schema.html). Les commandes et toutes leurs options sont aussi disponibles avec `pesticides-eau --help` et dans le [guide de la CLI](https://straymat.github.io/pesticides-eau/cli.html).
 

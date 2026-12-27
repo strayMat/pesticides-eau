@@ -4,8 +4,8 @@ from pathlib import Path
 
 import ibis
 
-from pesticides_eau.analysis import audit_pesticides_ref, format_audit_summary
-from pesticides_eau.captage import find_par_file, read_pesticides_ref
+from pesticides_eau.analysis.utils import audit_pesticides_ref, format_audit_summary
+from pesticides_eau.pipeline.captage import find_par_file, read_pesticides_ref
 
 
 def test_audit_matches_pipeline_inclusion(raw_dir: Path) -> None:

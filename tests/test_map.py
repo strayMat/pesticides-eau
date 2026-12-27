@@ -1,12 +1,15 @@
 import json
 from pathlib import Path
 
+import ibis
 import pandas as pd
 import pytest
 from click.testing import CliRunner
 
+from pesticides_eau.analysis.map import _color_mapping, build_family_figure, build_substance_figure, write_family_map
 from pesticides_eau.cli import cli
-from pesticides_eau.map import _color_mapping, build_substance_figure
+from pesticides_eau.constants import DEFAULT_FAMILY_MAP_CODES
+from pesticides_eau.pipeline.captage import build_pesticides_captage_famille, find_par_file
 
 
 def _communes_geojson(path: Path) -> None:
@@ -186,3 +189,64 @@ def test_carte_distinguishes_na_and_zero_quantified(raw_dir: Path, tmp_path: Pat
     assert len({tuple(color) for color in colors}) == 3
     labels = [tick.get_text() for tick in figure.axes[1].get_yticklabels()]
     assert labels[:2] == ["NA", "0 quantifié"]
+
+
+def _famille(raw_dir: Path, start: int = 2010, end: int = 2025):
+    con = ibis.duckdb.connect()
+    return build_pesticides_captage_famille(
+        con,
+        [raw_dir / "eaurob-202501", raw_dir / "eaurob-202502"],
+        find_par_file(raw_dir / "eaurob-ref"),
+        start,
+        end,
+    )
+
+
+def test_family_map_uses_family_table_and_writes_png(raw_dir: Path, tmp_path: Path) -> None:
+    famille_path = tmp_path / "famille.parquet"
+    _famille(raw_dir).to_parquet(famille_path)
+    communes_path = tmp_path / "communes.geojson"
+    _communes_geojson(communes_path)
+
+    figure, missing = build_family_figure(famille_path, communes_path, "TOTAL", 2025)
+    assert missing == 0
+    assert "Tous les pesticides inclus (TOTAL)" in figure._suptitle.get_text()
+    assert "Somme max (µg/L)" in figure.axes[1].get_ylabel()
+    assert len(figure.axes[0].collections[0].get_facecolors()) == 3
+    assert len({tuple(color) for color in figure.axes[0].collections[0].get_facecolors()}) == 3
+
+    output = tmp_path / "carte_TOTAL_2025.png"
+    assert write_family_map(famille_path, communes_path, "TOTAL", 2025, output) == 0
+    assert output.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+
+
+def test_default_family_map_codes_are_explicit() -> None:
+    assert DEFAULT_FAMILY_MAP_CODES == ("LP", "TR", "PD", "OP", "OC")
+
+
+def test_cartes_familles_cli_writes_png(raw_dir: Path, tmp_path: Path) -> None:
+    famille_path = tmp_path / "famille.parquet"
+    _famille(raw_dir).to_parquet(famille_path)
+    communes_path = tmp_path / "communes.geojson"
+    _communes_geojson(communes_path)
+    output = tmp_path / "carte_LC_2025.png"
+
+    result = CliRunner().invoke(
+        cli,
+        [
+            "plot-carte-famille",
+            "lc",
+            "--annee",
+            "2025",
+            "--input",
+            str(famille_path),
+            "--communes",
+            str(communes_path),
+            "--output",
+            str(output),
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    assert output.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+    assert "Carte PNG écrite" in result.output

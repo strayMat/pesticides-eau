@@ -9,5 +9,6 @@ La référence générée depuis ces docstrings est publiée à l'adresse :
 https://straymat.github.io/pesticides-eau/api.html
 
 Le schéma de la table produite et les URL des données sont dans :mod:`pesticides_eau.data_schema` ;
-le pipeline de sélection est dans :mod:`pesticides_eau.captage` et la CLI dans :mod:`pesticides_eau.cli`.
+le pipeline de sélection est dans :mod:`pesticides_eau.pipeline.captage` et la CLI dans
+:mod:`pesticides_eau.cli`.
 """
