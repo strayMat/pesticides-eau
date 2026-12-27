@@ -381,7 +381,7 @@
   <h1>Code source de pesticides_eau.map</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Cartes Matplotlib des quantifications d'une substance par commune du captage.</span>
 
-<span class="sd">La fonction :func:`write_substance_map` lit le Parquet produit par ``pesticides-captage`` et dessine</span>
+<span class="sd">La fonction :func:`write_substance_map` lit le Parquet produit par ``pipeline-captage-substance`` et dessine</span>
 <span class="sd">la métropole et la Corse. Pour une substance et une année, une commune quantifiée est colorée selon</span>
 <span class="sd">sa concentration maximale annuelle ; une commune analysée sans quantification est distinguée d'une</span>
 <span class="sd">commune jamais analysée. Les communes des DROM sont exclues des contours et comptées séparément.</span>
@@ -693,7 +693,7 @@
 <span class="sd">    sans quantification et ``0`` si elle est absente de la table pour cette substance et cette année.</span>
 
 <span class="sd">    Args:</span>
-<span class="sd">        table_path: Parquet produit par ``pesticides-captage``.</span>
+<span class="sd">        table_path: Parquet produit par ``pipeline-captage-substance``.</span>
 <span class="sd">        communes_path: GeoJSON des contours, téléchargé par :func:`load_communes` s'il est absent.</span>
 <span class="sd">        substance: Code SISE de la substance, nettoyé et converti en majuscules.</span>
 <span class="sd">        annee: Année à cartographier.</span>
@@ -706,7 +706,7 @@
 <span class="sd">        ValueError: si la substance n'a aucune quantification pour l'année demandée.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">table_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Table absente : </span><span class="si">{</span><span class="n">table_path</span><span class="si">}</span><span class="s2">. Exécutez d'abord `pesticides-eau pesticides-captage`."</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Table absente : </span><span class="si">{</span><span class="n">table_path</span><span class="si">}</span><span class="s2">. Exécutez d'abord `pesticides-eau pipeline-captage-substance`."</span>
         <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
     <span class="n">con</span> <span class="o">=</span> <span class="n">ibis</span><span class="o">.</span><span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span>
     <span class="n">table</span> <span class="o">=</span> <span class="n">con</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">table_path</span><span class="p">)</span>
@@ -753,7 +753,7 @@
 <span class="sd">    les autres codes représentent une famille PAR.</span>
 
 <span class="sd">    Args:</span>
-<span class="sd">        samples_path: Second Parquet produit par ``pesticides-eau cartes-familles``.</span>
+<span class="sd">        samples_path: Second Parquet produit par ``pesticides-eau pipeline-familles-prelevements``.</span>
 <span class="sd">        communes_path: GeoJSON des contours communaux.</span>
 <span class="sd">        code_famille: ``TOTAL`` ou code famille PAR, converti en majuscules.</span>
 <span class="sd">        annee: Année à cartographier.</span>
@@ -766,7 +766,7 @@
 <span class="sd">        ValueError: si le code famille n'a aucune quantification pour l'année demandée.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">samples_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Table absente : </span><span class="si">{</span><span class="n">samples_path</span><span class="si">}</span><span class="s2">. Exécutez d'abord `pesticides-eau cartes-familles`."</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Table absente : </span><span class="si">{</span><span class="n">samples_path</span><span class="si">}</span><span class="s2">. Exécutez d'abord `pesticides-eau pipeline-familles-prelevements`."</span>
         <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
     <span class="n">con</span> <span class="o">=</span> <span class="n">ibis</span><span class="o">.</span><span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span>
     <span class="n">code</span> <span class="o">=</span> <span class="n">code_famille</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span>
@@ -814,7 +814,7 @@
 <span class="w">    </span><span class="sd">"""Écrit une carte PNG à 200 DPI et retourne le nombre de communes non représentées.</span>
 
 <span class="sd">    Args:</span>
-<span class="sd">        table_path: Parquet produit par ``pesticides-captage``.</span>
+<span class="sd">        table_path: Parquet produit par ``pipeline-captage-substance``.</span>
 <span class="sd">        communes_path: GeoJSON des contours communaux.</span>
 <span class="sd">        substance: Code SISE de la substance.</span>
 <span class="sd">        annee: Année à cartographier.</span>
