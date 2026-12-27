@@ -3,11 +3,9 @@
 from pathlib import Path
 
 import ibis
-from click.testing import CliRunner
 
-from pesticides_eau.analysis import audit_pesticides_ref
+from pesticides_eau.analysis import audit_pesticides_ref, format_audit_summary
 from pesticides_eau.captage import find_par_file, read_pesticides_ref
-from pesticides_eau.cli import cli
 
 
 def test_audit_matches_pipeline_inclusion(raw_dir: Path) -> None:
@@ -30,16 +28,11 @@ def test_audit_matches_pipeline_inclusion(raw_dir: Path) -> None:
         assert audit.loc[code, "motif"] == motif
 
 
-def test_familles_pesticides_cli(raw_dir: Path) -> None:
+def test_format_audit_summary(raw_dir: Path) -> None:
+    con = ibis.duckdb.connect()
     par_path = find_par_file(raw_dir / "eaurob-ref")
-    result = CliRunner().invoke(cli, ["familles-pesticides", "--par", str(par_path)])
+    audit = audit_pesticides_ref(con, par_path).execute()
 
-    assert result.exit_code == 0, result.output
-    assert "statut" in result.output
-    assert "code_famille" in result.output
-    assert "PESTOT" in result.output
-    assert "code agrégat exclu" in result.output
-    assert "NO3" in result.output
-    assert "hors périmètre" in result.output
-    assert "6 paramètres inclus, 2 paramètres exclus." in result.output
-    assert f"Source : {par_path}" in result.output
+    assert format_audit_summary(audit, par_path) == (
+        f"6 paramètres inclus, 2 paramètres exclus.\nSource : {par_path}"
+    )

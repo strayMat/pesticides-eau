@@ -28,7 +28,6 @@ make pipeline-captage-substance
 uv run pesticides-eau pipeline-captage-substance --start-year 2022 --end-year 2022
 uv run pesticides-eau pipeline-captage-substance --months 202601 --months 202602
 uv run pesticides-eau pipeline-captage-familles --start-year 2016 --end-year 2025
-uv run pesticides-eau familles-pesticides
 uv run pesticides-eau pipeline-familles-prelevements --annee 2022
 uv run pesticides-eau plot-carte-substance ADET --annee 2022
 uv run pesticides-eau plot-carte-substance ATRZ --annee 2022 --output data/results/carte_ATRZ_2022.png
@@ -47,11 +46,13 @@ Leur méthodologie et leur schéma de référence sont dans la [documentation de
 - [`notebooks/communes_quantifiees_non_nulles_2022.py`](notebooks/communes_quantifiees_non_nulles_2022.py) compte les communes quantifiées et celles avec une valeur `conc_max` non nulle, globalement et par substance, directement depuis le Parquet 2022.
 - [`notebooks/substances_plus_detectees_2022.py`](notebooks/substances_plus_detectees_2022.py) classe les substances par nombre de communes quantifiées et génère les cartes des dix premières.
 - [`notebooks/comparaison_dans_mon_eau.py`](notebooks/comparaison_dans_mon_eau.py) compare exploratoirement les captages CAP aux unités de distribution DME, avec des périmètres différents.
+- [`notebooks/audit_familles_pesticides.py`](notebooks/audit_familles_pesticides.py) liste chaque paramètre du référentiel PAR avec son statut d'inclusion, sa famille et le motif, selon le filtre exact du pipeline.
 
 ```bash
 uv run jupytext --to ipynb --execute --run-path . notebooks/communes_quantifiees_non_nulles_2022.py
 uv run jupytext --to ipynb --execute --run-path . notebooks/substances_plus_detectees_2022.py
 uv run jupytext --to ipynb --execute --run-path . notebooks/comparaison_dans_mon_eau.py
+uv run jupytext --to ipynb --execute --run-path . notebooks/audit_familles_pesticides.py
 ```
 
 Les traitements, hypothèses et commandes propres à chaque analyse sont documentés dans les cellules Markdown des notebooks.

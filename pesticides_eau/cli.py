@@ -13,6 +13,11 @@ from pathlib import Path
 import click
 import ibis
 
+from pesticides_eau.captage import (
+    build_pesticides_captage_famille,
+    build_pesticides_captage_substance,
+    find_par_file,
+)
 from pesticides_eau.constants import (
     DEFAULT_COMMUNES_GEOJSON,
     DEFAULT_FAMILY_MAP_CODES,
@@ -28,12 +33,59 @@ from pesticides_eau.constants import (
     MAX_YEAR,
     MIN_YEAR,
 )
+from pesticides_eau.download import REF_PERIOD, download_period, list_resources
 
 logging.basicConfig(
     level=logging.getLevelName(LOG_LEVEL),
     format="%(asctime)s %(name)-12s %(levelname)-8s %(message)s",
 )
 logger = logging.getLogger(__name__)
+
+
+def _resolve_periods(
+    start_year: int, end_year: int, months: tuple[str, ...]
+) -> tuple[list[str], int, int]:
+    """Détermine les périodes à télécharger et les bornes d'années effectives.
+
+    Avec ``--months``, les périodes sont les mois fournis et les bornes d'années en découlent. Sinon
+    les périodes sont les archives annuelles à partir de :data:`FIRST_PUBLISHED_YEAR`.
+    """
+    if months:
+        periods = list(months)
+        start_year = min(int(m[:4]) for m in months)
+        end_year = max(int(m[:4]) for m in months)
+        return periods, start_year, end_year
+    if start_year < FIRST_PUBLISHED_YEAR:
+        logger.warning(
+            "SISE-Eaux n'est publié qu'à partir de %s : les années %s-%s seront absentes.",
+            FIRST_PUBLISHED_YEAR,
+            start_year,
+            FIRST_PUBLISHED_YEAR - 1,
+        )
+    periods = [str(y) for y in range(max(start_year, FIRST_PUBLISHED_YEAR), end_year + 1)]
+    return periods, start_year, end_year
+
+
+def _load_captage_inputs(periods: list[str], raw_dir: Path, offline: bool) -> tuple[list[Path], Path]:
+    """Résout les dossiers de données et le référentiel PAR, en téléchargeant si nécessaire."""
+    if offline:
+        data_dirs = [raw_dir / f"eaurob-{p}" for p in periods if (raw_dir / f"eaurob-{p}").exists()]
+    else:
+        resources = list_resources()
+        data_dirs = [download_period(p, raw_dir, resources) for p in periods]
+        download_period(REF_PERIOD, raw_dir, resources)
+    if not data_dirs:
+        msg = f"Aucune donnée pour les périodes {periods} dans {raw_dir}"
+        raise click.ClickException(msg)
+    return data_dirs, find_par_file(raw_dir / f"eaurob-{REF_PERIOD}")
+
+
+def _write_parquet(con: ibis.BaseBackend, table: ibis.expr.types.Table, output: Path, grain: str) -> None:
+    """Écrit une expression Ibis en Parquet et annonce le nombre de lignes écrites."""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    table.to_parquet(output)
+    n = con.read_parquet(output).count().execute()
+    click.secho(f"{n} lignes ({grain}) écrites dans {output}", fg="green")
 
 
 @click.group()
@@ -43,9 +95,8 @@ def cli() -> None:
 
     Commandes : ``pipeline-captage-substance`` produit le Parquet des eaux brutes aux captages par
     substance, ``pipeline-captage-familles`` produit le Parquet agrégé par famille aux captages,
-    ``familles-pesticides`` audite le référentiel PAR, ``pipeline-familles-prelevements`` additionne
-    les substances dans chaque prélèvement et ``plot-carte-substance`` produit une carte PNG par
-    substance.
+    ``pipeline-familles-prelevements`` additionne les substances dans chaque prélèvement et
+    ``plot-carte-substance`` produit une carte PNG par substance.
 
     Guide web : https://straymat.github.io/pesticides-eau/cli.html
     Schéma des données : https://straymat.github.io/pesticides-eau/data_schema.html
@@ -109,40 +160,11 @@ def pipeline_captage_substance(
     URL source : https://www.data.gouv.fr/datasets/resultats-du-controle-sanitaire-de-leau-du-robinet
     Schéma complet : https://straymat.github.io/pesticides-eau/data_schema.html
     """
-    from pesticides_eau.captage import build_pesticides_captage_substance, find_par_file
-    from pesticides_eau.download import REF_PERIOD, download_period, list_resources
-
-    if months:
-        periods = list(months)
-        start_year = min(int(m[:4]) for m in months)
-        end_year = max(int(m[:4]) for m in months)
-    else:
-        if start_year < FIRST_PUBLISHED_YEAR:
-            logger.warning(
-                "SISE-Eaux n'est publié qu'à partir de %s : les années %s-%s seront absentes.",
-                FIRST_PUBLISHED_YEAR,
-                start_year,
-                FIRST_PUBLISHED_YEAR - 1,
-            )
-        periods = [str(y) for y in range(max(start_year, FIRST_PUBLISHED_YEAR), end_year + 1)]
-
-    if offline:
-        data_dirs = [raw_dir / f"eaurob-{p}" for p in periods if (raw_dir / f"eaurob-{p}").exists()]
-    else:
-        resources = list_resources()
-        data_dirs = [download_period(p, raw_dir, resources) for p in periods]
-        download_period(REF_PERIOD, raw_dir, resources)
-    if not data_dirs:
-        msg = f"Aucune donnée pour les périodes {periods} dans {raw_dir}"
-        raise click.ClickException(msg)
-
+    periods, start_year, end_year = _resolve_periods(start_year, end_year, months)
+    data_dirs, par_path = _load_captage_inputs(periods, raw_dir, offline)
     con = ibis.duckdb.connect()
-    par_path = find_par_file(raw_dir / f"eaurob-{REF_PERIOD}")
     table = build_pesticides_captage_substance(con, data_dirs, par_path, start_year, end_year)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    table.to_parquet(output)
-    n = con.read_parquet(output).count().execute()
-    click.secho(f"{n} lignes (commune x année x substance) écrites dans {output}", fg="green")
+    _write_parquet(con, table, output, "commune x année x substance")
 
 
 @cli.command("pipeline-captage-familles")
@@ -193,84 +215,11 @@ def pipeline_captage_familles(
 
     URL source : https://www.data.gouv.fr/datasets/resultats-du-controle-sanitaire-de-leau-du-robinet
     """
-    from pesticides_eau.captage import build_pesticides_captage_famille, find_par_file
-    from pesticides_eau.download import REF_PERIOD, download_period, list_resources
-
-    if months:
-        periods = list(months)
-        start_year = min(int(m[:4]) for m in months)
-        end_year = max(int(m[:4]) for m in months)
-    else:
-        if start_year < FIRST_PUBLISHED_YEAR:
-            logger.warning(
-                "SISE-Eaux n'est publié qu'à partir de %s : les années %s-%s seront absentes.",
-                FIRST_PUBLISHED_YEAR,
-                start_year,
-                FIRST_PUBLISHED_YEAR - 1,
-            )
-        periods = [str(y) for y in range(max(start_year, FIRST_PUBLISHED_YEAR), end_year + 1)]
-
-    if offline:
-        data_dirs = [raw_dir / f"eaurob-{p}" for p in periods if (raw_dir / f"eaurob-{p}").exists()]
-    else:
-        resources = list_resources()
-        data_dirs = [download_period(p, raw_dir, resources) for p in periods]
-        download_period(REF_PERIOD, raw_dir, resources)
-    if not data_dirs:
-        msg = f"Aucune donnée pour les périodes {periods} dans {raw_dir}"
-        raise click.ClickException(msg)
-
+    periods, start_year, end_year = _resolve_periods(start_year, end_year, months)
+    data_dirs, par_path = _load_captage_inputs(periods, raw_dir, offline)
     con = ibis.duckdb.connect()
-    par_path = find_par_file(raw_dir / f"eaurob-{REF_PERIOD}")
     table = build_pesticides_captage_famille(con, data_dirs, par_path, start_year, end_year)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    table.to_parquet(output)
-    n = con.read_parquet(output).count().execute()
-    click.secho(f"{n} lignes (commune x année x famille) écrites dans {output}", fg="green")
-
-
-@cli.command("familles-pesticides")
-@click.option(
-    "--par",
-    "par_path",
-    type=click.Path(path_type=Path, exists=True, dir_okay=False),
-    help="Fichier PAR_*.csv à auditer. Défaut : dernier référentiel dans --raw-dir/eaurob-ref.",
-)
-@click.option(
-    "--raw-dir",
-    type=click.Path(path_type=Path),
-    default=DIR2RAW,
-    show_default=True,
-    help="Cache du référentiel utilisé si --par est absent.",
-)
-def familles_pesticides(par_path: Path | None, raw_dir: Path) -> None:
-    """Liste explicitement les paramètres PAR inclus et exclus par le pipeline.
-
-    Chaque ligne de sortie donne le statut, le code et le libellé de famille, le code SISE, la substance
-    et le motif. Le filtre est celui du pipeline : familles commençant par PESTICIDES ou codes LP, LN et
-    LC, puis exclusion prioritaire des codes agrégés. La référence DME n'ajoute aucun code à cet audit.
-
-    Sans --par, le référentiel en cache est réutilisé s'il existe, sinon le plus récent est téléchargé.
-    Les doublons éventuels du fichier PAR sont conservés dans la sortie.
-    """
-    from pesticides_eau.analysis import audit_pesticides_ref
-    from pesticides_eau.captage import find_par_file
-    from pesticides_eau.download import REF_PERIOD, download_period
-
-    if par_path is None:
-        par_path = find_par_file(download_period(REF_PERIOD, raw_dir))
-
-    con = ibis.duckdb.connect()
-    audit = audit_pesticides_ref(con, par_path).execute()
-    audit.insert(0, "statut", audit["inclus"].map(lambda inclus: "INCLUS" if inclus else "EXCLUS"))
-    colonnes = ["statut", "code_famille", "famille", "code_sise", "substance", "motif"]
-    click.echo(audit[colonnes].to_string(index=False, max_rows=None))
-    n_inclus = int(audit["inclus"].sum())
-    n_exclus = len(audit) - n_inclus
-    click.secho(
-        f"\n{n_inclus} paramètres inclus, {n_exclus} paramètres exclus.\nSource : {par_path}",
-        fg="green",
-    )
+    _write_parquet(con, table, output, "commune x année x famille")
 
 
 @cli.command("pipeline-familles-prelevements")
@@ -352,8 +301,6 @@ def pipeline_familles_prelevements(
     Parquet est écrit une fois puis relu pour produire les PNG. Schéma :
     https://straymat.github.io/pesticides-eau/data_schema.html
     """
-    from pesticides_eau.captage import find_par_file
-    from pesticides_eau.download import REF_PERIOD, download_period
     from pesticides_eau.family import TOTAL_FAMILY_CODE, build_family_samples
     from pesticides_eau.map import write_family_map
 

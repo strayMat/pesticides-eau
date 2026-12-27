@@ -16,6 +16,7 @@ from pathlib import Path
 
 import ibis
 import ibis.expr.types as ir
+import pandas as pd
 
 from pesticides_eau.constants import PESTOT_CODE
 
@@ -88,3 +89,18 @@ def audit_pesticides_ref(con: ibis.BaseBackend, par_path: Path) -> ir.Table:
         inclus=inclus,
         motif=motif,
     ).order_by(ibis.desc("inclus"), "code_famille", "famille", "code_sise")
+
+
+def format_audit_summary(audit: pd.DataFrame, source: Path | str) -> str:
+    """Met en forme le décompte des paramètres inclus et exclus, avec la source auditée.
+
+    Args:
+        audit: Résultat de :func:`audit_pesticides_ref` exécuté, avec la colonne booléenne ``inclus``.
+        source: Chemin du fichier ``PAR_*.csv`` analysé.
+
+    Returns:
+        Une chaîne de la forme ``"N paramètres inclus, M paramètres exclus.\\nSource : ..."``.
+    """
+    n_inclus = int(audit["inclus"].sum())
+    n_exclus = len(audit) - n_inclus
+    return f"{n_inclus} paramètres inclus, {n_exclus} paramètres exclus.\nSource : {source}"

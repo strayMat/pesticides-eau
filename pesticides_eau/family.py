@@ -23,8 +23,7 @@ import ibis
 import ibis.expr.types as ir
 from ibis import _
 
-from pesticides_eau.analysis import pesticide_family_predicates
-from pesticides_eau.captage import _read, _valeur_ug_l, find_cap_files
+from pesticides_eau.captage import _lire_resultats, prepare_measurements
 from pesticides_eau.constants import PESTOT_CODE
 
 TOTAL_FAMILY_CODE = "TOTAL"
@@ -52,41 +51,16 @@ def build_family_samples(
         maximum annuel communal.
     """
     data_dirs = list(data_dirs)
-    par = _read(con, [par_path])
-    famille_pesticides, famille_metabolite, aggregate = pesticide_family_predicates(par)
-    ref = (
-        par.filter((famille_pesticides | famille_metabolite) & ~aggregate)
-        .select(
-            code_substance=par.cdparametresiseeaux.strip(),
-            code_famille=par.cdfamilleparam.strip(),
-            famille=par.libfamilleparam,
-        )
-        .distinct(on="code_substance", keep="first")
-    )
-
-    plv_raw = _read(con, find_cap_files(data_dirs, "PLV"))
-    plv = (
-        plv_raw.select(
-            "referenceprel",
-            inseecommune=_.inseecommune.strip().lpad(5, "0"),
-            annee=_.dateprel.re_extract(r"(\d{4})", 1).try_cast("int32"),
-        )
-        .filter(_.annee == annee, _.inseecommune.notnull())
-        .distinct(on="referenceprel", keep="first")
-    )
-    res_raw = _read(con, find_cap_files(data_dirs, "RES"))
-    res = res_raw.select(
+    measurements = prepare_measurements(con, data_dirs, par_path, annee, annee).select(
         "referenceprel",
-        code_sise=_.cdparametresiseeaux.strip(),
-        valeur=_valeur_ug_l(res_raw),
+        "inseecommune",
+        "annee",
+        "valeur",
+        code_sise=_.cdparametresiseeaux,
+        code_famille=_.cdfamilleparam,
+        famille=_.libfamilleparam,
     )
-    joined = res.join(ref, res.code_sise == ref.code_substance)
-    measurements = (
-        joined.select("referenceprel", "code_sise", "code_famille", "famille", "valeur")
-        .group_by(["referenceprel", "code_sise", "code_famille", "famille"])
-        .aggregate(valeur=_.valeur.max())
-        .join(plv, "referenceprel")
-    )
+    res = _lire_resultats(con, data_dirs)
 
     family_samples = measurements.group_by([
         "referenceprel",
@@ -107,7 +81,7 @@ def build_family_samples(
             n_substances_quantifiees=_.code_sise.nunique(where=_.valeur > 0),
         )
         .left_join(
-            res.filter(_.code_sise == PESTOT_CODE)
+            res.filter(_.cdparametresiseeaux == PESTOT_CODE)
             .group_by("referenceprel")
             .aggregate(total_brut_pestot=_.valeur.max()),
             "referenceprel",
