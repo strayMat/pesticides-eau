@@ -18,6 +18,7 @@ from pesticides_eau.constants import (
     DEFAULT_FAMILY_MAP_CODES,
     DEFAULT_FAMILY_OUTPUT,
     DEFAULT_OUTPUT,
+    DEFAULT_OUTPUT_FAMILLE,
     DIR2DATA,
     DIR2RAW,
     DIR2RESULTS,
@@ -40,16 +41,18 @@ logger = logging.getLogger(__name__)
 def cli() -> None:
     """Construit les données d'exposition aux pesticides et leurs cartes communales.
 
-    Commandes : ``pesticides-captage`` produit le Parquet des eaux brutes aux captages,
-    ``familles-pesticides`` audite le référentiel PAR, ``cartes-familles`` additionne les substances
-    dans chaque prélèvement et ``carte-substance`` produit une carte PNG par substance.
+    Commandes : ``pipeline-captage-substance`` produit le Parquet des eaux brutes aux captages par
+    substance, ``pipeline-captage-familles`` produit le Parquet agrégé par famille aux captages,
+    ``familles-pesticides`` audite le référentiel PAR, ``pipeline-familles-prelevements`` additionne
+    les substances dans chaque prélèvement et ``plot-carte-substance`` produit une carte PNG par
+    substance.
 
     Guide web : https://straymat.github.io/pesticides-eau/cli.html
     Schéma des données : https://straymat.github.io/pesticides-eau/data_schema.html
     """
 
 
-@cli.command("pesticides-captage")
+@cli.command("pipeline-captage-substance")
 @click.option(
     "--start-year",
     type=click.IntRange(MIN_YEAR, MAX_YEAR),
@@ -84,7 +87,7 @@ def cli() -> None:
     show_default=True,
     help="Chemin du Parquet de sortie.",
 )
-def pesticides_captage(
+def pipeline_captage_substance(
     start_year: int, end_year: int, months: tuple[str, ...], raw_dir: Path, offline: bool, output: Path
 ) -> None:
     """Construit la table des pesticides aux captages par commune, année et substance.
@@ -142,6 +145,90 @@ def pesticides_captage(
     click.secho(f"{n} lignes (commune x année x substance) écrites dans {output}", fg="green")
 
 
+@cli.command("pipeline-captage-familles")
+@click.option(
+    "--start-year",
+    type=click.IntRange(MIN_YEAR, MAX_YEAR),
+    default=MIN_YEAR,
+    show_default=True,
+    help="Première année des prélèvements à inclure.",
+)
+@click.option(
+    "--end-year",
+    type=click.IntRange(MIN_YEAR, MAX_YEAR),
+    default=MAX_YEAR,
+    show_default=True,
+    help="Dernière année des prélèvements à inclure.",
+)
+@click.option(
+    "--months",
+    multiple=True,
+    help="Périodes mensuelles AAAAMM (test), à la place des archives annuelles et sans borne d'années (ex. --months 202601 --months 202602).",
+)
+@click.option(
+    "--raw-dir",
+    type=click.Path(path_type=Path),
+    default=DIR2RAW,
+    show_default=True,
+    help="Dossier des archives extraites.",
+)
+@click.option("--offline", is_flag=True, help="Ne rien télécharger, utiliser uniquement --raw-dir.")
+@click.option(
+    "--output",
+    type=click.Path(path_type=Path),
+    default=DEFAULT_OUTPUT_FAMILLE,
+    show_default=True,
+    help="Chemin du Parquet de sortie.",
+)
+def pipeline_captage_familles(
+    start_year: int, end_year: int, months: tuple[str, ...], raw_dir: Path, offline: bool, output: Path
+) -> None:
+    """Construit la table des pesticides aux captages agrégée par commune, année et famille.
+
+    Même source et mêmes filtres que ``pipeline-captage-substance``, mais l'agrégation finale se fait par
+    famille PAR (``cdfamilleparam``) au lieu de par substance. Les comptes de prélèvements sont des
+    nombres distincts : un prélèvement analysant plusieurs substances de la même famille n'est compté
+    qu'une fois. Les dépassements comptent les prélèvements où au moins une substance de la famille
+    dépasse son propre seuil DME.
+
+    URL source : https://www.data.gouv.fr/datasets/resultats-du-controle-sanitaire-de-leau-du-robinet
+    """
+    from pesticides_eau.captage import build_pesticides_captage_famille, find_par_file
+    from pesticides_eau.download import REF_PERIOD, download_period, list_resources
+
+    if months:
+        periods = list(months)
+        start_year = min(int(m[:4]) for m in months)
+        end_year = max(int(m[:4]) for m in months)
+    else:
+        if start_year < FIRST_PUBLISHED_YEAR:
+            logger.warning(
+                "SISE-Eaux n'est publié qu'à partir de %s : les années %s-%s seront absentes.",
+                FIRST_PUBLISHED_YEAR,
+                start_year,
+                FIRST_PUBLISHED_YEAR - 1,
+            )
+        periods = [str(y) for y in range(max(start_year, FIRST_PUBLISHED_YEAR), end_year + 1)]
+
+    if offline:
+        data_dirs = [raw_dir / f"eaurob-{p}" for p in periods if (raw_dir / f"eaurob-{p}").exists()]
+    else:
+        resources = list_resources()
+        data_dirs = [download_period(p, raw_dir, resources) for p in periods]
+        download_period(REF_PERIOD, raw_dir, resources)
+    if not data_dirs:
+        msg = f"Aucune donnée pour les périodes {periods} dans {raw_dir}"
+        raise click.ClickException(msg)
+
+    con = ibis.duckdb.connect()
+    par_path = find_par_file(raw_dir / f"eaurob-{REF_PERIOD}")
+    table = build_pesticides_captage_famille(con, data_dirs, par_path, start_year, end_year)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    table.to_parquet(output)
+    n = con.read_parquet(output).count().execute()
+    click.secho(f"{n} lignes (commune x année x famille) écrites dans {output}", fg="green")
+
+
 @cli.command("familles-pesticides")
 @click.option(
     "--par",
@@ -186,7 +273,7 @@ def familles_pesticides(par_path: Path | None, raw_dir: Path) -> None:
     )
 
 
-@cli.command("cartes-familles")
+@cli.command("pipeline-familles-prelevements")
 @click.option("--annee", type=click.IntRange(MIN_YEAR, MAX_YEAR), default=2022, show_default=True)
 @click.option(
     "--famille",
@@ -237,7 +324,7 @@ def familles_pesticides(par_path: Path | None, raw_dir: Path) -> None:
     show_default=True,
     help="Contours GeoJSON des communes, téléchargés si absents.",
 )
-def cartes_familles(
+def pipeline_familles_prelevements(
     annee: int,
     family_codes: tuple[str, ...],
     raw_dir: Path,
@@ -305,7 +392,7 @@ def cartes_familles(
     click.secho(f"Cartes {', '.join(codes)} écrites dans {', '.join(map(str, maps_dirs))}", fg="green")
 
 
-@cli.command("carte-substance")
+@cli.command("plot-carte-substance")
 @click.argument("substance")
 @click.option("--annee", type=click.IntRange(MIN_YEAR, MAX_YEAR), required=True, help="Année à cartographier.")
 @click.option(
@@ -314,7 +401,7 @@ def cartes_familles(
     type=click.Path(path_type=Path),
     default=DEFAULT_OUTPUT,
     show_default=True,
-    help="Table parquet produite par pesticides-captage.",
+    help="Table parquet produite par pipeline-captage-substance.",
 )
 @click.option(
     "--communes",
@@ -328,7 +415,7 @@ def cartes_familles(
     type=click.Path(path_type=Path),
     help="PNG de sortie. Défaut : data/results/carte_SUBSTANCE_ANNEE.png.",
 )
-def carte_substance(
+def plot_carte_substance(
     substance: str,
     annee: int,
     input_path: Path,

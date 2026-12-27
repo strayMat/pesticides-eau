@@ -5,6 +5,9 @@
 !.gitignore
 !pesticides_captage_substance.parquet
 !pesticides_prelevements_familles_2022.parquet
+!pesticides_captage_famille.parquet
+!pesticides_captage_substance_*.parquet
+!pesticides_captage_famille_*.parquet
 !results/
 results/*
 !results/*.png

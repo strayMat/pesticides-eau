@@ -2,7 +2,7 @@
 
 ## Sommes par prélèvement : total et familles 2022
 
-Les six premières cartes sont produites par `pesticides-eau cartes-familles` à partir du [second Parquet 2022](https://github.com/strayMat/pesticides-eau/blob/main/data/pesticides_prelevements_familles_2022.parquet). Les résultats sont dédupliqués par prélèvement et substance en conservant le maximum, convertis en µg/L, puis **additionnés dans chaque prélèvement**. La valeur cartographiée est ensuite le **maximum annuel de ces sommes dans chaque commune**, et non la somme des maxima annuels des substances.
+Les six premières cartes sont produites par `pesticides-eau pipeline-familles-prelevements` à partir du [second Parquet 2022](https://github.com/strayMat/pesticides-eau/blob/main/data/pesticides_prelevements_familles_2022.parquet). Les résultats sont dédupliqués par prélèvement et substance en conservant le maximum, convertis en µg/L, puis **additionnés dans chaque prélèvement**. La valeur cartographiée est ensuite le **maximum annuel de ces sommes dans chaque commune**, et non la somme des maxima annuels des substances.
 
 `TOTAL` inclut tous les pesticides retenus par le pipeline, y compris les métabolites non pertinents `LN`. Les familles affichées sont choisies explicitement : `LP`, `TR`, `PD`, `OP` et `OC`. `LN` reste dans le Parquet et dans `TOTAL`, mais n'a pas de carte dans cette galerie. Le paramètre brut `PESTOT` est conservé dans le Parquet pour audit, mais n'est pas utilisé pour ces cartes. La [méthodologie et le schéma complets](https://straymat.github.io/pesticides-eau/data_schema.html) précisent les colonnes et les limites de ces indicateurs sur les eaux brutes.
 

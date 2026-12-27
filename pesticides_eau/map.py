@@ -1,6 +1,6 @@
 """Cartes Matplotlib des quantifications d'une substance par commune du captage.
 
-La fonction :func:`write_substance_map` lit le Parquet produit par ``pesticides-captage`` et dessine
+La fonction :func:`write_substance_map` lit le Parquet produit par ``pipeline-captage-substance`` et dessine
 la métropole et la Corse. Pour une substance et une année, une commune quantifiée est colorée selon
 sa concentration maximale annuelle ; une commune analysée sans quantification est distinguée d'une
 commune jamais analysée. Les communes des DROM sont exclues des contours et comptées séparément.
@@ -292,7 +292,7 @@ def build_substance_figure(table_path: Path, communes_path: Path, substance: str
     sans quantification et ``0`` si elle est absente de la table pour cette substance et cette année.
 
     Args:
-        table_path: Parquet produit par ``pesticides-captage``.
+        table_path: Parquet produit par ``pipeline-captage-substance``.
         communes_path: GeoJSON des contours, téléchargé par :func:`load_communes` s'il est absent.
         substance: Code SISE de la substance, nettoyé et converti en majuscules.
         annee: Année à cartographier.
@@ -305,7 +305,7 @@ def build_substance_figure(table_path: Path, communes_path: Path, substance: str
         ValueError: si la substance n'a aucune quantification pour l'année demandée.
     """
     if not table_path.exists():
-        msg = f"Table absente : {table_path}. Exécutez d'abord `pesticides-eau pesticides-captage`."
+        msg = f"Table absente : {table_path}. Exécutez d'abord `pesticides-eau pipeline-captage-substance`."
         raise FileNotFoundError(msg)
     con = ibis.duckdb.connect()
     table = con.read_parquet(table_path)
@@ -349,7 +349,7 @@ def build_family_figure(
     les autres codes représentent une famille PAR.
 
     Args:
-        samples_path: Second Parquet produit par ``pesticides-eau cartes-familles``.
+        samples_path: Second Parquet produit par ``pesticides-eau pipeline-familles-prelevements``.
         communes_path: GeoJSON des contours communaux.
         code_famille: ``TOTAL`` ou code famille PAR, converti en majuscules.
         annee: Année à cartographier.
@@ -362,7 +362,7 @@ def build_family_figure(
         ValueError: si le code famille n'a aucune quantification pour l'année demandée.
     """
     if not samples_path.exists():
-        msg = f"Table absente : {samples_path}. Exécutez d'abord `pesticides-eau cartes-familles`."
+        msg = f"Table absente : {samples_path}. Exécutez d'abord `pesticides-eau pipeline-familles-prelevements`."
         raise FileNotFoundError(msg)
     con = ibis.duckdb.connect()
     code = code_famille.strip().upper()
@@ -407,7 +407,7 @@ def write_substance_map(
     """Écrit une carte PNG à 200 DPI et retourne le nombre de communes non représentées.
 
     Args:
-        table_path: Parquet produit par ``pesticides-captage``.
+        table_path: Parquet produit par ``pipeline-captage-substance``.
         communes_path: GeoJSON des contours communaux.
         substance: Code SISE de la substance.
         annee: Année à cartographier.
