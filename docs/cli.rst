@@ -11,6 +11,7 @@ terminal et reprise ci-dessous par Sphinx autodoc :
    $ pesticides-eau pipeline-captage-familles --help
    $ pesticides-eau plot-carte-substance --help
    $ pesticides-eau plot-carte-famille --help
+   $ pesticides-eau plot-resultats-annee --help
 
 .. automodule:: pesticides_eau.cli
 
@@ -38,3 +39,8 @@ Carte d’une famille ou du total
 -------------------------------
 
 .. autofunction:: pesticides_eau.cli.plot_carte_famille.callback
+
+Résultats annuels par famille
+-----------------------------
+
+.. autofunction:: pesticides_eau.cli.plot_resultats_annee.callback

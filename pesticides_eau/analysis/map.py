@@ -262,7 +262,7 @@ def _build_commune_figure(
 
     subtitle = f"{len(detected) - len(missing)} communes représentées"
     if missing:
-        subtitle += f"\nsur {len(detected)} quantifiées ({len(missing)} hors métropole + Corse)"
+        subtitle += f"\nsur {len(detected)} quantifiées ({len(missing)} en DROM, non représentées sur la carte)"
     subtitle += f"\nCouleur = {value_label}"
     if log_scale:
         subtitle += " (échelle log)"
@@ -298,7 +298,8 @@ def build_substance_figure(table_path: Path, communes_path: Path, substance: str
         annee: Année à cartographier.
 
     Returns:
-        La figure Matplotlib et le nombre de communes détectées hors métropole + Corse.
+        La figure Matplotlib et le nombre de communes détectées en DROM, non représentées sur la
+        carte (la métropole et la Corse sont dessinées).
 
     Raises:
         FileNotFoundError: si le Parquet d'entrée est absent.
@@ -356,7 +357,8 @@ def build_family_figure(
         annee: Année à cartographier.
 
     Returns:
-        La figure Matplotlib et le nombre de communes détectées hors métropole + Corse.
+        La figure Matplotlib et le nombre de communes détectées en DROM, non représentées sur la
+        carte (la métropole et la Corse sont dessinées).
 
     Raises:
         FileNotFoundError: si la table par famille est absente.

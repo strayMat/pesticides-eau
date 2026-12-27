@@ -221,7 +221,7 @@ def test_family_map_uses_family_table_and_writes_png(raw_dir: Path, tmp_path: Pa
 
 
 def test_default_family_map_codes_are_explicit() -> None:
-    assert DEFAULT_FAMILY_MAP_CODES == ("LP", "TR", "PD", "OP", "OC")
+    assert DEFAULT_FAMILY_MAP_CODES == ("LP", "LN", "TR", "PD", "LC", "AM", "US")
 
 
 def test_cartes_familles_cli_writes_png(raw_dir: Path, tmp_path: Path) -> None:

@@ -1,0 +1,30 @@
+{# Displays the top-level navigation links, in the header navbar. #}
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    {% for doc, title in [
+      ('cli', 'Interface en ligne de commande'),
+      ('data_schema', 'Schéma des données produites'),
+      ('api', 'Référence de l’API'),
+    ] %}
+    <li class="nav-item{% if pagename == doc %} current active{% endif %}">
+      {% if pagename == doc %}
+      <a class="nav-link nav-internal" href="#" aria-current="page">{{ title }}</a>
+      {% else %}
+      <a class="nav-link nav-internal" href="{{ pathto(doc) }}">{{ title }}</a>
+      {% endif %}
+    </li>
+    {% endfor %}
+    <li class="nav-item dropdown{% if pagename in ['resultats', 'cartes', 'resultats_par_annee'] %} current active{% endif %}">
+      <button class="btn dropdown-toggle nav-item{% if pagename in ['resultats', 'cartes', 'resultats_par_annee'] %} active{% endif %}" type="button"
+              data-bs-toggle="dropdown" aria-expanded="false"
+              aria-controls="pst-nav-resultats">
+        Résultats
+      </button>
+      <ul id="pst-nav-resultats" class="dropdown-menu">
+        <li><a class="nav-link dropdown-item" href="{{ pathto('resultats') }}">Vue d’ensemble</a></li>
+        <li><a class="nav-link dropdown-item" href="{{ pathto('cartes') }}">Cartes</a></li>
+        <li><a class="nav-link dropdown-item" href="{{ pathto('resultats_par_annee') }}">Résultats par année</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>

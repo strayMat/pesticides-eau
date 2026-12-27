@@ -31,7 +31,7 @@
 # mkdir -p data/raw/dis-2022
 # curl -L 'https://static.data.gouv.fr/resources/resultats-du-controle-sanitaire-de-leau-distribuee-commune-par-commune/20260717-162714/dis-2022.zip' -o data/raw/dis-2022.zip
 # unzip -q data/raw/dis-2022.zip -d data/raw/dis-2022
-# uv run jupytext --to ipynb --execute --run-path . notebooks/comparaison_dans_mon_eau.py
+# uv run jupytext --to py:percent --execute --run-path . notebooks/comparaison_dans_mon_eau.py
 # ```
 #
 # Les valeurs `ng/L` sont converties en `µg/L`. Comme dans le modèle DME v1, les valeurs textuelles traduites à 1 sont remises à zéro. Les résultats sont dédupliqués par prélèvement x substance avant la jointure aux UDI et aux communes.

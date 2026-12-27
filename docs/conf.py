@@ -33,6 +33,7 @@ napoleon_numpy_docstring = False
 html_theme = "pydata_sphinx_theme"
 html_title = "Pesticides dans l’eau"
 html_static_path = ["_static"]
+templates_path = ["_templates"]
 html_css_files = ["custom.css"]
 html_theme_options = {
     "github_url": "https://github.com/strayMat/pesticides-eau",

@@ -5,12 +5,23 @@ URL des données
 Le jeu source est « Résultats du contrôle sanitaire de l'eau du robinet », publié sur data.gouv.fr :
 https://www.data.gouv.fr/datasets/resultats-du-controle-sanitaire-de-leau-du-robinet
 
-Les tables versionnées sont disponibles aux adresses :
-https://github.com/strayMat/pesticides-eau/blob/main/data/processed/pesticides_captage_substance.parquet
-https://github.com/strayMat/pesticides-eau/blob/main/data/processed/pesticides_captage_famille_2022.parquet
+Deux types de tables sont produits, l'un agrégé par substance et l'autre par famille PAR. Chacun
+existe sous deux formes de fichier : une table consolidée sur toutes les années et des tables
+annuelles par millésime.
 
-Des tables annuelles ``pesticides_captage_substance_ANNEE.parquet`` et
-``pesticides_captage_famille_ANNEE.parquet`` sont également versionnées pour 2016 à 2025.
+``data/processed/pesticides_captage_substance.parquet``
+    Table consolidée par substance, versionnée sur GitHub :
+    https://github.com/strayMat/pesticides-eau/blob/main/data/processed/pesticides_captage_substance.parquet
+``data/processed/pesticides_captage_substance_ANNEE.parquet`` (2016 à 2025)
+    Tables annuelles par substance, versionnées sur GitHub pour chaque année.
+``data/processed/pesticides_captage_famille.parquet``
+    Table consolidée par famille, écrite par défaut par ``pesticides-eau
+    pipeline-captage-familles`` mais non versionnée ; ce fichier n'existe que s'il a été produit
+    localement.
+``data/processed/pesticides_captage_famille_ANNEE.parquet`` (2016 à 2025)
+    Tables annuelles par famille, versionnées sur GitHub ; ce sont elles que lit
+    ``pesticides-eau plot-resultats-annee``. Exemple :
+    https://github.com/strayMat/pesticides-eau/blob/main/data/processed/pesticides_captage_famille_2022.parquet
 
 Premier fichier : agrégation par substance
 ------------------------------------------
@@ -124,7 +135,8 @@ Schéma des colonnes
 Second fichier : agrégation par famille aux captages
 ----------------------------------------------------
 Le chemin par défaut est ``data/processed/pesticides_captage_famille.parquet``, produit par
-``pesticides-eau pipeline-captage-familles``. Une ligne représente une **commune du captage x année
+``pesticides-eau pipeline-captage-familles`` (fichier non versionné ; les tables annuelles
+``pesticides_captage_famille_ANNEE.parquet`` portent le même schéma). Une ligne représente une **commune du captage x année
 x famille PAR**, au lieu de par substance. Une ligne supplémentaire ``TOTAL`` est ajoutée pour
 chaque prélèvement avant l'agrégation communale : elle somme toutes les substances retenues par le
 filtre PAR du pipeline, y compris les métabolites non pertinents ``LN``, puis est agrégée comme une

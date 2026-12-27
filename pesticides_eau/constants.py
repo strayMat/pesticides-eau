@@ -6,8 +6,8 @@ Chemins et configuration
 sous-dossier ``data/processed`` des Parquet produits par les pipelines et ``DIR2RAW`` le cache des
 archives extraites. ``DEFAULT_OUTPUT`` est le Parquet produit par le pipeline par substance,
 ``DEFAULT_OUTPUT_FAMILLE`` celui du pipeline par famille, et ``DEFAULT_COMMUNES_GEOJSON`` le cache des
-contours communaux. ``DEFAULT_FAMILY_MAP_CODES`` définit les cinq familles cartographiées par défaut,
-dans l'ordre ``LP``, ``TR``, ``PD``, ``OP`` et ``OC``. ``TOTAL_FAMILY_CODE`` et
+contours communaux. ``DEFAULT_FAMILY_MAP_CODES`` définit les sept familles cartographiées par défaut,
+dans l'ordre des ratios de détection 2022 ``LP``, ``LN``, ``TR``, ``PD``, ``LC``, ``AM`` et ``US``. ``TOTAL_FAMILY_CODE`` et
 ``TOTAL_FAMILY_LABEL`` identifient la ligne ``TOTAL`` ajoutée avant l'agrégation communale.
 ``DME_REFERENCE`` pointe vers la référence « Dans mon eau » versionnée dans ``data/dme``.
 ``LOG_LEVEL`` est lu dans l'environnement.
@@ -67,7 +67,7 @@ SEUIL_METABOLITE_NON_PERTINENT = 0.9
 INCERTITUDE_MESURE = 0.7
 
 DEFAULT_OUTPUT = DIR2PROCESSED / "pesticides_captage_substance.parquet"
-DEFAULT_FAMILY_MAP_CODES = ("LP", "TR", "PD", "OP", "OC")
+DEFAULT_FAMILY_MAP_CODES = ("LP", "LN", "TR", "PD", "LC", "AM", "US")
 DEFAULT_OUTPUT_FAMILLE = DIR2PROCESSED / "pesticides_captage_famille.parquet"
 TOTAL_FAMILY_CODE = "TOTAL"
 TOTAL_FAMILY_LABEL = "Tous les pesticides inclus"

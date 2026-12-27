@@ -44,6 +44,13 @@ Cartes communales
    :undoc-members:
    :private-members:
 
+Graphiques annuels
+------------------
+
+.. automodule:: pesticides_eau.analysis.plot
+   :members:
+   :undoc-members:
+
 Téléchargement des sources
 --------------------------
 

@@ -11,7 +11,7 @@ La documentation de référence est générée depuis les docstrings du code et 
 - [Guide de la CLI](https://straymat.github.io/pesticides-eau/cli.html) : commandes, options, sélection des pesticides et transformations ;
 - [Schéma des données produites](https://straymat.github.io/pesticides-eau/data_schema.html) : URL du jeu source et des deux tables versionnées, grains, types et description de chaque colonne ;
 - [Référence de l’API](https://straymat.github.io/pesticides-eau/api.html) : téléchargement, pipeline des captages, audit du référentiel PAR et cartes, générée par Sphinx autodoc ;
-- [Galerie de cartes](https://straymat.github.io/pesticides-eau/gallery.html).
+- [Cartes](https://straymat.github.io/pesticides-eau/cartes.html) et [résultats par année](https://straymat.github.io/pesticides-eau/resultats_par_annee.html).
 
 Ces pages sont la référence pour les règles de filtrage, les catégories DME, les seuils et le schéma de sortie ; le README ne duplique pas ces détails.
 
@@ -32,6 +32,7 @@ uv run pesticides-eau plot-carte-substance ADET --annee 2022
 uv run pesticides-eau plot-carte-substance ATRZ --annee 2022 --output data/results/carte_ATRZ_2022.png
 uv run pesticides-eau plot-carte-famille TOTAL --annee 2022
 uv run pesticides-eau plot-carte-famille LP --annee 2022 --output data/results/carte_LP_2022.png
+uv run pesticides-eau plot-resultats-annee --output-dir docs/_static
 ```
 
 Les tables versionnées sont :
@@ -49,10 +50,10 @@ Leur méthodologie et leur schéma de référence sont dans la [documentation de
 - [`notebooks/audit_familles_pesticides.py`](notebooks/audit_familles_pesticides.py) liste chaque paramètre du référentiel PAR avec son statut d'inclusion, sa famille et le motif, selon le filtre exact du pipeline.
 
 ```bash
-uv run jupytext --to ipynb --execute --run-path . notebooks/communes_quantifiees_non_nulles_2022.py
-uv run jupytext --to ipynb --execute --run-path . notebooks/substances_plus_detectees_2022.py
-uv run jupytext --to ipynb --execute --run-path . notebooks/comparaison_dans_mon_eau.py
-uv run jupytext --to ipynb --execute --run-path . notebooks/audit_familles_pesticides.py
+uv run jupytext --to py:percent --execute --run-path . notebooks/communes_quantifiees_non_nulles_2022.py
+uv run jupytext --to py:percent --execute --run-path . notebooks/substances_plus_detectees_2022.py
+uv run jupytext --to py:percent --execute --run-path . notebooks/comparaison_dans_mon_eau.py
+uv run jupytext --to py:percent --execute --run-path . notebooks/audit_familles_pesticides.py
 ```
 
 Les traitements, hypothèses et commandes propres à chaque analyse sont documentés dans les cellules Markdown des notebooks.

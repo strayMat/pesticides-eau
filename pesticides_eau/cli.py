@@ -16,6 +16,7 @@ from pesticides_eau.constants import (
     DEFAULT_COMMUNES_GEOJSON,
     DEFAULT_OUTPUT,
     DEFAULT_OUTPUT_FAMILLE,
+    DIR2PROCESSED,
     DIR2RAW,
     DIR2RESULTS,
     FIRST_PUBLISHED_YEAR,
@@ -23,6 +24,10 @@ from pesticides_eau.constants import (
     MAX_YEAR,
     MIN_YEAR,
 )
+
+# ---------------------------------------------------------------------------
+# Pipeline : téléchargement des sources et construction des tables Parquet.
+# ---------------------------------------------------------------------------
 from pesticides_eau.pipeline.captage import (
     build_pesticides_captage_famille,
     build_pesticides_captage_substance,
@@ -30,11 +35,21 @@ from pesticides_eau.pipeline.captage import (
 )
 from pesticides_eau.pipeline.download import REF_PERIOD, download_period, list_resources
 
+# ---------------------------------------------------------------------------
+# Analyse : cartes et graphiques annuels produits depuis les tables Parquet.
+# ---------------------------------------------------------------------------
+# Les fonctions d'analyse sont importées dans les commandes concernées.
+
 logging.basicConfig(
     level=logging.getLevelName(LOG_LEVEL),
     format="%(asctime)s %(name)-12s %(levelname)-8s %(message)s",
 )
 logger = logging.getLogger(__name__)
+
+
+# ===========================================================================
+# Pipeline — helpers, téléchargement et construction des tables Parquet
+# ===========================================================================
 
 
 def _resolve_periods(
@@ -90,12 +105,18 @@ def cli() -> None:
 
     Commandes : ``pipeline-captage-substance`` produit le Parquet des eaux brutes aux captages par
     substance, ``pipeline-captage-familles`` produit le Parquet agrégé par famille aux captages,
-    ``plot-carte-substance`` produit une carte PNG par substance et ``plot-carte-famille`` une carte
-    PNG par famille PAR ou pour le total ``TOTAL``.
+    ``plot-carte-substance`` produit une carte PNG par substance, ``plot-carte-famille`` une carte
+    PNG par famille PAR ou pour le total ``TOTAL`` et ``plot-resultats-annee`` le CSV et les figures
+    annuelles par famille.
 
     Guide web : https://straymat.github.io/pesticides-eau/cli.html
     Schéma des données : https://straymat.github.io/pesticides-eau/data_schema.html
     """
+
+
+# ===========================================================================
+# Pipeline — construction des tables Parquet par substance et par famille
+# ===========================================================================
 
 
 @cli.command("pipeline-captage-substance")
@@ -223,6 +244,11 @@ def pipeline_captage_familles(
     _write_parquet(con, table, output, "commune x année x famille")
 
 
+# ===========================================================================
+# Analyse — cartes communales et graphiques annuels
+# ===========================================================================
+
+
 @cli.command("plot-carte-substance")
 @click.argument("substance")
 @click.option("--annee", type=click.IntRange(MIN_YEAR, MAX_YEAR), required=True, help="Année à cartographier.")
@@ -274,7 +300,10 @@ def plot_carte_substance(
     except (FileNotFoundError, ValueError) as error:
         raise click.ClickException(str(error)) from error
     if missing:
-        click.secho(f"{missing} communes détectées hors métropole + Corse ne sont pas représentées.", fg="yellow")
+        click.secho(
+            f"{missing} communes détectées en DROM ne sont pas représentées sur la carte.",
+            fg="yellow",
+        )
     click.secho(f"Carte PNG écrite dans {output}", fg="green")
 
 
@@ -314,9 +343,9 @@ def plot_carte_famille(
     captage est colorée selon ``conc_somme_max``, maximum annuel des
     sommes des substances calculées dans chaque prélèvement, et non la somme des maxima annuels des
     substances. ``TOTAL`` inclut toutes les substances retenues par le filtre PAR, y compris les
-    métabolites non pertinents ``LN``. Les cartes de la galerie utilisent explicitement ``TOTAL``,
-    ``LP``, ``TR``, ``PD``, ``OP`` et ``OC`` ; ce choix d'affichage ne retire aucune famille de la
-    table.
+    métabolites non pertinents ``LN``. Les cartes de la galerie utilisent explicitement ``TOTAL`` et
+    les sept familles aux ratios de détection les plus élevés en 2022 (``LP``, ``LN``, ``TR``,
+    ``PD``, ``LC``, ``AM``, ``US``) ; ce choix d'affichage ne retire aucune famille de la table.
 
     Gris sombre : jamais analysé ; bleu clair : analysé sans quantification ; valeurs positives :
     échelle logarithmique du violet au rouge. Seules la métropole et la Corse sont dessinées. Les
@@ -334,8 +363,52 @@ def plot_carte_famille(
     except (FileNotFoundError, ValueError) as error:
         raise click.ClickException(str(error)) from error
     if missing:
-        click.secho(f"{code} : {missing} communes hors métropole + Corse non représentées.", fg="yellow")
+        click.secho(
+            f"{code} : {missing} communes en DROM non représentées sur la carte.",
+            fg="yellow",
+        )
     click.secho(f"Carte PNG écrite dans {output}", fg="green")
+
+
+@cli.command("plot-resultats-annee")
+@click.option(
+    "--input-dir",
+    type=click.Path(path_type=Path, file_okay=False),
+    default=DIR2PROCESSED,
+    show_default=True,
+    help="Dossier des tables annuelles par famille produites par pipeline-captage-familles.",
+)
+@click.option(
+    "--output-dir",
+    type=click.Path(path_type=Path, file_okay=False),
+    default=DIR2RESULTS,
+    show_default=True,
+    help="Dossier de sortie du CSV agrégé et des deux figures PNG.",
+)
+def plot_resultats_annee(input_dir: Path, output_dir: Path) -> None:
+    """Produit les résultats annuels par famille de pesticides à partir des tables annuelles.
+
+    Lit toutes les tables ``pesticides_captage_famille_*.parquet`` de ``--input-dir`` et agrège par
+    famille PAR et par année : communes analysées, communes où au moins un prélèvement est quantifié
+    (``n_prelevements_quantifies > 0``), part de communes quantifiées et moyennes de
+    ``conc_somme_max``. Écrit le CSV ``familles_agregees_par_annee.csv`` et deux figures scatter +
+    ligne : part des communes quantifiées par famille, puis concentration moyenne dans les communes
+    quantifiées pour les huit familles les plus souvent quantifiées.
+
+    Les catégories de métabolites (``LP`` pertinent, ``LN`` non pertinent, ``LC`` pertinence non
+    caractérisée) viennent du référentiel PAR SISE-Eaux et de la méthodologie « Dans mon eau » v2 du
+    14 novembre 2025 ; cette référence est rappelée sous chaque figure.
+
+    Schéma des entrées : https://straymat.github.io/pesticides-eau/data_schema.html
+    """
+    from pesticides_eau.analysis.plot import write_resultats_annee
+
+    try:
+        outputs = write_resultats_annee(input_dir, output_dir)
+    except (FileNotFoundError, ValueError) as error:
+        raise click.ClickException(str(error)) from error
+    for output in outputs:
+        click.secho(f"Fichier écrit dans {output}", fg="green")
 
 
 if __name__ == "__main__":

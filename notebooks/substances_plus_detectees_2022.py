@@ -79,4 +79,4 @@ for substance in top_10.itertuples():
         ANNEE,
         output,
     )
-    print(f"{output.name} : {missing} communes quantifiées hors métropole + Corse")
+    print(f"{output.name} : {missing} communes quantifiées en DROM, non représentées sur la carte")
