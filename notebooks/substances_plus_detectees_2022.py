@@ -15,7 +15,7 @@
 # # Substances les plus détectées dans les captages en 2022
 #
 # Prérequis : avoir construit la table avec
-# `uv run pesticides-eau pesticides-captage --start-year 2022 --end-year 2022`.
+# `uv run pesticides-eau pipeline-captage-substance --start-year 2022 --end-year 2022`.
 #
 # Une substance est considérée détectée dans une commune si au moins un prélèvement y est quantifié
 # (`n_prelevements_quantifies > 0`). Le classement principal utilise le nombre distinct de communes.

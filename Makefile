@@ -48,6 +48,10 @@ help:
 
 .DEFAULT_GOAL := help
 
-.PHONY: pesticides-captage
-pesticides-captage: ## Construit la table pesticides aux captages par commune × année × substance (2010-2025)
-	@uv run pesticides-eau pesticides-captage
+.PHONY: pipeline-captage-substance
+pipeline-captage-substance: ## Construit la table pesticides aux captages par commune × année × substance (2010-2025)
+	@uv run pesticides-eau pipeline-captage-substance
+
+.PHONY: pipeline-captage-familles
+pipeline-captage-familles: ## Construit la table pesticides aux captages par commune × année × famille (2010-2025)
+	@uv run pesticides-eau pipeline-captage-familles

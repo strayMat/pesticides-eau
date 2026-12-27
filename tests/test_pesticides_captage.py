@@ -6,6 +6,7 @@ import pytest
 from click.testing import CliRunner
 
 from pesticides_eau.captage import (
+    build_pesticides_captage_famille,
     build_pesticides_captage_substance,
     find_par_file,
     read_pesticides_ref,
@@ -135,7 +136,7 @@ def test_cli_two_months_offline(raw_dir: Path, tmp_path: Path) -> None:
     result = CliRunner().invoke(
         cli,
         [
-            "pesticides-captage",
+            "pipeline-captage-substance",
             "--months",
             "202501",
             "--months",
@@ -159,3 +160,101 @@ def test_resource_pattern() -> None:
     assert RESOURCE_PATTERN.search("eaurob-202601.zip").group(1) == "202601"
     assert RESOURCE_PATTERN.search("eaurob-ref-20260812.zip") is None
     assert REF_PATTERN.search("eaurob-ref-20260812.zip").group(1) == "20260812"
+
+
+def _build_famille(raw_dir: Path, start: int = 2010, end: int = 2025) -> pd.DataFrame:
+    con = ibis.duckdb.connect()
+    dirs = [raw_dir / "eaurob-202501", raw_dir / "eaurob-202502"]
+    par = find_par_file(raw_dir / "eaurob-ref")
+    return (
+        build_pesticides_captage_famille(con, dirs, par, start, end)
+        .to_pandas()
+        .set_index(["inseecommune", "annee", "cdfamilleparam"])
+    )
+
+
+def test_grain_commune_annee_famille(raw_dir: Path) -> None:
+    df = _build_famille(raw_dir)
+    assert set(df.index) == {
+        ("01001", 2024, "TR"),
+        ("01001", 2025, "TR"),
+        ("01001", 2025, "PD"),
+        ("01001", 2025, "LC"),
+        ("2A004", 2022, "LP"),
+        ("2A004", 2025, "LP"),
+    }
+
+
+def test_famille_libelle(raw_dir: Path) -> None:
+    df = _build_famille(raw_dir)
+    row = df.loc[("01001", 2025, "TR")]
+    assert row.libfamilleparam == "PESTICIDES TRIAZINES"
+
+
+def test_famille_aggregation_comptes(raw_dir: Path) -> None:
+    df = _build_famille(raw_dir)
+    row = df.loc[("01001", 2025, "TR")]
+    assert row.n_captages == 2
+    assert (row.n_captages_eso, row.n_captages_esu) == (1, 1)
+    assert row.n_prelevements == 2
+    assert row.n_prelevements_quantifies == 1
+    assert row.n_depassements == 0
+    assert row.conc_max == pytest.approx(0.05)
+
+
+def test_famille_metabolite_non_pertinent(raw_dir: Path) -> None:
+    df = _build_famille(raw_dir)
+    row = df.loc[("01001", 2025, "LC")]
+    assert row.libfamilleparam.startswith("MÉTABOLITES")
+    assert row.n_prelevements == 1
+    assert row.n_prelevements_quantifies == 1
+    assert row.n_depassements == 0
+    assert row.n_depassements_indicatifs == 1
+    assert row.conc_max == pytest.approx(2.5)
+    assert row.conc_somme_max == pytest.approx(2.5)
+
+
+def test_famille_concentration_somme(raw_dir: Path) -> None:
+    df = _build_famille(raw_dir)
+    row = df.loc[("01001", 2025, "PD")]
+    assert row.libfamilleparam == "PESTICIDES DIVERS"
+    assert row.n_prelevements == 1
+    assert row.n_substances_max == 1
+    assert row.conc_max == pytest.approx(0.3)
+    assert row.conc_somme_max == pytest.approx(0.3)
+
+
+def test_famille_reclassement_annuel(raw_dir: Path) -> None:
+    df = _build_famille(raw_dir)
+    avant = df.loc[("2A004", 2022, "LP")]
+    assert avant.n_depassements == 1
+    assert avant.n_sup_valeur_sanitaire == 1
+
+    apres = df.loc[("2A004", 2025, "LP")]
+    assert apres.n_prelevements_quantifies == 0
+    assert apres.n_depassements == 0
+    assert apres.conc_max == 0
+
+
+def test_cli_familles_offline(raw_dir: Path, tmp_path: Path) -> None:
+    out = tmp_path / "out_famille.parquet"
+    result = CliRunner().invoke(
+        cli,
+        [
+            "pipeline-captage-familles",
+            "--months",
+            "202501",
+            "--months",
+            "202502",
+            "--raw-dir",
+            str(raw_dir),
+            "--offline",
+            "--output",
+            str(out),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    df = pd.read_parquet(out)
+    assert sorted(df.inseecommune.unique()) == ["01001", "2A004"]
+    assert set(df.cdfamilleparam) == {"TR", "PD", "LC", "LP"}
+    assert "libfamilleparam" in df.columns

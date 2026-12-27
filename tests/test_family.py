@@ -103,7 +103,7 @@ def test_cartes_familles_cli_writes_parquet_and_copies_maps(raw_dir: Path, tmp_p
     result = CliRunner().invoke(
         cli,
         [
-            "cartes-familles",
+            "pipeline-familles-prelevements",
             "--annee",
             "2025",
             "--famille",

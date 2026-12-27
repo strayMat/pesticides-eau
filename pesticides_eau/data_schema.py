@@ -1,4 +1,4 @@
-"""Schémas des tables Parquet produites par ``pesticides-captage`` et ``cartes-familles``.
+"""Schémas des tables Parquet produites par ``pipeline-captage-substance`` et ``pipeline-familles-prelevements``.
 
 URL des données
 ---------------
@@ -12,7 +12,7 @@ https://github.com/strayMat/pesticides-eau/blob/main/data/pesticides_prelevement
 Premier fichier : agrégation par substance
 ------------------------------------------
 Le chemin par défaut est ``data/pesticides_captage_substance.parquet``, produit par
-``pesticides-eau pesticides-captage``. Une ligne représente une **commune du captage x année x
+``pesticides-eau pipeline-captage-substance``. Une ligne représente une **commune du captage x année x
 substance analysée**, y compris lorsque la substance n'y a jamais été quantifiée. Les trois colonnes
 ``inseecommune``, ``annee`` et ``cdparametresiseeaux`` forment la clé logique de la table ; il ne
 s'agit pas d'une contrainte d'unicité imposée par Parquet.
@@ -47,6 +47,13 @@ Schéma des colonnes
    * - ``casparam``
      - ``string``
      - Numéro CAS de la substance, nul s'il est absent du référentiel.
+   * - ``cdfamilleparam``
+     - ``string``
+     - Code de la famille de pesticides dans le référentiel PAR (ex. ``TR`` pour triazines, ``PD``
+       pour pesticides divers, ``LP``/``LN``/``LC`` pour métabolites).
+   * - ``libfamilleparam``
+     - ``string``
+     - Libellé de la famille de pesticides dans le référentiel PAR (ex. ``PESTICIDES TRIAZINES``).
    * - ``categorie_2``
      - ``string``
      - ``sub_active`` pour une substance active ou ``metabolite`` pour un métabolite.
@@ -114,7 +121,7 @@ Schéma des colonnes
 Second fichier : sommes par prélèvement et famille
 --------------------------------------------------
 Le chemin 2022 est ``data/pesticides_prelevements_familles_2022.parquet``, produit par
-``pesticides-eau cartes-familles``. Une ligne représente un **prélèvement x famille PAR présente** ;
+``pesticides-eau pipeline-familles-prelevements``. Une ligne représente un **prélèvement x famille PAR présente** ;
 une ligne supplémentaire ``TOTAL`` est produite pour chaque prélèvement ayant au moins un résultat
 pour une substance incluse. Un prélèvement sans aucune substance incluse est donc absent du fichier.
 La clé logique est ``(referenceprel, code_famille)``.
@@ -129,6 +136,8 @@ Les cartes produites par défaut sont ``TOTAL``, ``LP``, ``TR``, ``PD``, ``OP`` 
 d'affichage ne retire aucune famille du Parquet et ne modifie pas ``TOTAL`` : ``LN`` y reste notamment
 incluse, sans carte par défaut. L'option ``--famille`` de la CLI permet de choisir une autre liste.
 
+Schéma des colonnes
+-------------------
 .. list-table::
    :header-rows: 1
    :widths: 25 15 60
@@ -170,11 +179,81 @@ incluse, sans carte par défaut. L'option ``--famille`` de la CLI permet de choi
        absence. Conservé pour audit, il n'alimente pas les cartes car sa couverture et ses valeurs
        peuvent diverger du total recalculé.
 
+
+Troisième table : agrégation par famille aux captages
+-----------------------------------------------------
+La commande ``pesticides-eau pipeline-captage-familles`` produit
+``data/pesticides_captage_famille.parquet``, agrégé par **commune du captage x année x famille PAR**
+au lieu de par substance. Les comptes de prélèvements y sont des nombres distincts : un prélèvement
+analysant plusieurs substances de la même famille n'est compté qu'une fois. Les dépassements comptent
+les prélèvements où au moins une substance de la famille dépasse son propre seuil DME.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 15 60
+
+   * - Colonne
+     - Type
+     - Description
+   * - ``inseecommune``
+     - ``string``
+     - Code INSEE sur cinq caractères de la commune du captage. **Clé logique.**
+   * - ``annee``
+     - ``int32``
+     - Année du prélèvement. **Clé logique.**
+   * - ``cdfamilleparam``
+     - ``string``
+     - Code de la famille PAR (ex. ``TR``, ``PD``, ``LP``, ``LN``, ``LC``). **Clé logique.**
+   * - ``libfamilleparam``
+     - ``string``
+     - Libellé de la famille PAR (ex. ``PESTICIDES TRIAZINES``).
+   * - ``n_captages``
+     - ``int64``
+     - Nombre distinct de captages où au moins une substance de la famille a été analysée.
+   * - ``n_captages_eso``
+     - ``int64``
+     - Nombre de ces captages en eau souterraine (``ESO``).
+   * - ``n_captages_esu``
+     - ``int64``
+     - Nombre de ces captages en eau de surface (``ESU``).
+   * - ``n_prelevements``
+     - ``int64``
+     - Nombre distinct de prélèvements où au moins une substance de la famille a été analysée.
+   * - ``n_prelevements_quantifies``
+     - ``int64``
+     - Nombre de ces prélèvements où au moins une substance de la famille a été quantifiée.
+   * - ``n_depassements``
+     - ``int64``
+     - Nombre de prélèvements où au moins une substance de la famille dépasse sa ``limite_qualite``.
+   * - ``ratio_depassements``
+     - ``float64``
+     - Proportion ``n_depassements / n_prelevements``.
+   * - ``n_depassements_indicatifs``
+     - ``int64``
+     - Nombre de prélèvements où au moins une substance dépasse sa ``limite_indicative``.
+   * - ``n_sup_valeur_sanitaire``
+     - ``int64``
+     - Nombre de prélèvements où au moins une substance dépasse sa ``valeur_sanitaire``.
+   * - ``n_substances_max``
+     - ``int64``
+     - Nombre maximal de substances distinctes de la famille analysées dans un même prélèvement.
+   * - ``conc_max``
+     - ``float64``
+     - Concentration maximale d'une substance individuelle de la famille, tous prélèvements confondus.
+   * - ``conc_somme_max``
+     - ``float64``
+     - Somme maximale des concentrations des substances de la famille dans un même prélèvement.
+   * - ``conc_somme_moyenne``
+     - ``float64``
+     - Moyenne des sommes de concentrations par prélèvement, pour les seuls prélèvements quantifiés.
+
 Limites des schémas
 -------------------
 La première table est agrégée **par substance** et ne contient pas les sommes de 0,5 µg/L pour l'eau
 distribuée ou de 5 µg/L pour les eaux brutes. Le second fichier calcule des sommes par prélèvement,
 mais ce sont des indicateurs d'exposition sur les eaux brutes aux captages, pas un bilan réglementaire
-de conformité de l'eau distribuée. Aucun des deux fichiers ne contient les coordonnées des captages,
-qui ne sont pas diffusées en open data.
+de conformité de l'eau distribuée. La table par famille aux captages fournit ``conc_somme_max`` et
+``conc_somme_moyenne`` comme indicateurs d'exposition cumulée au sein de chaque famille, sans valeur
+réglementaire associée. Aucun des fichiers ne contient les coordonnées des captages, qui ne sont pas
+diffusées en open data.
 """

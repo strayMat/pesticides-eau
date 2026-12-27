@@ -192,8 +192,9 @@ def read_pesticides_ref(con: ibis.BaseBackend, par_path: Path) -> ir.Table:
         par_path: Chemin du fichier ``PAR_*.csv`` le plus récent.
 
     Returns:
-        Une expression Ibis avec une ligne par code SISE pesticide et les colonnes ``categorie_2``,
-        ``categorie_3``, ``limite_qualite``, ``limite_indicative`` et ``valeur_sanitaire``.
+        Une expression Ibis avec une ligne par code SISE pesticide et les colonnes ``cdfamilleparam``,
+        ``libfamilleparam``, ``categorie_2``, ``categorie_3``, ``limite_qualite``,
+        ``limite_indicative`` et ``valeur_sanitaire``.
     """
     par = _read(con, [par_path])
     famille_pesticides, famille_metabolite, aggregate = pesticide_family_predicates(par)
@@ -204,6 +205,7 @@ def read_pesticides_ref(con: ibis.BaseBackend, par_path: Path) -> ir.Table:
             libminparametre=par.libminparametre,
             casparam=par.casparam.nullif(""),
             cdfamilleparam=par.cdfamilleparam.strip(),
+            libfamilleparam=par.libfamilleparam,
         )
         .distinct(on="cdparametresiseeaux", keep="first")
     )
@@ -248,6 +250,8 @@ def read_pesticides_ref(con: ibis.BaseBackend, par_path: Path) -> ir.Table:
         "cdparametresiseeaux",
         "libminparametre",
         "casparam",
+        "cdfamilleparam",
+        "libfamilleparam",
         categorie_2=categorie_2,
         categorie_3=categorie_3,
         limite_qualite=limite_qualite,
@@ -354,6 +358,8 @@ def build_pesticides_captage_substance(
         "cdparametresiseeaux",
         "libminparametre",
         "casparam",
+        "cdfamilleparam",
+        "libfamilleparam",
         "categorie_2",
         "categorie_3",
         "limite_qualite",
@@ -407,3 +413,130 @@ def build_pesticides_captage_substance(
         "conc_moyenne",
         "codes_bss",
     ).order_by(["inseecommune", "annee", "cdparametresiseeaux"])
+
+
+def build_pesticides_captage_famille(
+    con: ibis.BaseBackend,
+    data_dirs: Iterable[Path],
+    par_path: Path,
+    start_year: int,
+    end_year: int,
+) -> ir.Table:
+    """Construit l'expression Ibis agrégée par commune, année et famille de pesticides.
+
+    L'agrégation par famille part des mêmes mesures au niveau prélèvement x substance que
+    :func:`build_pesticides_captage_substance`, puis regroupe par famille PAR (``cdfamilleparam``).
+    Les comptes de prélèvements sont des nombres distincts : un prélèvement analysant plusieurs
+    substances de la même famille n'est compté qu'une fois. Les dépassements comptent les
+    prélèvements où au moins une substance de la famille dépasse son propre seuil.
+
+    Args:
+        con: Connexion Ibis, normalement DuckDB.
+        data_dirs: Dossiers contenant les archives annuelles ou mensuelles extraites.
+        par_path: Référentiel PAR utilisé pour sélectionner les pesticides.
+        start_year: Première année incluse.
+        end_year: Dernière année incluse.
+
+    Returns:
+        Une expression Ibis triée par commune, année et code famille, avec une ligne par
+        commune x année x famille de pesticides.
+    """
+    data_dirs = list(data_dirs)
+    plv_raw = _read(con, find_cap_files(data_dirs, "PLV"))
+    res_raw = _read(con, find_cap_files(data_dirs, "RES"))
+
+    plv = (
+        plv_raw.select(
+            "referenceprel",
+            code_captage=_.cdreseau,
+            inseecommune=_.inseecommune.strip().lpad(5, "0"),
+            nature_eau=_.inae.strip(),
+            codebss=_.codebss.strip().nullif(""),
+            annee=_.dateprel.re_extract(r"(\d{4})", 1).try_cast("int32"),
+        )
+        .filter(_.annee.between(start_year, end_year), _.inseecommune.notnull())
+        .distinct(on="referenceprel", keep="first")
+    )
+    res = res_raw.select(
+        "referenceprel",
+        cdparametresiseeaux=_.cdparametresiseeaux.strip(),
+        valeur=_valeur_ug_l(res_raw),
+    )
+
+    ref = read_pesticides_ref(con, par_path).rename(code_substance="cdparametresiseeaux")
+    joined = res.join(ref, res.cdparametresiseeaux == ref.code_substance)
+    colonnes_reclassement = [
+        "cdparametresiseeaux",
+        "cdfamilleparam",
+        "libfamilleparam",
+        "categorie_2",
+        "categorie_3",
+        "limite_qualite",
+        "limite_indicative",
+        "valeur_sanitaire",
+    ]
+    mesures = (
+        joined.select("referenceprel", "valeur", *colonnes_reclassement)
+        .group_by(["referenceprel", *colonnes_reclassement])
+        .aggregate(valeur=_.valeur.max())
+        .join(plv, "referenceprel")
+    )
+    mesures = _appliquer_reclassements(mesures)
+
+    quantifie = _.valeur > 0
+    depasse = _.valeur > _.limite_qualite
+    depasse_indicatif = _.valeur > _.limite_indicative
+    depasse_sanitaire = _.valeur > _.valeur_sanitaire
+
+    par_prelevement_famille = mesures.group_by([
+        "referenceprel",
+        "code_captage",
+        "inseecommune",
+        "annee",
+        "nature_eau",
+        "cdfamilleparam",
+        "libfamilleparam",
+    ]).aggregate(
+        n_substances=_.cdparametresiseeaux.nunique(),
+        concentration_somme=_.valeur.sum(),
+        a_quantification=quantifie.any(),
+        a_depassement=depasse.any(),
+        a_depassement_indicatif=depasse_indicatif.any(),
+        a_depassement_sanitaire=depasse_sanitaire.any(),
+        conc_max=_.valeur.max(),
+    )
+
+    agg = par_prelevement_famille.group_by(["inseecommune", "annee", "cdfamilleparam", "libfamilleparam"]).aggregate(
+        n_captages=_.code_captage.nunique(),
+        n_captages_eso=_.code_captage.nunique(where=_.nature_eau == "ESO"),
+        n_captages_esu=_.code_captage.nunique(where=_.nature_eau == "ESU"),
+        n_prelevements=_.referenceprel.nunique(),
+        n_prelevements_quantifies=_.referenceprel.nunique(where=_.a_quantification),
+        n_depassements=_.referenceprel.nunique(where=_.a_depassement),
+        n_depassements_indicatifs=_.referenceprel.nunique(where=_.a_depassement_indicatif),
+        n_sup_valeur_sanitaire=_.referenceprel.nunique(where=_.a_depassement_sanitaire),
+        n_substances_max=_.n_substances.max(),
+        conc_max=_.conc_max.max(),
+        conc_somme_max=_.concentration_somme.max(),
+        conc_somme_moyenne=_.concentration_somme.mean(where=_.concentration_somme > 0),
+    )
+    agg = agg.mutate(ratio_depassements=_.n_depassements.cast("float64") / _.n_prelevements)
+    return agg.select(
+        "inseecommune",
+        "annee",
+        "cdfamilleparam",
+        "libfamilleparam",
+        "n_captages",
+        "n_captages_eso",
+        "n_captages_esu",
+        "n_prelevements",
+        "n_prelevements_quantifies",
+        "n_depassements",
+        "ratio_depassements",
+        "n_depassements_indicatifs",
+        "n_sup_valeur_sanitaire",
+        "n_substances_max",
+        "conc_max",
+        "conc_somme_max",
+        "conc_somme_moyenne",
+    ).order_by(["inseecommune", "annee", "cdfamilleparam"])

@@ -66,3 +66,4 @@ INCERTITUDE_MESURE = 0.7
 DEFAULT_OUTPUT = DIR2DATA / "pesticides_captage_substance.parquet"
 DEFAULT_FAMILY_OUTPUT = DIR2DATA / "pesticides_prelevements_familles_2022.parquet"
 DEFAULT_FAMILY_MAP_CODES = ("LP", "TR", "PD", "OP", "OC")
+DEFAULT_OUTPUT_FAMILLE = DIR2DATA / "pesticides_captage_famille.parquet"

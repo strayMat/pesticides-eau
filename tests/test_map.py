@@ -36,7 +36,7 @@ def _table_2025(raw_dir: Path, output: Path) -> None:
     result = CliRunner().invoke(
         cli,
         [
-            "pesticides-captage",
+            "pipeline-captage-substance",
             "--months",
             "202501",
             "--months",
@@ -61,7 +61,7 @@ def test_carte_substance_cli(raw_dir: Path, tmp_path: Path) -> None:
     result = CliRunner().invoke(
         cli,
         [
-            "carte-substance",
+            "plot-carte-substance",
             "atrz",
             "--annee",
             "2025",
@@ -92,7 +92,7 @@ def test_carte_substance_refuse_html(raw_dir: Path, tmp_path: Path) -> None:
     result = CliRunner().invoke(
         cli,
         [
-            "carte-substance",
+            "plot-carte-substance",
             "ATRZ",
             "--annee",
             "2025",
@@ -118,7 +118,7 @@ def test_carte_substance_sans_quantification(raw_dir: Path, tmp_path: Path) -> N
     result = CliRunner().invoke(
         cli,
         [
-            "carte-substance",
+            "plot-carte-substance",
             "ATRZ",
             "--annee",
             "2022",

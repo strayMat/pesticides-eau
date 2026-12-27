@@ -49,7 +49,7 @@ def test_data_schema_docstring_covers_source_urls_and_output_columns(raw_dir: Pa
 
 
 def test_cli_help_documents_pesticide_filter_and_schema_url() -> None:
-    result = CliRunner().invoke(cli, ["pesticides-captage", "--help"])
+    result = CliRunner().invoke(cli, ["pipeline-captage-substance", "--help"])
     output = " ".join(result.output.split())
 
     assert result.exit_code == 0
@@ -61,7 +61,7 @@ def test_cli_help_documents_pesticide_filter_and_schema_url() -> None:
 
 
 def test_cli_help_documents_family_sum_method() -> None:
-    result = CliRunner().invoke(cli, ["cartes-familles", "--help"])
+    result = CliRunner().invoke(cli, ["pipeline-familles-prelevements", "--help"])
     output = " ".join(result.output.split())
 
     assert result.exit_code == 0
