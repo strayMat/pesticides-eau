@@ -402,9 +402,10 @@
 <p>La documentation des commandes est maintenue dans <code class="docutils literal notranslate"><span class="pre">pesticides_eau.cli</span></code>. Elle est disponible dans le
 terminal et reprise ci-dessous par Sphinx autodoc :</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>pesticides-eau<span class="w"> </span>--help
-<span class="gp">$ </span>pesticides-eau<span class="w"> </span>pesticides-captage<span class="w"> </span>--help
+<span class="gp">$ </span>pesticides-eau<span class="w"> </span>pipeline-captage-substance<span class="w"> </span>--help
 <span class="gp">$ </span>pesticides-eau<span class="w"> </span>familles-pesticides<span class="w"> </span>--help
-<span class="gp">$ </span>pesticides-eau<span class="w"> </span>carte-substance<span class="w"> </span>--help
+<span class="gp">$ </span>pesticides-eau<span class="w"> </span>pipeline-familles-prelevements<span class="w"> </span>--help
+<span class="gp">$ </span>pesticides-eau<span class="w"> </span>plot-carte-substance<span class="w"> </span>--help
 </pre></div>
 </div>
 <p id="module-pesticides_eau.cli">Interface Click du projet et documentation des commandes exécutables.</p>
@@ -418,9 +419,11 @@ schéma de la table produite à <a class="reference external" href="https://stra
 <dt class="sig sig-object py" id="pesticides_eau.cli.cli.callback">
 <span class="sig-name descname"><span class="pre">callback</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pesticides_eau.cli.cli.callback" title="Lien vers cette définition">#</a></dt>
 <dd><p>Construit les données d’exposition aux pesticides et leurs cartes communales.</p>
-<p>Commandes : <code class="docutils literal notranslate"><span class="pre">pesticides-captage</span></code> produit le Parquet des eaux brutes aux captages par substance,
-<code class="docutils literal notranslate"><span class="pre">pesticides-captage-familles</span></code> produit le Parquet agrégé par famille, <code class="docutils literal notranslate"><span class="pre">familles-pesticides</span></code>
-audite le référentiel PAR et <code class="docutils literal notranslate"><span class="pre">carte-substance</span></code> produit une carte PNG.</p>
+<p>Commandes : <code class="docutils literal notranslate"><span class="pre">pipeline-captage-substance</span></code> produit le Parquet des eaux brutes aux captages par
+substance, <code class="docutils literal notranslate"><span class="pre">pipeline-captage-familles</span></code> produit le Parquet agrégé par famille aux captages,
+<code class="docutils literal notranslate"><span class="pre">familles-pesticides</span></code> audite le référentiel PAR, <code class="docutils literal notranslate"><span class="pre">pipeline-familles-prelevements</span></code> additionne
+les substances dans chaque prélèvement et <code class="docutils literal notranslate"><span class="pre">plot-carte-substance</span></code> produit une carte PNG par
+substance.</p>
 <p>Guide web : <a class="reference external" href="https://straymat.github.io/pesticides-eau/cli.html">https://straymat.github.io/pesticides-eau/cli.html</a>
 Schéma des données : <a class="reference external" href="https://straymat.github.io/pesticides-eau/data_schema.html">https://straymat.github.io/pesticides-eau/data_schema.html</a></p>
 <dl class="field-list simple">
@@ -434,8 +437,8 @@ Schéma des données : <a class="reference external" href="https://straymat.gith
 <section id="construction-de-la-table-des-pesticides">
 <h2>Construction de la table des pesticides<a class="headerlink" href="#construction-de-la-table-des-pesticides" title="Lien vers cette rubrique">#</a></h2>
 <dl class="py function">
-<dt class="sig sig-object py" id="pesticides_eau.cli.pesticides_captage.callback">
-<span class="sig-name descname"><span class="pre">callback</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">start_year</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end_year</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">months</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offline</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pesticides_eau.cli.pesticides_captage.callback" title="Lien vers cette définition">#</a></dt>
+<dt class="sig sig-object py" id="pesticides_eau.cli.pipeline_captage_substance.callback">
+<span class="sig-name descname"><span class="pre">callback</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">start_year</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end_year</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">months</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offline</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pesticides_eau.cli.pipeline_captage_substance.callback" title="Lien vers cette définition">#</a></dt>
 <dd><p>Construit la table des pesticides aux captages par commune, année et substance.</p>
 <p>Seuls les fichiers CAP_PLV (prélèvements d’eaux brutes) et CAP_RES (résultats) sont lus ; les
 fichiers UDI, TTP, DIS et les autres installations sont ignorés.</p>
@@ -493,11 +496,50 @@ Les doublons éventuels du fichier PAR sont conservés dans la sortie.</p>
 </dd></dl>
 
 </section>
+<section id="sommes-et-cartes-par-famille">
+<h2>Sommes et cartes par famille<a class="headerlink" href="#sommes-et-cartes-par-famille" title="Lien vers cette rubrique">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="pesticides_eau.cli.pipeline_familles_prelevements.callback">
+<span class="sig-name descname"><span class="pre">callback</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">annee</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">family_codes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">par_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_dirs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maps_dirs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">communes</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pesticides_eau.cli.pipeline_familles_prelevements.callback" title="Lien vers cette définition">#</a></dt>
+<dd><p>Additionne les pesticides dans chaque prélèvement et carte le total et cinq familles.</p>
+<p>Les résultats sont dédupliqués par prélèvement et substance en gardant le maximum, convertis en
+µg/L puis sommés dans chaque prélèvement. Les valeurs <code class="docutils literal notranslate"><span class="pre">&lt;</span></code> valent zéro. Le total <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code>
+inclut toutes les familles retenues par le pipeline, dont les métabolites non pertinents <code class="docutils literal notranslate"><span class="pre">LN</span></code>.
+Par défaut, les cartes sont <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code>, <code class="docutils literal notranslate"><span class="pre">LP</span></code>, <code class="docutils literal notranslate"><span class="pre">TR</span></code>, <code class="docutils literal notranslate"><span class="pre">PD</span></code>, <code class="docutils literal notranslate"><span class="pre">OP</span></code> et <code class="docutils literal notranslate"><span class="pre">OC</span></code>, dans cet ordre.
+Ce choix est explicite et ne dépend pas du classement de fréquence : <code class="docutils literal notranslate"><span class="pre">LN</span></code> reste dans le Parquet
+et dans <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code>, mais n’a pas de carte par défaut. L’option <code class="docutils literal notranslate"><span class="pre">--famille</span></code> répétable permet de
+choisir une autre liste de familles.</p>
+<p>Chaque carte communale représente le maximum annuel de ces sommes, et non la somme des maxima
+annuels des substances. Le <code class="docutils literal notranslate"><span class="pre">PESTOT</span></code> brut est conservé pour audit dans <code class="docutils literal notranslate"><span class="pre">total_brut_pestot</span></code>,
+mais n’alimente pas les cartes car sa couverture et ses valeurs sont incomplètes ou divergentes.</p>
+<p>Sans –data-dir, seuls les membres CAP_PLV et CAP_RES de l’archive sont extraits. Le second
+Parquet est écrit une fois puis relu pour produire les PNG. Schéma :
+<a class="reference external" href="https://straymat.github.io/pesticides-eau/data_schema.html">https://straymat.github.io/pesticides-eau/data_schema.html</a></p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>annee</strong> (<em>int</em>)</p></li>
+<li><p><strong>family_codes</strong> (<em>tuple</em><em>[</em><em>str</em><em>, </em><em>...</em><em>]</em>)</p></li>
+<li><p><strong>raw_dir</strong> (<em>Path</em>)</p></li>
+<li><p><strong>par_path</strong> (<em>Path</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>data_dirs</strong> (<em>tuple</em><em>[</em><em>Path</em><em>, </em><em>...</em><em>]</em>)</p></li>
+<li><p><strong>output</strong> (<em>Path</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>maps_dirs</strong> (<em>tuple</em><em>[</em><em>Path</em><em>, </em><em>...</em><em>]</em>)</p></li>
+<li><p><strong>communes</strong> (<em>Path</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
 <section id="carte-dune-substance">
 <h2>Carte d’une substance<a class="headerlink" href="#carte-dune-substance" title="Lien vers cette rubrique">#</a></h2>
 <dl class="py function">
-<dt class="sig sig-object py" id="pesticides_eau.cli.carte_substance.callback">
-<span class="sig-name descname"><span class="pre">callback</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">substance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">annee</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">communes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pesticides_eau.cli.carte_substance.callback" title="Lien vers cette définition">#</a></dt>
+<dt class="sig sig-object py" id="pesticides_eau.cli.plot_carte_substance.callback">
+<span class="sig-name descname"><span class="pre">callback</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">substance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">annee</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">communes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pesticides_eau.cli.plot_carte_substance.callback" title="Lien vers cette définition">#</a></dt>
 <dd><p>Cartographie les quantifications de SUBSTANCE (code SISE) pour une année.</p>
 <p>La commune du captage est colorée selon sa concentration maximale annuelle. Gris sombre : jamais
 analysé ; bleu clair : analysé sans quantification ; valeurs positives : échelle logarithmique du
@@ -577,15 +619,19 @@ les extensions .png sont acceptées pour la sortie.</p>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#construction-de-la-table-des-pesticides">Construction de la table des pesticides</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.cli.pesticides_captage.callback"><code class="docutils literal notranslate"><span class="pre">callback()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.cli.pipeline_captage_substance.callback"><code class="docutils literal notranslate"><span class="pre">callback()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#audit-des-familles-du-referentiel-par">Audit des familles du référentiel PAR</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.cli.familles_pesticides.callback"><code class="docutils literal notranslate"><span class="pre">callback()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sommes-et-cartes-par-famille">Sommes et cartes par famille</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.cli.pipeline_familles_prelevements.callback"><code class="docutils literal notranslate"><span class="pre">callback()</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#carte-dune-substance">Carte d’une substance</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.cli.carte_substance.callback"><code class="docutils literal notranslate"><span class="pre">callback()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.cli.plot_carte_substance.callback"><code class="docutils literal notranslate"><span class="pre">callback()</span></code></a></li>
 </ul>
 </li>
 </ul>

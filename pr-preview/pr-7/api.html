@@ -400,11 +400,13 @@
   <section id="reference-de-lapi">
 <h1>Référence de l’API<a class="headerlink" href="#reference-de-lapi" title="Lien vers cette rubrique">#</a></h1>
 <p>Cette page est générée avec Sphinx autodoc depuis les docstrings du paquet. Elle décrit le
-téléchargement, la sélection des pesticides, les transformations, l’agrégation et les cartes.</p>
+téléchargement, la sélection des pesticides, les transformations, les agrégations par substance et
+par prélèvement, ainsi que les cartes.</p>
 <p id="module-pesticides_eau">Construction de données d’exposition aux pesticides dans les eaux brutes aux captages.</p>
 <p>Le paquet télécharge les archives SISE-Eaux, sélectionne les pesticides, applique les catégories et
 seuils « Dans mon eau » avec repli sur le référentiel PAR, puis agrège les résultats par commune du
-captage x année x substance. Il produit aussi des cartes PNG des concentrations maximales annuelles.</p>
+captage x année x substance. Il additionne aussi les substances dans chaque prélèvement pour le total
+et les familles PAR. Il produit des cartes PNG des maxima annuels communaux de ces deux grains.</p>
 <p>La référence générée depuis ces docstrings est publiée à l’adresse :
 <a class="reference external" href="https://straymat.github.io/pesticides-eau/api.html">https://straymat.github.io/pesticides-eau/api.html</a></p>
 <p>Le schéma de la table produite et les URL des données sont dans <a class="reference internal" href="data_schema.html#module-pesticides_eau.data_schema" title="pesticides_eau.data_schema"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pesticides_eau.data_schema</span></code></a> ;
@@ -415,9 +417,12 @@ le pipeline de sélection est dans <a class="reference internal" href="#module-p
 <section id="chemins-et-configuration">
 <h3>Chemins et configuration<a class="headerlink" href="#chemins-et-configuration" title="Lien vers cette rubrique">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">DIR2ROOT</span></code> est la racine du projet, <code class="docutils literal notranslate"><span class="pre">DIR2DATA</span></code> son dossier <code class="docutils literal notranslate"><span class="pre">data</span></code> et <code class="docutils literal notranslate"><span class="pre">DIR2RAW</span></code> le cache des
-archives extraites. <code class="docutils literal notranslate"><span class="pre">DEFAULT_OUTPUT</span></code> est le Parquet produit par le pipeline et
-<code class="docutils literal notranslate"><span class="pre">DEFAULT_COMMUNES_GEOJSON</span></code> le cache des contours communaux. <code class="docutils literal notranslate"><span class="pre">DME_REFERENCE</span></code> pointe vers la
-référence « Dans mon eau » versionnée dans le paquet. <code class="docutils literal notranslate"><span class="pre">LOG_LEVEL</span></code> est lu dans l’environnement.</p>
+archives extraites. <code class="docutils literal notranslate"><span class="pre">DEFAULT_OUTPUT</span></code> est le Parquet produit par le pipeline, <code class="docutils literal notranslate"><span class="pre">DEFAULT_FAMILY_OUTPUT</span></code>
+celui des sommes 2022 par prélèvement et famille, et <code class="docutils literal notranslate"><span class="pre">DEFAULT_COMMUNES_GEOJSON</span></code> le cache des contours
+communaux. <code class="docutils literal notranslate"><span class="pre">DEFAULT_FAMILY_MAP_CODES</span></code> définit les cinq familles cartographiées par défaut, dans
+l’ordre <code class="docutils literal notranslate"><span class="pre">LP</span></code>, <code class="docutils literal notranslate"><span class="pre">TR</span></code>, <code class="docutils literal notranslate"><span class="pre">PD</span></code>, <code class="docutils literal notranslate"><span class="pre">OP</span></code> et <code class="docutils literal notranslate"><span class="pre">OC</span></code>. <code class="docutils literal notranslate"><span class="pre">DME_REFERENCE</span></code> pointe vers la référence
+« Dans mon eau » versionnée dans le paquet.
+<code class="docutils literal notranslate"><span class="pre">LOG_LEVEL</span></code> est lu dans l’environnement.</p>
 </section>
 <section id="sources">
 <h3>Sources<a class="headerlink" href="#sources" title="Lien vers cette rubrique">#</a></h3>
@@ -786,6 +791,68 @@ commune x année x famille de pesticides.</p>
 </dd></dl>
 
 </section>
+<section id="module-pesticides_eau.family">
+<span id="sommes-par-prelevement-et-famille"></span><h2>Sommes par prélèvement et famille<a class="headerlink" href="#module-pesticides_eau.family" title="Lien vers cette rubrique">#</a></h2>
+<p>Sommes de pesticides par prélèvement et par famille PAR.</p>
+<p><a class="reference internal" href="#pesticides_eau.family.build_family_samples" title="pesticides_eau.family.build_family_samples"><code class="xref py py-func docutils literal notranslate"><span class="pre">build_family_samples()</span></code></a> produit le grain du second Parquet : une ligne par prélèvement x famille
+présente, plus une ligne <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code> par prélèvement. Les résultats sont dédupliqués par prélèvement et
+substance en conservant le maximum, convertis en µg/L, puis additionnés dans chaque prélèvement. Les
+valeurs sous la limite de quantification (<code class="docutils literal notranslate"><span class="pre">rssigne</span> <span class="pre">=</span> <span class="pre">&quot;&lt;&quot;</span></code>) valent zéro, comme dans le pipeline principal.</p>
+<p>Le total inclut toutes les substances retenues par le filtre PAR, y compris les métabolites non
+pertinents <code class="docutils literal notranslate"><span class="pre">LN</span></code>. La colonne <code class="docutils literal notranslate"><span class="pre">total_brut_pestot</span></code> conserve le total <code class="docutils literal notranslate"><span class="pre">PESTOT</span></code> déjà présent dans les
+données brutes lorsqu’il existe ; elle est nulle sur les lignes de famille et sur les prélèvements sans
+<code class="docutils literal notranslate"><span class="pre">PESTOT</span></code>. Les cartes utilisent <code class="docutils literal notranslate"><span class="pre">valeur</span></code> sur les lignes <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code>, pas ce total brut incomplet.</p>
+<p>Les cartes produites par défaut sont <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code>, <code class="docutils literal notranslate"><span class="pre">LP</span></code>, <code class="docutils literal notranslate"><span class="pre">TR</span></code>, <code class="docutils literal notranslate"><span class="pre">PD</span></code>, <code class="docutils literal notranslate"><span class="pre">OP</span></code> et <code class="docutils literal notranslate"><span class="pre">OC</span></code>. Ce choix
+éditorial est explicite, et non un classement de fréquence : <code class="docutils literal notranslate"><span class="pre">LN</span></code> reste dans le Parquet et dans
+<code class="docutils literal notranslate"><span class="pre">TOTAL</span></code>, mais n’a pas de carte par défaut. La fonction <a class="reference internal" href="#pesticides_eau.family.top_family_codes" title="pesticides_eau.family.top_family_codes"><code class="xref py py-func docutils literal notranslate"><span class="pre">top_family_codes()</span></code></a> reste disponible
+pour établir un classement différent.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="pesticides_eau.family.build_family_samples">
+<span class="sig-name descname"><span class="pre">build_family_samples</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">con</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_dirs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">par_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">annee</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pesticides_eau/family.html#build_family_samples"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pesticides_eau.family.build_family_samples" title="Lien vers cette définition">#</a></dt>
+<dd><p>Construit les sommes par prélèvement pour le total et chaque famille PAR.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>con</strong> (<em>BaseBackend</em>) – Connexion Ibis, normalement DuckDB.</p></li>
+<li><p><strong>data_dirs</strong> (<em>Iterable</em><em>[</em><em>Path</em><em>]</em>) – Dossiers contenant les fichiers <code class="docutils literal notranslate"><span class="pre">CAP_PLV</span></code> et <code class="docutils literal notranslate"><span class="pre">CAP_RES</span></code> de l’année.</p></li>
+<li><p><strong>par_path</strong> (<em>Path</em>) – Référentiel PAR fournissant les familles et le filtre des pesticides.</p></li>
+<li><p><strong>annee</strong> (<em>int</em>) – Année de prélèvement à conserver.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Renvoie<span class="colon">:</span></dt>
+<dd class="field-even"><p>Une expression Ibis avec <code class="docutils literal notranslate"><span class="pre">referenceprel</span></code>, <code class="docutils literal notranslate"><span class="pre">inseecommune</span></code>, <code class="docutils literal notranslate"><span class="pre">annee</span></code>, <code class="docutils literal notranslate"><span class="pre">code_famille</span></code>,
+<code class="docutils literal notranslate"><span class="pre">famille</span></code>, <code class="docutils literal notranslate"><span class="pre">valeur</span></code>, <code class="docutils literal notranslate"><span class="pre">n_substances_analysees</span></code>, <code class="docutils literal notranslate"><span class="pre">n_substances_quantifiees</span></code> et
+<code class="docutils literal notranslate"><span class="pre">total_brut_pestot</span></code>. <code class="docutils literal notranslate"><span class="pre">valeur</span></code> est une somme en µg/L dans le prélèvement, pas encore un
+maximum annuel communal.</p>
+</dd>
+<dt class="field-odd">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>Table</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pesticides_eau.family.top_family_codes">
+<span class="sig-name descname"><span class="pre">top_family_codes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">samples</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pesticides_eau/family.html#top_family_codes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pesticides_eau.family.top_family_codes" title="Lien vers cette définition">#</a></dt>
+<dd><p>Retourne les familles avec le plus de communes quantifiées, avec départage par code.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>samples</strong> (<em>Table</em>) – Table produite par <a class="reference internal" href="#pesticides_eau.family.build_family_samples" title="pesticides_eau.family.build_family_samples"><code class="xref py py-func docutils literal notranslate"><span class="pre">build_family_samples()</span></code></a> ou relue depuis son Parquet.</p></li>
+<li><p><strong>limit</strong> (<em>int</em>) – Nombre maximal de codes à retourner, hors <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Renvoie<span class="colon">:</span></dt>
+<dd class="field-even"><p>Les codes famille triés par nombre distinct de communes où leur somme est positive, puis par
+code famille croissant en cas d’égalité.</p>
+</dd>
+<dt class="field-odd">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[str]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
 <section id="module-pesticides_eau.download">
 <span id="telechargement-des-sources"></span><h2>Téléchargement des sources<a class="headerlink" href="#module-pesticides_eau.download" title="Lien vers cette rubrique">#</a></h2>
 <p>Télécharge les archives SISE-Eaux « eau du robinet » depuis data.gouv.fr.</p>
@@ -795,9 +862,11 @@ commune x année x famille de pesticides.</p>
 Les archives annuelles <code class="docutils literal notranslate"><span class="pre">eaurob-AAAA.zip</span></code> et mensuelles <code class="docutils literal notranslate"><span class="pre">eaurob-AAAAMM.zip</span></code> sont reconnues, ainsi
 que le référentiel <code class="docutils literal notranslate"><span class="pre">eaurob-ref-AAAAMMJJ.zip</span></code> ; seul le référentiel le plus récent est retenu sous la
 clé <code class="docutils literal notranslate"><span class="pre">ref</span></code>. <code class="docutils literal notranslate"><span class="pre">download_period</span></code> télécharge le ZIP dans <code class="docutils literal notranslate"><span class="pre">data/raw</span></code>, l’extrait dans
-<code class="docutils literal notranslate"><span class="pre">data/raw/eaurob-PERIODE</span></code>, supprime le ZIP puis réutilise tout dossier d’extraction non vide.</p>
-<p>Le pipeline captage ne consomme ensuite que les fichiers <code class="docutils literal notranslate"><span class="pre">CAP_PLV</span></code> et <code class="docutils literal notranslate"><span class="pre">CAP_RES</span></code> de ces dossiers ;
-le téléchargement lui-même ne filtre pas les autres fichiers présents dans les archives.</p>
+<code class="docutils literal notranslate"><span class="pre">data/raw/eaurob-PERIODE</span></code>, supprime le ZIP puis réutilise un dossier d’extraction non vide,
+ou complet pour les motifs facultatifs demandés.</p>
+<p>Le pipeline captage ne consomme ensuite que les fichiers <code class="docutils literal notranslate"><span class="pre">CAP_PLV</span></code> et <code class="docutils literal notranslate"><span class="pre">CAP_RES</span></code> de ces dossiers.
+L’argument optionnel <code class="docutils literal notranslate"><span class="pre">patterns</span></code> de <code class="docutils literal notranslate"><span class="pre">download_period</span></code> permet de n’extraire que ces membres,
+ce qui évite de décompresser plusieurs gigaoctets sans rapport avec les pesticides.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="pesticides_eau.download._get_json">
 <span class="sig-name descname"><span class="pre">_get_json</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pesticides_eau/download.html#_get_json"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pesticides_eau.download._get_json" title="Lien vers cette définition">#</a></dt>
@@ -832,8 +901,25 @@ ressources du jeu data.gouv.fr sont ignorées.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="pesticides_eau.download._matching_members">
+<span class="sig-name descname"><span class="pre">_matching_members</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">patterns</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pesticides_eau/download.html#_matching_members"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pesticides_eau.download._matching_members" title="Lien vers cette définition">#</a></dt>
+<dd><p>Filtre les membres d’un ZIP par expressions rationnelles sur leur nom de fichier.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>names</strong> (<em>list</em><em>[</em><em>str</em><em>]</em>)</p></li>
+<li><p><strong>patterns</strong> (<em>tuple</em><em>[</em><em>str</em><em>, </em><em>...</em><em>]</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p>list[str]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="pesticides_eau.download.download_period">
-<span class="sig-name descname"><span class="pre">download_period</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">period</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">PosixPath('/home/runner/work/pesticides-eau/pesticides-eau/data/raw')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resources</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pesticides_eau/download.html#download_period"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pesticides_eau.download.download_period" title="Lien vers cette définition">#</a></dt>
+<span class="sig-name descname"><span class="pre">download_period</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">period</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">PosixPath('/home/runner/work/pesticides-eau/pesticides-eau/data/raw')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resources</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">patterns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pesticides_eau/download.html#download_period"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pesticides_eau.download.download_period" title="Lien vers cette définition">#</a></dt>
 <dd><p>Télécharge et décompresse une archive annuelle, mensuelle ou le référentiel.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
@@ -842,13 +928,20 @@ ressources du jeu data.gouv.fr sont ignorées.</p>
 <li><p><strong>raw_dir</strong> (<em>Path</em>) – Racine du cache des archives ; l’extraction va dans <code class="docutils literal notranslate"><span class="pre">raw_dir/eaurob-{period}</span></code>.</p></li>
 <li><p><strong>resources</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>str</em><em>] </em><em>| </em><em>None</em>) – Correspondance période → URL déjà résolue. Si elle est absente, <code class="docutils literal notranslate"><span class="pre">list_resources</span></code>
 est appelée.</p></li>
+<li><p><strong>patterns</strong> (<em>tuple</em><em>[</em><em>str</em><em>, </em><em>...</em><em>]</em>) – Expressions rationnelles facultatives appliquées au nom de chaque membre du ZIP.
+Seuls les membres correspondants sont extraits. Le cache n’est réutilisé que si chaque
+motif a au moins un fichier correspondant.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Renvoie<span class="colon">:</span></dt>
-<dd class="field-even"><p>Le dossier d’extraction. Un dossier existant et non vide est réutilisé sans téléchargement.</p>
+<dd class="field-even"><p>Le dossier d’extraction. Un dossier existant et complet pour les motifs demandés est réutilisé
+sans téléchargement.</p>
 </dd>
 <dt class="field-odd">Lève<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>KeyError</strong> – si la période demandée est absente des ressources disponibles.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>KeyError</strong> – si la période demandée est absente des ressources disponibles.</p></li>
+<li><p><strong>ValueError</strong> – si aucun membre de l’archive ne correspond aux motifs demandés.</p></li>
+</ul>
 </dd>
 <dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
 <dd class="field-even"><p><em>Path</em></p>
@@ -860,7 +953,7 @@ est appelée.</p></li>
 <section id="module-pesticides_eau.map">
 <span id="cartes-communales"></span><h2>Cartes communales<a class="headerlink" href="#module-pesticides_eau.map" title="Lien vers cette rubrique">#</a></h2>
 <p>Cartes Matplotlib des quantifications d’une substance par commune du captage.</p>
-<p>La fonction <a class="reference internal" href="#pesticides_eau.map.write_substance_map" title="pesticides_eau.map.write_substance_map"><code class="xref py py-func docutils literal notranslate"><span class="pre">write_substance_map()</span></code></a> lit le Parquet produit par <code class="docutils literal notranslate"><span class="pre">pesticides-captage</span></code> et dessine
+<p>La fonction <a class="reference internal" href="#pesticides_eau.map.write_substance_map" title="pesticides_eau.map.write_substance_map"><code class="xref py py-func docutils literal notranslate"><span class="pre">write_substance_map()</span></code></a> lit le Parquet produit par <code class="docutils literal notranslate"><span class="pre">pipeline-captage-substance</span></code> et dessine
 la métropole et la Corse. Pour une substance et une année, une commune quantifiée est colorée selon
 sa concentration maximale annuelle ; une commune analysée sans quantification est distinguée d’une
 commune jamais analysée. Les communes des DROM sont exclues des contours et comptées séparément.</p>
@@ -982,6 +1075,31 @@ l’indicateur d’échelle logarithmique.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="pesticides_eau.map._build_commune_figure">
+<span class="sig-name descname"><span class="pre">_build_commune_figure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">analyzed</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">detected</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">communes_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_label</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">colorbar_label</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pesticides_eau/map.html#_build_commune_figure"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pesticides_eau.map._build_commune_figure" title="Lien vers cette définition">#</a></dt>
+<dd><p>Dessine des valeurs communales indexées par <code class="docutils literal notranslate"><span class="pre">inseecommune</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">analyzed</span></code> et <code class="docutils literal notranslate"><span class="pre">detected</span></code> doivent contenir <code class="docutils literal notranslate"><span class="pre">conc_max</span></code> et <code class="docutils literal notranslate"><span class="pre">n_prelevements_quantifies</span></code> ;
+<code class="docutils literal notranslate"><span class="pre">detected</span></code> est le sous-ensemble des communes avec au moins une quantification. Les valeurs
+<code class="docutils literal notranslate"><span class="pre">title</span></code>, <code class="docutils literal notranslate"><span class="pre">value_label</span></code> et <code class="docutils literal notranslate"><span class="pre">colorbar_label</span></code> permettent de réutiliser le rendu pour les
+substances et les sommes par famille sans dupliquer la logique cartographique.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>analyzed</strong> (<em>DataFrame</em>)</p></li>
+<li><p><strong>detected</strong> (<em>DataFrame</em>)</p></li>
+<li><p><strong>communes_path</strong> (<em>Path</em>)</p></li>
+<li><p><strong>title</strong> (<em>str</em>)</p></li>
+<li><p><strong>value_label</strong> (<em>str</em>)</p></li>
+<li><p><strong>colorbar_label</strong> (<em>str</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p>tuple[<em>Figure</em>, int]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="pesticides_eau.map.build_substance_figure">
 <span class="sig-name descname"><span class="pre">build_substance_figure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">table_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">communes_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">substance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">annee</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pesticides_eau/map.html#build_substance_figure"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pesticides_eau.map.build_substance_figure" title="Lien vers cette définition">#</a></dt>
 <dd><p>Construit la figure d’une substance pour une année, sans l’écrire sur disque.</p>
@@ -992,20 +1110,51 @@ sans quantification et <code class="docutils literal notranslate"><span class="p
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>table_path</strong> (<em>Path</em>) – Parquet produit par <code class="docutils literal notranslate"><span class="pre">pesticides-captage</span></code>.</p></li>
+<li><p><strong>table_path</strong> (<em>Path</em>) – Parquet produit par <code class="docutils literal notranslate"><span class="pre">pipeline-captage-substance</span></code>.</p></li>
 <li><p><strong>communes_path</strong> (<em>Path</em>) – GeoJSON des contours, téléchargé par <a class="reference internal" href="#pesticides_eau.map.load_communes" title="pesticides_eau.map.load_communes"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_communes()</span></code></a> s’il est absent.</p></li>
 <li><p><strong>substance</strong> (<em>str</em>) – Code SISE de la substance, nettoyé et converti en majuscules.</p></li>
 <li><p><strong>annee</strong> (<em>int</em>) – Année à cartographier.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Renvoie<span class="colon">:</span></dt>
-<dd class="field-even"><p>La figure Matplotlib et le nombre de communes détectées hors métropole + Corse. Ces communes
-sont comptées dans le sous-titre mais ne sont pas dessinées.</p>
+<dd class="field-even"><p>La figure Matplotlib et le nombre de communes détectées hors métropole + Corse.</p>
 </dd>
 <dt class="field-odd">Lève<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>FileNotFoundError</strong> – si le Parquet d’entrée est absent.</p></li>
 <li><p><strong>ValueError</strong> – si la substance n’a aucune quantification pour l’année demandée.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-even"><p>tuple[<em>Figure</em>, int]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pesticides_eau.map.build_family_figure">
+<span class="sig-name descname"><span class="pre">build_family_figure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">samples_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">communes_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">code_famille</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">annee</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pesticides_eau/map.html#build_family_figure"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pesticides_eau.map.build_family_figure" title="Lien vers cette définition">#</a></dt>
+<dd><p>Construit la carte d’un total ou d’une famille à partir des sommes par prélèvement.</p>
+<p>Les lignes du second Parquet sont agrégées par commune : <code class="docutils literal notranslate"><span class="pre">conc_max</span></code> est le maximum annuel des
+sommes calculées dans chaque prélèvement. <code class="docutils literal notranslate"><span class="pre">n_prelevements_quantifies</span></code> compte les prélèvements
+dont cette somme est strictement positive. <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code> représente tous les pesticides inclus ;
+les autres codes représentent une famille PAR.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>samples_path</strong> (<em>Path</em>) – Second Parquet produit par <code class="docutils literal notranslate"><span class="pre">pesticides-eau</span> <span class="pre">pipeline-familles-prelevements</span></code>.</p></li>
+<li><p><strong>communes_path</strong> (<em>Path</em>) – GeoJSON des contours communaux.</p></li>
+<li><p><strong>code_famille</strong> (<em>str</em>) – <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code> ou code famille PAR, converti en majuscules.</p></li>
+<li><p><strong>annee</strong> (<em>int</em>) – Année à cartographier.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Renvoie<span class="colon">:</span></dt>
+<dd class="field-even"><p>La figure Matplotlib et le nombre de communes détectées hors métropole + Corse.</p>
+</dd>
+<dt class="field-odd">Lève<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>FileNotFoundError</strong> – si le second Parquet est absent.</p></li>
+<li><p><strong>ValueError</strong> – si le code famille n’a aucune quantification pour l’année demandée.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Type renvoyé<span class="colon">:</span></dt>
@@ -1021,7 +1170,7 @@ sont comptées dans le sous-titre mais ne sont pas dessinées.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Paramètres<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>table_path</strong> (<em>Path</em>) – Parquet produit par <code class="docutils literal notranslate"><span class="pre">pesticides-captage</span></code>.</p></li>
+<li><p><strong>table_path</strong> (<em>Path</em>) – Parquet produit par <code class="docutils literal notranslate"><span class="pre">pipeline-captage-substance</span></code>.</p></li>
 <li><p><strong>communes_path</strong> (<em>Path</em>) – GeoJSON des contours communaux.</p></li>
 <li><p><strong>substance</strong> (<em>str</em>) – Code SISE de la substance.</p></li>
 <li><p><strong>annee</strong> (<em>int</em>) – Année à cartographier.</p></li>
@@ -1033,6 +1182,32 @@ créé si nécessaire.</p></li>
 <dd class="field-even"><ul class="simple">
 <li><p><strong>ValueError</strong> – si l’extension n’est pas PNG ou si aucune quantification n’existe pour l’année.</p></li>
 <li><p><strong>FileNotFoundError</strong> – si le Parquet d’entrée est absent.</p></li>
+</ul>
+</dd>
+<dt class="field-odd">Type renvoyé<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pesticides_eau.map.write_family_map">
+<span class="sig-name descname"><span class="pre">write_family_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">samples_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">communes_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">code_famille</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">annee</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pesticides_eau/map.html#write_family_map"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pesticides_eau.map.write_family_map" title="Lien vers cette définition">#</a></dt>
+<dd><p>Écrit en PNG la carte d’un total ou d’une famille et retourne les communes hors zone.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Paramètres<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>samples_path</strong> (<em>Path</em>) – Second Parquet des sommes par prélèvement et famille.</p></li>
+<li><p><strong>communes_path</strong> (<em>Path</em>) – GeoJSON des contours communaux.</p></li>
+<li><p><strong>code_famille</strong> (<em>str</em>) – <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code> ou code famille PAR.</p></li>
+<li><p><strong>annee</strong> (<em>int</em>) – Année à cartographier.</p></li>
+<li><p><strong>output</strong> (<em>Path</em>) – Destination <code class="docutils literal notranslate"><span class="pre">.png</span></code> ; son dossier parent est créé si nécessaire.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Lève<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ValueError</strong> – si l’extension n’est pas PNG ou si aucune quantification n’existe.</p></li>
+<li><p><strong>FileNotFoundError</strong> – si le second Parquet est absent.</p></li>
 </ul>
 </dd>
 <dt class="field-odd">Type renvoyé<span class="colon">:</span></dt>
@@ -1119,9 +1294,15 @@ créé si nécessaire.</p></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.captage.build_pesticides_captage_famille"><code class="docutils literal notranslate"><span class="pre">build_pesticides_captage_famille()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-pesticides_eau.family">Sommes par prélèvement et famille</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.family.build_family_samples"><code class="docutils literal notranslate"><span class="pre">build_family_samples()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.family.top_family_codes"><code class="docutils literal notranslate"><span class="pre">top_family_codes()</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-pesticides_eau.download">Téléchargement des sources</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.download._get_json"><code class="docutils literal notranslate"><span class="pre">_get_json()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.download.list_resources"><code class="docutils literal notranslate"><span class="pre">list_resources()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.download._matching_members"><code class="docutils literal notranslate"><span class="pre">_matching_members()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.download.download_period"><code class="docutils literal notranslate"><span class="pre">download_period()</span></code></a></li>
 </ul>
 </li>
@@ -1131,8 +1312,11 @@ créé si nécessaire.</p></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.map.load_communes"><code class="docutils literal notranslate"><span class="pre">load_communes()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.map._color_mapping"><code class="docutils literal notranslate"><span class="pre">_color_mapping()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.map._geometry_path"><code class="docutils literal notranslate"><span class="pre">_geometry_path()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.map._build_commune_figure"><code class="docutils literal notranslate"><span class="pre">_build_commune_figure()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.map.build_substance_figure"><code class="docutils literal notranslate"><span class="pre">build_substance_figure()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.map.build_family_figure"><code class="docutils literal notranslate"><span class="pre">build_family_figure()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.map.write_substance_map"><code class="docutils literal notranslate"><span class="pre">write_substance_map()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pesticides_eau.map.write_family_map"><code class="docutils literal notranslate"><span class="pre">write_family_map()</span></code></a></li>
 </ul>
 </li>
 </ul>

@@ -398,16 +398,89 @@
                   
   <section id="galerie-de-cartes">
 <h1>Galerie de cartes<a class="headerlink" href="#galerie-de-cartes" title="Lien vers cette rubrique">#</a></h1>
-<p>Les cartes sont agrégées par commune du captage, année et substance. <strong>NA</strong> (gris sombre) signifie que la substance n’a pas été analysée dans la commune et l’année ; <strong>0 quantifié</strong> (bleu) signifie qu’elle a été analysée sans résultat quantifié. Les valeurs positives suivent une échelle logarithmique, du violet foncé pour les plus faibles concentrations à l’orange puis au rouge pour les plus élevées.</p>
-<p>Le classement 2022 utilise le nombre de communes avec au moins une quantification. Les dix premières substances sont présentées ci-dessous, dans le même ordre que le notebook <code class="docutils literal notranslate"><span class="pre">substances_plus_detectees_2022</span></code>.</p>
+<section id="sommes-par-prelevement-total-et-familles-2022">
+<h2>Sommes par prélèvement : total et familles 2022<a class="headerlink" href="#sommes-par-prelevement-total-et-familles-2022" title="Lien vers cette rubrique">#</a></h2>
+<p>Les six premières cartes sont produites par <code class="docutils literal notranslate"><span class="pre">pesticides-eau</span> <span class="pre">pipeline-familles-prelevements</span></code> à partir du <a class="reference external" href="https://github.com/strayMat/pesticides-eau/blob/main/data/pesticides_prelevements_familles_2022.parquet">second Parquet 2022</a>. Les résultats sont dédupliqués par prélèvement et substance en conservant le maximum, convertis en µg/L, puis <strong>additionnés dans chaque prélèvement</strong>. La valeur cartographiée est ensuite le <strong>maximum annuel de ces sommes dans chaque commune</strong>, et non la somme des maxima annuels des substances.</p>
+<p><code class="docutils literal notranslate"><span class="pre">TOTAL</span></code> inclut tous les pesticides retenus par le pipeline, y compris les métabolites non pertinents <code class="docutils literal notranslate"><span class="pre">LN</span></code>. Les familles affichées sont choisies explicitement : <code class="docutils literal notranslate"><span class="pre">LP</span></code>, <code class="docutils literal notranslate"><span class="pre">TR</span></code>, <code class="docutils literal notranslate"><span class="pre">PD</span></code>, <code class="docutils literal notranslate"><span class="pre">OP</span></code> et <code class="docutils literal notranslate"><span class="pre">OC</span></code>. <code class="docutils literal notranslate"><span class="pre">LN</span></code> reste dans le Parquet et dans <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code>, mais n’a pas de carte dans cette galerie. Le paramètre brut <code class="docutils literal notranslate"><span class="pre">PESTOT</span></code> est conservé dans le Parquet pour audit, mais n’est pas utilisé pour ces cartes. La <a class="reference external" href="https://straymat.github.io/pesticides-eau/data_schema.html">méthodologie et le schéma complets</a> précisent les colonnes et les limites de ces indicateurs sur les eaux brutes.</p>
+<p>Pour ces six cartes, <strong>NA</strong> (gris sombre) signifie qu’aucun prélèvement avec une substance incluse de la famille n’est présent dans la commune ; <strong>0 quantifié</strong> (bleu) signifie que la somme est nulle. Les comptages et maxima ci-dessous concernent les communes représentées en métropole et en Corse. Les valeurs positives suivent une échelle logarithmique.</p>
+</section>
+<section id="substances-les-plus-quantifiees-en-2022">
+<h2>Substances les plus quantifiées en 2022<a class="headerlink" href="#substances-les-plus-quantifiees-en-2022" title="Lien vers cette rubrique">#</a></h2>
+<p>Les cartes 7 à 16 sont agrégées par commune du captage, année et substance. <strong>NA</strong> signifie que la substance n’a pas été analysée dans la commune et l’année ; <strong>0 quantifié</strong> signifie qu’elle a été analysée sans résultat quantifié. Leur classement utilise le nombre de communes avec au moins une quantification, dans le même ordre que le notebook <code class="docutils literal notranslate"><span class="pre">substances_plus_detectees_2022</span></code>.</p>
 <div class="sd-container-fluid sd-sphinx-override sd-mb-4 docutils">
 <div class="sd-row sd-row-cols-1 sd-row-cols-xs-1 sd-row-cols-sm-1 sd-row-cols-md-2 sd-row-cols-lg-2 sd-g-3 sd-g-xs-3 sd-g-sm-3 sd-g-md-3 sd-g-lg-3 docutils">
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm map-card docutils">
+<img alt="" class="sd-card-img-top" src="_images/carte_TOTAL_2022.png" />
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+1. Total des pesticides inclus (TOTAL)</div>
+<p class="sd-card-text"><strong>3 862 communes représentées et quantifiées.</strong></p>
+<p class="sd-card-text">Maximum communal des sommes par prélèvement : 30,41 µg/L.</p>
+</div>
+</div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm map-card docutils">
+<img alt="" class="sd-card-img-top" src="_images/carte_LP_2022.png" />
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+2. Métabolites pertinents (LP)</div>
+<p class="sd-card-text"><strong>3 230 communes représentées et quantifiées.</strong></p>
+<p class="sd-card-text">Maximum communal des sommes par prélèvement : 17,584 µg/L.</p>
+</div>
+</div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm map-card docutils">
+<img alt="" class="sd-card-img-top" src="_images/carte_TR_2022.png" />
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+3. Pesticides triazines (TR)</div>
+<p class="sd-card-text"><strong>1 417 communes représentées et quantifiées.</strong></p>
+<p class="sd-card-text">Maximum communal des sommes par prélèvement : 0,703 µg/L.</p>
+</div>
+</div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm map-card docutils">
+<img alt="" class="sd-card-img-top" src="_images/carte_PD_2022.png" />
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+4. Pesticides divers (PD)</div>
+<p class="sd-card-text"><strong>1 104 communes représentées et quantifiées.</strong></p>
+<p class="sd-card-text">Maximum communal des sommes par prélèvement : 5,08 µg/L.</p>
+</div>
+</div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm map-card docutils">
+<img alt="" class="sd-card-img-top" src="_images/carte_OP_2022.png" />
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+5. Pesticides organophosphorés (OP)</div>
+<p class="sd-card-text"><strong>32 communes représentées et quantifiées.</strong></p>
+<p class="sd-card-text">Maximum communal des sommes par prélèvement : 0,86 µg/L.</p>
+</div>
+</div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm map-card docutils">
+<img alt="" class="sd-card-img-top" src="_images/carte_OC_2022.png" />
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+6. Pesticides organochlorés (OC)</div>
+<p class="sd-card-text"><strong>112 communes représentées et quantifiées.</strong></p>
+<p class="sd-card-text">Maximum communal des sommes par prélèvement : 0,323 µg/L.</p>
+</div>
+</div>
+</div>
 <div class="sd-col sd-d-flex-row docutils">
 <div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm map-card docutils">
 <img alt="" class="sd-card-img-top" src="_images/carte_ADET_2022.png" />
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
-1. Atrazine déséthyl (ADET)</div>
+7. Atrazine déséthyl (ADET)</div>
 <p class="sd-card-text"><strong>Métabolite — 1 935 communes quantifiées.</strong></p>
 <p class="sd-card-text">Concentration maximale : 0,63 µg/L.</p>
 </div>
@@ -418,7 +491,7 @@
 <img alt="" class="sd-card-img-top" src="_images/carte_ESAMTC_2022.png" />
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
-2. ESA metolachlore (ESAMTC)</div>
+8. ESA metolachlore (ESAMTC)</div>
 <p class="sd-card-text"><strong>Métabolite — 1 501 communes quantifiées.</strong></p>
 <p class="sd-card-text">Concentration maximale : 5,8 µg/L.</p>
 </div>
@@ -429,7 +502,7 @@
 <img alt="" class="sd-card-img-top" src="_images/carte_ATRZ_2022.png" />
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
-3. Atrazine (ATRZ)</div>
+9. Atrazine (ATRZ)</div>
 <p class="sd-card-text"><strong>Substance active — 1 176 communes quantifiées.</strong></p>
 <p class="sd-card-text">Concentration maximale : 0,22 µg/L.</p>
 </div>
@@ -440,7 +513,7 @@
 <img alt="" class="sd-card-img-top" src="_images/carte_ADETD_2022.png" />
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
-4. Atrazine déséthyl déisopropyl (ADETD)</div>
+10. Atrazine déséthyl déisopropyl (ADETD)</div>
 <p class="sd-card-text"><strong>Métabolite — 934 communes quantifiées.</strong></p>
 <p class="sd-card-text">Concentration maximale : 2,2 µg/L.</p>
 </div>
@@ -451,7 +524,7 @@
 <img alt="" class="sd-card-img-top" src="_images/carte_CLDZ_MD_2022.png" />
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
-5. Chloridazone méthyl desphényl (CLDZ_MD)</div>
+11. Chloridazone méthyl desphényl (CLDZ_MD)</div>
 <p class="sd-card-text"><strong>Métabolite — 867 communes quantifiées.</strong></p>
 <p class="sd-card-text">Concentration maximale : 4,42 µg/L.</p>
 </div>
@@ -462,7 +535,7 @@
 <img alt="" class="sd-card-img-top" src="_images/carte_MTCESA_2022.png" />
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
-6. ESA metolachlore (MTCESA)</div>
+12. ESA metolachlore (MTCESA)</div>
 <p class="sd-card-text"><strong>Métabolite — 794 communes quantifiées.</strong></p>
 <p class="sd-card-text">Concentration maximale : 6,7 µg/L.</p>
 </div>
@@ -473,7 +546,7 @@
 <img alt="" class="sd-card-img-top" src="_images/carte_MTZCESA_2022.png" />
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
-7. ESA metazachlore (MTZCESA)</div>
+13. ESA metazachlore (MTZCESA)</div>
 <p class="sd-card-text"><strong>Métabolite — 788 communes quantifiées.</strong></p>
 <p class="sd-card-text">Concentration maximale : 6,173 µg/L.</p>
 </div>
@@ -484,7 +557,7 @@
 <img alt="" class="sd-card-img-top" src="_images/carte_CLDZ_D_2022.png" />
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
-8. Chloridazone desphényl (CLDZ_D)</div>
+14. Chloridazone desphényl (CLDZ_D)</div>
 <p class="sd-card-text"><strong>Métabolite — 782 communes quantifiées.</strong></p>
 <p class="sd-card-text">Concentration maximale : 15,17 µg/L.</p>
 </div>
@@ -495,7 +568,7 @@
 <img alt="" class="sd-card-img-top" src="_images/carte_DIM1ESA_2022.png" />
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
-9. CGA 369873 (DIM1ESA)</div>
+15. CGA 369873 (DIM1ESA)</div>
 <p class="sd-card-text"><strong>Métabolite — 636 communes quantifiées.</strong></p>
 <p class="sd-card-text">Concentration maximale : 0,511 µg/L.</p>
 </div>
@@ -506,7 +579,7 @@
 <img alt="" class="sd-card-img-top" src="_images/carte_MTCOXA_2022.png" />
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
-10. OXA metolachlore (MTCOXA)</div>
+16. OXA metolachlore (MTCOXA)</div>
 <p class="sd-card-text"><strong>Métabolite — 412 communes quantifiées.</strong></p>
 <p class="sd-card-text">Concentration maximale : 4 µg/L.</p>
 </div>
@@ -514,6 +587,7 @@
 </div>
 </div>
 </div>
+</section>
 </section>
 
 
@@ -545,6 +619,19 @@
                 <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Sur cette page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sommes-par-prelevement-total-et-familles-2022">Sommes par prélèvement : total et familles 2022</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#substances-les-plus-quantifiees-en-2022">Substances les plus quantifiées en 2022</a></li>
+</ul>
+  </nav></div>
 
   <div class="sidebar-secondary-item">
 

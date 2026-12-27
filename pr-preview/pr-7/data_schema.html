@@ -402,20 +402,22 @@
 <p>La documentation ci-dessous est le docstring du module <code class="docutils literal notranslate"><span class="pre">pesticides_eau.data_schema</span></code>. Elle contient
 les URL du jeu source et de la table versionnée, le grain de la table et le type et la signification
 de chaque colonne.</p>
-<p id="module-pesticides_eau.data_schema">Schéma de la table Parquet produite par <code class="docutils literal notranslate"><span class="pre">pesticides-eau</span> <span class="pre">pesticides-captage</span></code>.</p>
+<p id="module-pesticides_eau.data_schema">Schémas des tables Parquet produites par <code class="docutils literal notranslate"><span class="pre">pipeline-captage-substance</span></code> et <code class="docutils literal notranslate"><span class="pre">pipeline-familles-prelevements</span></code>.</p>
 <section id="url-des-donnees">
 <h2>URL des données<a class="headerlink" href="#url-des-donnees" title="Lien vers cette rubrique">#</a></h2>
 <p>Le jeu source est « Résultats du contrôle sanitaire de l’eau du robinet », publié sur data.gouv.fr :
 <a class="reference external" href="https://www.data.gouv.fr/datasets/resultats-du-controle-sanitaire-de-leau-du-robinet">https://www.data.gouv.fr/datasets/resultats-du-controle-sanitaire-de-leau-du-robinet</a></p>
-<p>La table 2022 versionnée utilisée par les notebooks est disponible à l’adresse :
-<a class="github reference external" href="https://github.com/strayMat/pesticides-eau/blob/main/data/pesticides_captage_substance.parquet">strayMat/pesticides-eau</a></p>
+<p>Les tables 2022 versionnées sont disponibles aux adresses :
+<a class="github reference external" href="https://github.com/strayMat/pesticides-eau/blob/main/data/pesticides_captage_substance.parquet">strayMat/pesticides-eau</a>
+<a class="github reference external" href="https://github.com/strayMat/pesticides-eau/blob/main/data/pesticides_prelevements_familles_2022.parquet">strayMat/pesticides-eau</a></p>
 </section>
-<section id="fichier-produit-et-grain">
-<h2>Fichier produit et grain<a class="headerlink" href="#fichier-produit-et-grain" title="Lien vers cette rubrique">#</a></h2>
-<p>Le chemin par défaut est <code class="docutils literal notranslate"><span class="pre">data/pesticides_captage_substance.parquet</span></code>. Une ligne représente une
-<strong>commune du captage x année x substance analysée</strong>, y compris lorsque la substance n’y a jamais été
-quantifiée. Les trois premières colonnes forment la clé logique de la table ; il ne s’agit pas d’une
-contrainte d’unicité imposée par Parquet.</p>
+<section id="premier-fichier-agregation-par-substance">
+<h2>Premier fichier : agrégation par substance<a class="headerlink" href="#premier-fichier-agregation-par-substance" title="Lien vers cette rubrique">#</a></h2>
+<p>Le chemin par défaut est <code class="docutils literal notranslate"><span class="pre">data/pesticides_captage_substance.parquet</span></code>, produit par
+<code class="docutils literal notranslate"><span class="pre">pesticides-eau</span> <span class="pre">pipeline-captage-substance</span></code>. Une ligne représente une <strong>commune du captage x année x
+substance analysée</strong>, y compris lorsque la substance n’y a jamais été quantifiée. Les trois colonnes
+<code class="docutils literal notranslate"><span class="pre">inseecommune</span></code>, <code class="docutils literal notranslate"><span class="pre">annee</span></code> et <code class="docutils literal notranslate"><span class="pre">cdparametresiseeaux</span></code> forment la clé logique de la table ; il ne
+s’agit pas d’une contrainte d’unicité imposée par Parquet.</p>
 <p>Les concentrations et les seuils sont exprimés en <strong>µg/L</strong>. Les comptes de prélèvements sont des
 nombres distincts de <code class="docutils literal notranslate"><span class="pre">referenceprel</span></code>. Les seuils DME sont utilisés comme indicateurs sur les eaux
 brutes aux captages : ils ne constituent pas un bilan de conformité de l’eau distribuée.</p>
@@ -551,9 +553,87 @@ inclus. Elle vaut zéro si tous les résultats sont sous la limite de quantifica
 </table>
 </div>
 </section>
-<section id="table-agregee-par-famille">
-<h2>Table agrégée par famille<a class="headerlink" href="#table-agregee-par-famille" title="Lien vers cette rubrique">#</a></h2>
-<p>La commande <code class="docutils literal notranslate"><span class="pre">pesticides-eau</span> <span class="pre">pesticides-captage-familles</span></code> produit
+<section id="second-fichier-sommes-par-prelevement-et-famille">
+<h2>Second fichier : sommes par prélèvement et famille<a class="headerlink" href="#second-fichier-sommes-par-prelevement-et-famille" title="Lien vers cette rubrique">#</a></h2>
+<p>Le chemin 2022 est <code class="docutils literal notranslate"><span class="pre">data/pesticides_prelevements_familles_2022.parquet</span></code>, produit par
+<code class="docutils literal notranslate"><span class="pre">pesticides-eau</span> <span class="pre">pipeline-familles-prelevements</span></code>. Une ligne représente un <strong>prélèvement x famille PAR présente</strong> ;
+une ligne supplémentaire <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code> est produite pour chaque prélèvement ayant au moins un résultat
+pour une substance incluse. Un prélèvement sans aucune substance incluse est donc absent du fichier.
+La clé logique est <code class="docutils literal notranslate"><span class="pre">(referenceprel,</span> <span class="pre">code_famille)</span></code>.</p>
+<p>Avant les sommes, les résultats répétés d’une même substance dans un prélèvement sont dédupliqués par
+leur maximum. Les valeurs <code class="docutils literal notranslate"><span class="pre">&lt;</span></code> sont mises à zéro et les ng/L convertis en µg/L en divisant par 1000.
+Les substances sont ensuite additionnées <strong>dans chaque prélèvement</strong>, séparément pour chaque famille
+et pour <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code>. Ce total inclut toutes les substances retenues par le filtre PAR du pipeline, y
+compris les métabolites non pertinents <code class="docutils literal notranslate"><span class="pre">LN</span></code>. Les cartes prennent ensuite le maximum annuel de ces
+sommes dans chaque commune : elles ne somment pas les maxima annuels déjà calculés par substance.
+Les cartes produites par défaut sont <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code>, <code class="docutils literal notranslate"><span class="pre">LP</span></code>, <code class="docutils literal notranslate"><span class="pre">TR</span></code>, <code class="docutils literal notranslate"><span class="pre">PD</span></code>, <code class="docutils literal notranslate"><span class="pre">OP</span></code> et <code class="docutils literal notranslate"><span class="pre">OC</span></code>. Ce choix
+d’affichage ne retire aucune famille du Parquet et ne modifie pas <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code> : <code class="docutils literal notranslate"><span class="pre">LN</span></code> y reste notamment
+incluse, sans carte par défaut. L’option <code class="docutils literal notranslate"><span class="pre">--famille</span></code> de la CLI permet de choisir une autre liste.</p>
+</section>
+<section id="id1">
+<h2>Schéma des colonnes<a class="headerlink" href="#id1" title="Lien vers cette rubrique">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 15.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Colonne</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">referenceprel</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">string</span></code></p></td>
+<td><p>Identifiant SISE-Eaux du prélèvement. <strong>Clé logique</strong>, avec <code class="docutils literal notranslate"><span class="pre">code_famille</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">inseecommune</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">string</span></code></p></td>
+<td><p>Code INSEE sur cinq caractères de la commune du point de surveillance du captage.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">annee</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">int32</span></code></p></td>
+<td><p>Année extraite de <code class="docutils literal notranslate"><span class="pre">dateprel</span></code> ; le fichier versionné ne contient que 2022.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">code_famille</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">string</span></code></p></td>
+<td><p>Code de la famille PAR ou <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code> pour tous les pesticides inclus. <strong>Clé logique.</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">famille</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">string</span></code></p></td>
+<td><p>Libellé PAR de la famille, ou « Tous les pesticides inclus » pour <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">valeur</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float64</span></code></p></td>
+<td><p>Somme en µg/L des substances incluses dans le prélèvement pour cette famille, ou pour toutes
+les familles lorsque <code class="docutils literal notranslate"><span class="pre">code_famille</span> <span class="pre">=</span> <span class="pre">&quot;TOTAL&quot;</span></code>. Les non-quantifications valent zéro.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">n_substances_analysees</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">int64</span></code></p></td>
+<td><p>Nombre de substances incluses distinctes ayant un résultat dans ce prélèvement pour la ligne.
+Ce n’est pas le nombre de tous les paramètres analysés, tous pesticides et autres substances
+confondus.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">n_substances_quantifiees</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">int64</span></code></p></td>
+<td><p>Nombre de ces substances dont la valeur convertie est strictement positive.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">total_brut_pestot</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">float64</span></code></p></td>
+<td><p>Maximum du paramètre agrégé brut <code class="docutils literal notranslate"><span class="pre">PESTOT</span></code> dans le prélèvement, en µg/L. Renseigné uniquement
+sur les lignes <code class="docutils literal notranslate"><span class="pre">TOTAL</span></code> si ce paramètre existe ; nul sur les lignes de famille et en son
+absence. Conservé pour audit, il n’alimente pas les cartes car sa couverture et ses valeurs
+peuvent diverger du total recalculé.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="troisieme-table-agregation-par-famille-aux-captages">
+<h2>Troisième table : agrégation par famille aux captages<a class="headerlink" href="#troisieme-table-agregation-par-famille-aux-captages" title="Lien vers cette rubrique">#</a></h2>
+<p>La commande <code class="docutils literal notranslate"><span class="pre">pesticides-eau</span> <span class="pre">pipeline-captage-familles</span></code> produit
 <code class="docutils literal notranslate"><span class="pre">data/pesticides_captage_famille.parquet</span></code>, agrégé par <strong>commune du captage x année x famille PAR</strong>
 au lieu de par substance. Les comptes de prélèvements y sont des nombres distincts : un prélèvement
 analysant plusieurs substances de la même famille n’est compté qu’une fois. Les dépassements comptent
@@ -643,13 +723,15 @@ les prélèvements où au moins une substance de la famille dépasse son propre 
 </table>
 </div>
 </section>
-<section id="limites-du-schema">
-<h2>Limites du schéma<a class="headerlink" href="#limites-du-schema" title="Lien vers cette rubrique">#</a></h2>
-<p>La table par substance est agrégée <strong>par substance</strong> : elle ne contient pas les sommes réglementaires
-de 0,5 µg/L pour l’eau distribuée ou de 5 µg/L pour les eaux brutes, qui nécessitent une agrégation
-par prélèvement. La table par famille fournit <code class="docutils literal notranslate"><span class="pre">conc_somme_max</span></code> et <code class="docutils literal notranslate"><span class="pre">conc_somme_moyenne</span></code> comme
-indicateurs d’exposition cumulée au sein de chaque famille, sans valeur réglementaire associée.
-Aucune des deux tables ne contient les coordonnées des captages, qui ne sont pas diffusées en open data.</p>
+<section id="limites-des-schemas">
+<h2>Limites des schémas<a class="headerlink" href="#limites-des-schemas" title="Lien vers cette rubrique">#</a></h2>
+<p>La première table est agrégée <strong>par substance</strong> et ne contient pas les sommes de 0,5 µg/L pour l’eau
+distribuée ou de 5 µg/L pour les eaux brutes. Le second fichier calcule des sommes par prélèvement,
+mais ce sont des indicateurs d’exposition sur les eaux brutes aux captages, pas un bilan réglementaire
+de conformité de l’eau distribuée. La table par famille aux captages fournit <code class="docutils literal notranslate"><span class="pre">conc_somme_max</span></code> et
+<code class="docutils literal notranslate"><span class="pre">conc_somme_moyenne</span></code> comme indicateurs d’exposition cumulée au sein de chaque famille, sans valeur
+réglementaire associée. Aucun des fichiers ne contient les coordonnées des captages, qui ne sont pas
+diffusées en open data.</p>
 </section>
 </section>
 
@@ -701,10 +783,12 @@ Aucune des deux tables ne contient les coordonnées des captages, qui ne sont pa
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#url-des-donnees">URL des données</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fichier-produit-et-grain">Fichier produit et grain</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#premier-fichier-agregation-par-substance">Premier fichier : agrégation par substance</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#schema-des-colonnes">Schéma des colonnes</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-agregee-par-famille">Table agrégée par famille</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limites-du-schema">Limites du schéma</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#second-fichier-sommes-par-prelevement-et-famille">Second fichier : sommes par prélèvement et famille</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">Schéma des colonnes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#troisieme-table-agregation-par-famille-aux-captages">Troisième table : agrégation par famille aux captages</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limites-des-schemas">Limites des schémas</a></li>
 </ul>
   </nav></div>
 
